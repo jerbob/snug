@@ -42,6 +42,9 @@ export function supportShare(box: Placed, sups: Placed[]): number {
 
 const volume = (p: Placed) => p.w * p.h * p.d
 
+/** A box stands when its height is not its thinnest side (spine out or lid out). */
+export const standing = (p: Placed) => p.h > Math.min(p.w, p.d) + EPS
+
 /**
  * Checks one box against the cube and the other boxes in that cube.
  * Returns null when the box is valid, or the reason when it is not.
@@ -55,6 +58,7 @@ export function checkBox(box: Placed, others: Placed[], cube: Cube, rules: Rules
   const sups = supporters(box, others, rules)
   if (sups.length === 0) return 'floats'
   if (sups.some((s) => s.noStackOn)) return 'rests on a "do not stack on" box'
+  if (standing(box) && sups.some(standing)) return 'stands on a standing box'
   if (supportShare(box, sups) < rules.minSupport - EPS) return 'not enough support'
   if (supportDepthAt(box.x + box.w / 2, sups) < box.d / 2 - EPS) return 'tips over'
   if (sups.reduce((v, s) => v + volume(s), 0) < rules.minSupportVolume * volume(box) - EPS) return 'supports too light'
