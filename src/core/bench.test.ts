@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'vitest'
 import { MY_EXCLUDED, MY_RULES, myShelf, parseSizes } from './data'
-import { algorithms } from './pack'
+import { algorithms } from './algorithms'
 import { score } from './rules'
 
 describe.skipIf(!process.env.BENCH)('bench', () => {

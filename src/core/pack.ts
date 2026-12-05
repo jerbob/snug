@@ -241,10 +241,3 @@ export const annealCubes: Pack = (input) => {
   }
   return best.layout
 }
-
-export const algorithms: Record<string, { name: string; pack: Pack; slow?: boolean }> = {
-  greedy: { name: 'Greedy, largest first', pack: greedy },
-  bestFit: { name: 'Best fit, one cube at a time', pack: bestFit },
-  annealing: { name: 'Annealing over the game order', pack: annealing, slow: true },
-  annealCubes: { name: 'Annealing over cube contents', pack: annealCubes, slow: true },
-}

@@ -1,4 +1,4 @@
-import { algorithms } from '../core/pack'
+import { algorithms } from '../core/algorithms'
 import { score } from '../core/rules'
 import type { Layout } from '../core/types'
 import { games, rules, shelf } from './collection'

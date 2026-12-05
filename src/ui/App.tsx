@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { algorithms } from '../core/pack'
+import { algorithms } from '../core/algorithms'
 import type { Score } from '../core/rules'
 import type { Layout } from '../core/types'
 import { gameById, games, rules, shelf } from './collection'
@@ -85,7 +85,7 @@ function Panel({ initialAlgo, initialTidy, seed, iterations, runId }: { initialA
 
 export function App() {
   const [seed, setSeed] = useState(1)
-  const [iterations, setIterations] = useState(8000)
+  const [iterations, setIterations] = useState(15000)
   const [runId, setRunId] = useState(0)
 
   return (
@@ -100,8 +100,8 @@ export function App() {
         </div>
       </header>
       <div className="compare">
-        <Panel initialAlgo="annealCubes" initialTidy={1} seed={seed} iterations={iterations} runId={runId} />
-        <Panel initialAlgo="annealCubes" initialTidy={3} seed={seed} iterations={iterations} runId={runId} />
+        <Panel initialAlgo="annealCubes" initialTidy={5} seed={seed} iterations={iterations} runId={runId} />
+        <Panel initialAlgo="stacks" initialTidy={3} seed={seed} iterations={iterations} runId={runId} />
       </div>
     </main>
   )

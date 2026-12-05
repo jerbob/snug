@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { MY_EXCLUDED, MY_RULES, myShelf, parseSizes } from './data'
-import { algorithms } from './pack'
+import { algorithms } from './algorithms'
 import { checkBox, gapCorners, orientations, score, validate } from './rules'
 import type { Placed } from './types'
 

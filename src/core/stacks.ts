@@ -1,0 +1,180 @@
+import { fillOrder, placeInCube, rng } from './pack'
+import { checkBox, fitsEmptyCube, orientations, score } from './rules'
+import type { Cube, Game, Layout, Orientation, Pack, Placed, Rules } from './types'
+
+/**
+ * A column in a cube is a pile of layers from the floor up, aligned to the left.
+ * A layer is one or more boxes side by side:
+ * - flat: boxes lying flat
+ * - upright: boxes standing, spine out or lid out, tallest first
+ */
+interface Layer { kind: 'flat' | 'upright'; ids: string[] }
+interface Column { layers: Layer[] }
+
+/** Flat: the thinnest side is the height. Upright: any other orientation (spine out or lid out). */
+function orientationsFor(kind: Layer['kind'], game: Game): Orientation[] {
+  const os = orientations(game.dims)
+  const thin = Math.min(...game.dims)
+  return os.filter((o) => (kind === 'flat') === (Math.abs(o.h - thin) < 1e-9))
+}
+
+/** Builds one cube from its columns. Games that do not fit are returned as spill. */
+function buildCube(
+  cube: Cube, columns: Column[], gameById: Map<string, Game>, pref: Map<string, number>, rules: Rules,
+): { placed: Placed[]; spill: string[] } {
+  const spill: string[] = []
+  const orient = (kind: Layer['kind'], id: string) => {
+    const os = orientationsFor(kind, gameById.get(id)!).filter((o) => fitsEmptyCube(o, cube, rules))
+    return os.length ? os[(pref.get(id) ?? 0) % os.length] : null
+  }
+
+  // Lay out each column on its own, at x = 0.
+  const built = columns.map((col) => {
+    const boxes: Placed[] = []
+    // Layers with the largest footprint go at the bottom.
+    const layers = col.layers
+      .map((layer) => ({
+        layer,
+        items: layer.ids
+          .map((id) => ({ id, o: orient(layer.kind, id) }))
+          .filter((it) => it.o || !spill.push(it.id))
+          .sort((a, b) => b.o!.h - a.o!.h),
+      }))
+      .sort((a, b) => b.items.reduce((s, it) => s + it.o!.w * it.o!.d, 0) - a.items.reduce((s, it) => s + it.o!.w * it.o!.d, 0))
+    let y = 0
+    for (const { items } of layers) {
+      let x = 0
+      let top = y
+      for (const { id, o } of items) {
+        const box: Placed = { gameId: id, cubeId: cube.id, x, y, ...o!, noStackOn: gameById.get(id)!.noStackOn }
+        if (y + o!.h <= cube.h + 1e-6 && x + o!.w <= cube.w + 1e-6 && !checkBox(box, [...boxes, box], cube, rules)) {
+          boxes.push(box)
+          x += o!.w
+          top = Math.max(top, y + o!.h)
+        } else spill.push(id)
+      }
+      y = top
+    }
+    const width = Math.max(0, ...boxes.map((b) => b.x + b.w))
+    const height = Math.max(0, ...boxes.map((b) => b.y + b.h))
+    return { boxes, width, height }
+  })
+
+  // Tallest column on the left, so the tops step down in one direction.
+  built.sort((a, b) => b.height - a.height)
+  const placed: Placed[] = []
+  let x = 0
+  for (const col of built) {
+    if (x + col.width > cube.w + 1e-6) { spill.push(...col.boxes.map((b) => b.gameId)); continue }
+    placed.push(...col.boxes.map((b) => ({ ...b, x: b.x + x })))
+    x += col.width
+  }
+  return { placed, spill }
+}
+
+/** Annealing over columns of layers. Each layer is flat boxes or standing boxes side by side. */
+export const stacks: Pack = ({ games, shelf, rules, seed, iterations, tidy, onProgress }) => {
+  const rand = rng(seed)
+  const pickOne = <T,>(xs: T[]) => xs[Math.floor(rand() * xs.length)]
+  const gameById = new Map(games.map((g) => [g.id, g]))
+  const cubes = fillOrder(shelf)
+  const main = cubes.filter((c) => c.id !== shelf.overflowCubeId)
+  const overflow = cubes.find((c) => c.id === shelf.overflowCubeId)!
+
+  interface State { cubes: Map<string, Column[]>; pref: Map<string, number> }
+
+  // Start: deal the games, largest first, each into its own layer in a random main cube.
+  const start: State = { cubes: new Map(main.map((c) => [c.id, [] as Column[]])), pref: new Map() }
+  const kind = (): Layer['kind'] => (rand() < 0.5 ? 'flat' : 'upright')
+  for (const g of [...games].sort((a, b) => b.dims[0] * b.dims[1] - a.dims[0] * a.dims[1])) {
+    const cols = start.cubes.get(pickOne(main).id)!
+    if (cols.length && rand() < 0.7) pickOne(cols).layers.push({ kind: kind(), ids: [g.id] })
+    else cols.push({ layers: [{ kind: kind(), ids: [g.id] }] })
+  }
+
+  const decode = (s: State): Layout => {
+    const layout: Layout = { placed: [], unplaced: [] }
+    const spill: string[] = []
+    for (const cube of main) {
+      const r = buildCube(cube, s.cubes.get(cube.id)!, gameById, s.pref, rules)
+      layout.placed.push(...r.placed)
+      spill.push(...r.spill)
+    }
+    // The rest goes in the overflow cube, at the lowest free spot.
+    const inOverflow: Placed[] = []
+    for (const id of spill) {
+      const g = gameById.get(id)!
+      const p = placeInCube(overflow, inOverflow, g, orientations(g.dims), rules)
+      if (p) { inOverflow.push(p); layout.placed.push(p) }
+      else layout.unplaced.push({ gameId: id, reason: 'no room left' })
+    }
+    return layout
+  }
+
+  const neighbor = (s: State): State => {
+    const next: State = {
+      cubes: new Map([...s.cubes].map(([k, cols]) => [k, cols.map((c) => ({ layers: c.layers.map((l) => ({ kind: l.kind, ids: [...l.ids] })) }))])),
+      pref: new Map(s.pref),
+    }
+    const allCols = [...next.cubes.values()].flat()
+    const allLayers = allCols.flatMap((c) => c.layers)
+    const layer = pickOne(allLayers)
+    const i = Math.floor(rand() * layer.ids.length)
+    const r = rand()
+    if (r < 0.3) {
+      // Move a game into another layer, a new layer, or a new column.
+      const id = layer.ids.splice(i, 1)[0]
+      const target = next.cubes.get(pickOne(main).id)!
+      const q = rand()
+      if (target.length && q < 0.5) pickOne(target.flatMap((c) => c.layers)).ids.push(id)
+      else if (target.length && q < 0.8) pickOne(target).layers.push({ kind: kind(), ids: [id] })
+      else target.push({ layers: [{ kind: kind(), ids: [id] }] })
+    } else if (r < 0.5) {
+      // Swap two games.
+      const other = pickOne(allLayers)
+      const j = Math.floor(rand() * other.ids.length)
+      ;[layer.ids[i], other.ids[j]] = [other.ids[j], layer.ids[i]]
+    } else if (r < 0.6) {
+      // Lay a layer flat, or stand it up.
+      layer.kind = layer.kind === 'flat' ? 'upright' : 'flat'
+    } else if (r < 0.75) {
+      // Turn a box.
+      next.pref.set(layer.ids[i], Math.floor(rand() * 4))
+    } else if (r < 0.9) {
+      // Move a whole layer to another column.
+      const from = allCols.find((c) => c.layers.includes(layer))!
+      from.layers.splice(from.layers.indexOf(layer), 1)
+      const target = next.cubes.get(pickOne(main).id)!
+      if (target.length && rand() < 0.7) pickOne(target).layers.push(layer)
+      else target.push({ layers: [layer] })
+    } else {
+      // Move a whole column to another cube.
+      const col = allCols.find((c) => c.layers.includes(layer))!
+      const from = [...next.cubes.values()].find((cols) => cols.includes(col))!
+      from.splice(from.indexOf(col), 1)
+      next.cubes.get(pickOne(main).id)!.push(col)
+    }
+    for (const [k, cols] of next.cubes)
+      next.cubes.set(k, cols.map((c) => ({ layers: c.layers.filter((l) => l.ids.length) })).filter((c) => c.layers.length))
+    return next
+  }
+
+  const evaluate = (s: State) => {
+    const layout = decode(s)
+    return { state: s, layout, value: score(layout, shelf, games, tidy).value }
+  }
+  let current = evaluate(start)
+  let best = current
+  const t0 = 0.05, t1 = 0.0005
+  for (let i = 0; i < iterations; i++) {
+    const temp = t0 * Math.pow(t1 / t0, i / iterations)
+    const next = evaluate(neighbor(current.state))
+    const delta = next.value - current.value
+    if (delta >= 0 || rand() < Math.exp(delta / temp)) {
+      current = next
+      if (current.value > best.value) best = current
+    }
+    if (onProgress && i % 50 === 0) onProgress(i, best.layout)
+  }
+  return best.layout
+}
