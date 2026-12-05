@@ -50,7 +50,7 @@ export interface Rules {
   maxBackOverhang: number
   /** Share of the bottom face that must rest on support (0 to 1). */
   minSupport: number
-  /** Tops within this distance count as one flat surface. */
+  /** Tops within this distance count as one flat surface. Keep it small: a lower top carries nothing. */
   heightTol: number
   /** Supporting boxes must have at least this share of the volume of the box on top. */
   minSupportVolume: number

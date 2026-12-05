@@ -37,6 +37,16 @@ describe('stability (3D check on the floor plan)', () => {
     expect(checkBox(flat, [a, b, c, flat], cube, rules)).toBeNull()
   })
 
+  it('does not count a slightly lower top as support (the box would rest lopsided)', () => {
+    // Like Hive Pocket on Werewolves (thin, taller) and Splendor Duel (wide, 4 mm lower).
+    const tall = box('tall', 0, 0, 6, 18, 18)
+    const lower = box('lower', 6, 0, 12, 17.6, 18)
+    const top = box('top', 0, 18, 15, 13, 4)
+    expect(checkBox(top, [tall, lower, top], cube, rules)).toBe('not enough support')
+    const level = { ...lower, h: 18 }
+    expect(checkBox(top, [tall, level, top], cube, rules)).toBeNull()
+  })
+
   it('rejects a box that sticks out too far at the back', () => {
     expect(checkBox(box('deep', 0, 0, 10, 10, 39 + 2.7), [], cube, rules)).toBe('too deep')
     expect(checkBox(box('ok', 0, 0, 10, 10, 39 + 2.5), [], cube, rules)).toBeNull()
