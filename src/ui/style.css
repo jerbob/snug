@@ -52,3 +52,6 @@ svg.front { display: block; width: 100%; max-height: 78vh; }
 
 .unplaced { margin-top: 12px; font-size: 14px; }
 .unplaced summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+
+.tidy { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #5c554c; margin: -4px 0 12px; }
+.tidy input { flex: 1; padding: 0; }

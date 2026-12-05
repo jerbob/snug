@@ -11,11 +11,12 @@ describe.skipIf(!process.env.BENCH)('bench', () => {
     const shelf = myShelf()
     for (const [key, { pack }] of Object.entries(algorithms)) {
       const t = performance.now()
-      const layout = pack({ games, shelf, rules: MY_RULES, seed: 1, iterations: Number(process.env.ITER ?? 500) })
-      const s = score(layout, shelf, games)
+      if (process.env.ONLY && key !== process.env.ONLY) continue
+      const layout = pack({ games, shelf, rules: MY_RULES, seed: 1, iterations: Number(process.env.ITER ?? 500), tidy: Number(process.env.TIDY ?? 0.01) })
+      const s = score(layout, shelf, games, Number(process.env.TIDY ?? 0.01))
       const pct = (v: number) => Math.round(v * 100) + '%'
-      console.log(key, Math.round(performance.now() - t) + ' ms', 'min', pct(s.minFill), 'avg', pct(s.avgFill), 'gaps', s.gaps,
-        'unplaced', layout.unplaced.length, Object.values(s.fills).map(pct).join(' '))
+      console.log(key, Math.round(performance.now() - t) + ' ms', 'min', pct(s.minFill), 'avg', pct(s.avgFill), 'quality min', pct(s.minQuality), 'extra corners', s.totalExtraCorners,
+        'unplaced', layout.unplaced.length, Object.keys(s.fills).map((k) => pct(s.fills[k]) + '/' + s.extraCorners[k]).join(' '))
     }
   }, 600_000)
 })

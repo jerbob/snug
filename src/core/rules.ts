@@ -78,57 +78,69 @@ export interface Score {
   value: number
   /** Covered share of the front of each cube. */
   fills: Record<string, number>
+  /** Corners of the empty space in each cube, above the 4 corners of one rectangular gap. */
+  extraCorners: Record<string, number>
+  /** Fill minus the cost of extra corners, for each cube. */
+  quality: Record<string, number>
   minFill: number
   avgFill: number
-  /** Number of separate gaps in the main cubes. */
-  gaps: number
+  minQuality: number
+  avgQuality: number
+  /** Extra corners in all main cubes together. */
+  totalExtraCorners: number
   /** Expansions in the same cube as their base game. */
   together: number
 }
 
-/** Number of separate empty areas in a cube front, on a 1 cm grid. */
-function countGaps(cube: Cube, boxes: Placed[]): number {
-  const W = Math.floor(cube.w), H = Math.floor(cube.h)
+/**
+ * Corners of the empty space in a cube front, on a 1 cm grid.
+ * A full cube has 0. One rectangular gap has 4. Steps and perched boxes add more.
+ */
+export function gapCorners(cube: Cube, boxes: Placed[]): number {
+  const W = Math.round(cube.w), H = Math.round(cube.h)
   const full = new Uint8Array(W * H)
   for (const b of boxes)
-    for (let y = Math.ceil(b.y - 0.5); y < b.y + b.h - 0.5; y++)
-      for (let x = Math.ceil(b.x - 0.5); x < b.x + b.w - 0.5; x++)
-        if (x >= 0 && y >= 0 && x < W && y < H) full[y * W + x] = 1
-  let gaps = 0
-  for (let start = 0; start < full.length; start++) {
-    if (full[start]) continue
-    let size = 0
-    const stack = [start]
-    full[start] = 1
-    while (stack.length) {
-      const i = stack.pop()!
-      size++
-      const x = i % W
-      for (const n of [i - W, i + W, x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1])
-        if (n >= 0 && n < full.length && !full[n]) { full[n] = 1; stack.push(n) }
+    for (let y = Math.round(b.y); y < Math.round(b.y + b.h); y++)
+      for (let x = Math.round(b.x); x < Math.round(b.x + b.w); x++)
+        if (x < W && y < H) full[y * W + x] = 1
+  const at = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= H ? 1 : full[y * W + x]) // walls count as full
+  let corners = 0
+  for (let y = 0; y <= H; y++)
+    for (let x = 0; x <= W; x++) {
+      const a = at(x - 1, y - 1), b = at(x, y - 1), c = at(x - 1, y), d = at(x, y)
+      const n = a + b + c + d
+      if (n === 1 || n === 3) corners++
+      else if (n === 2 && a === d) corners += 2 // two gaps touch at one point
     }
-    if (size >= 4) gaps++ // ignore slivers under 4 cm²
-  }
-  return gaps
+  return corners
 }
 
-/** One shared score for all algorithms. Higher is better. */
-export function score(layout: Layout, shelf: Shelf, games: Game[]): Score {
+/**
+ * One shared score for all algorithms. Higher is better.
+ * `tidy` is the fill that one extra corner costs, for example 0.01 for 1%.
+ */
+export function score(layout: Layout, shelf: Shelf, games: Game[], tidy = 0.01): Score {
   const fills: Record<string, number> = {}
-  let gaps = 0
+  const extraCorners: Record<string, number> = {}
+  const quality: Record<string, number> = {}
   for (const cube of shelf.cubes) {
     const boxes = layout.placed.filter((p) => p.cubeId === cube.id)
     fills[cube.id] = boxes.reduce((a, b) => a + b.w * b.h, 0) / (cube.w * cube.h)
-    if (cube.id !== shelf.overflowCubeId) gaps += countGaps(cube, boxes)
+    extraCorners[cube.id] = Math.max(0, gapCorners(cube, boxes) - 4)
+    quality[cube.id] = fills[cube.id] - tidy * extraCorners[cube.id]
   }
-  const main = shelf.cubes.filter((c) => c.id !== shelf.overflowCubeId).map((c) => fills[c.id])
-  const minFill = Math.min(...main)
-  const avgFill = main.reduce((a, b) => a + b, 0) / main.length
+  const main = shelf.cubes.filter((c) => c.id !== shelf.overflowCubeId).map((c) => c.id)
+  const min = (r: Record<string, number>) => Math.min(...main.map((id) => r[id]))
+  const avg = (r: Record<string, number>) => main.reduce((a, id) => a + r[id], 0) / main.length
 
   const cubeOf = new Map(layout.placed.map((p) => [p.gameId, p.cubeId]))
   const together = games.filter((g) => g.baseId && cubeOf.get(g.id) && cubeOf.get(g.id) === cubeOf.get(g.baseId)).length
 
-  // Order of importance: worst main cube, then average, then gaps, then small bonuses.
-  const value = minFill + 0.5 * avgFill - 0.005 * gaps + 0.001 * together - 0.1 * layout.unplaced.length
-  return { value, fills, minFill, avgFill, gaps, together }
+  // Order of importance: the worst-looking main cube, then the average, then small bonuses.
+  const minQuality = min(quality), avgQuality = avg(quality)
+  const value = avgQuality + 0.5 * minQuality + 0.001 * together - 0.1 * layout.unplaced.length
+  return {
+    value, fills, extraCorners, quality, minFill: min(fills), avgFill: avg(fills), minQuality, avgQuality,
+    totalExtraCorners: main.reduce((a, id) => a + extraCorners[id], 0), together,
+  }
 }

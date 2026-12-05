@@ -84,6 +84,8 @@ export interface PackInput {
   rules: Rules
   seed: number
   iterations: number
+  /** Fill that one extra gap corner costs in the score, for example 0.01. */
+  tidy: number
   onProgress?: (done: number, best: Layout) => void
 }
 

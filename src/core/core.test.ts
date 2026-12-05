@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { MY_EXCLUDED, MY_RULES, myShelf, parseSizes } from './data'
 import { algorithms } from './pack'
-import { checkBox, orientations, score, validate } from './rules'
+import { checkBox, gapCorners, orientations, score, validate } from './rules'
 import type { Placed } from './types'
 
 const shelf = myShelf()
@@ -49,6 +49,24 @@ describe('stability (3D check on the floor plan)', () => {
   })
 })
 
+describe('gap shape', () => {
+  it('counts 0 corners for a full cube and 4 for an empty one', () => {
+    expect(gapCorners(cube, [box('all', 0, 0, cube.w, cube.h, 30)])).toBe(0)
+    expect(gapCorners(cube, [])).toBe(4)
+  })
+
+  it('counts 4 corners for a clean stack of full-width boxes with one gap on top', () => {
+    const stack = [box('a', 0, 0, cube.w, 10, 30), box('b', 0, 10, cube.w, 10, 30)]
+    expect(gapCorners(cube, stack)).toBe(4)
+  })
+
+  it('counts more corners when a small box perches on top of a stack', () => {
+    const stack = [box('a', 0, 0, 30, 20, 30)]
+    const perched = [...stack, box('small', 10, 20, 15, 4, 10)]
+    expect(gapCorners(cube, perched)).toBeGreaterThan(gapCorners(cube, stack))
+  })
+})
+
 describe('orientations', () => {
   it('removes duplicates and puts the largest front face first', () => {
     expect(orientations([10, 10, 10])).toHaveLength(1)
@@ -68,7 +86,7 @@ describe('algorithms on the real collection', () => {
 
   for (const [key, { pack }] of Object.entries(algorithms)) {
     it(`${key} returns a valid layout with every game placed once or listed as unplaced`, () => {
-      const layout = pack({ games, shelf, rules, seed: 1, iterations: 30 })
+      const layout = pack({ games, shelf, rules, seed: 1, iterations: 30, tidy: 0.01 })
       expect(validate(layout, shelf, rules)).toEqual([])
       const ids = [...layout.placed.map((p) => p.gameId), ...layout.unplaced.map((u) => u.gameId)].sort()
       expect(ids).toEqual(games.map((g) => g.id).sort())
