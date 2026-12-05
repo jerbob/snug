@@ -31,7 +31,9 @@ function buildCube(
   // Lay out each column on its own, at x = 0.
   const built = columns.map((col) => {
     const boxes: Placed[] = []
-    // Layers with the largest footprint go at the bottom.
+    // The widest layer goes at the bottom, so no layer sticks out over a gap. Depth breaks ties.
+    const rowWidth = (items: { o: Orientation | null }[]) => items.reduce((s, it) => s + it.o!.w, 0)
+    const area = (items: { o: Orientation | null }[]) => items.reduce((s, it) => s + it.o!.w * it.o!.d, 0)
     const layers = col.layers
       .map((layer) => ({
         layer,
@@ -40,7 +42,7 @@ function buildCube(
           .filter((it) => it.o || !spill.push(it.id))
           .sort((a, b) => b.o!.h - a.o!.h),
       }))
-      .sort((a, b) => b.items.reduce((s, it) => s + it.o!.w * it.o!.d, 0) - a.items.reduce((s, it) => s + it.o!.w * it.o!.d, 0))
+      .sort((a, b) => rowWidth(b.items) - rowWidth(a.items) || area(b.items) - area(a.items))
     let y = 0
     for (const { items } of layers) {
       let x = 0
