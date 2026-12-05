@@ -6,10 +6,11 @@ interface Props {
   shelf: Shelf
   layout: Layout
   fills: Record<string, number>
+  corners: Record<string, number>
 }
 
 /** The shelves as you see them from the front. Gaps are hatched. */
-export function FrontView({ shelf, layout, fills }: Props) {
+export function FrontView({ shelf, layout, fills, corners }: Props) {
   const origins = cubeOrigins(shelf)
   const all = [...origins.values()]
   const minX = Math.min(...all.map((o) => o.x)) - PANEL
@@ -65,7 +66,7 @@ export function FrontView({ shelf, layout, fills }: Props) {
                 )
               })}
             <text className="fill" x={x + cube.w - 0.6} y={flip(y) + PANEL * 0.75} textAnchor="end">
-              {overflow ? 'overflow · ' : ''}{Math.round((fills[cube.id] ?? 0) * 100)}%
+              {overflow ? 'overflow · ' : ''}{Math.round((fills[cube.id] ?? 0) * 100)}%{!overflow && corners[cube.id] ? ` · +${corners[cube.id]} corners` : ''}
             </text>
           </g>
         )

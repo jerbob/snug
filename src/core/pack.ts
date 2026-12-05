@@ -21,7 +21,8 @@ export const fillOrder = (shelf: Shelf) => [
 /** All valid positions of a box in one orientation, lowest first, then leftmost. */
 function positions(cube: Cube, inCube: Placed[], game: Game, o: Orientation, rules: Rules): Placed[] {
   const xs = new Set([0, cube.w - o.w])
-  for (const p of inCube) { xs.add(p.x + p.w); xs.add(p.x - o.w) }
+  // Line up with the walls and with the edges of other boxes, on both sides.
+  for (const p of inCube) { xs.add(p.x); xs.add(p.x + p.w); xs.add(p.x - o.w); xs.add(p.x + p.w - o.w) }
   const ys = [...new Set([0, ...inCube.map((p) => p.y + p.h)])].sort((a, b) => a - b)
   const sortedXs = [...xs].filter((x) => x >= 0 && x + o.w <= cube.w + 1e-6).sort((a, b) => a - b)
   const out: Placed[] = []
@@ -107,7 +108,7 @@ export const bestFit: Pack = ({ games, shelf, rules }) => {
  * Simulated annealing over the order of the games and the preferred orientation of each.
  * Each candidate is decoded with first fit and scored with the shared score.
  */
-export const annealing: Pack = ({ games, shelf, rules, seed, iterations, onProgress }) => {
+export const annealing: Pack = ({ games, shelf, rules, seed, iterations, tidy, onProgress }) => {
   const rand = rng(seed)
   const all = new Map(games.map((g) => [g.id, orientations(g.dims)]))
   // Start from the greedy order.
@@ -122,7 +123,7 @@ export const annealing: Pack = ({ games, shelf, rules, seed, iterations, onProgr
     }))
   const evaluate = (o: Game[], p: Map<string, number>) => {
     const layout = decode(o, orisFor(p), shelf, rules)
-    return { layout, value: score(layout, shelf, games).value }
+    return { layout, value: score(layout, shelf, games, tidy).value }
   }
 
   let current = evaluate(order, pref)
@@ -154,8 +155,96 @@ export const annealing: Pack = ({ games, shelf, rules, seed, iterations, onProgr
   return best.layout
 }
 
+/**
+ * Simulated annealing over the contents of each cube. Each cube keeps its own list of games.
+ * A game that does not fit its cube goes to the overflow cube.
+ */
+export const annealCubes: Pack = (input) => {
+  const { games, shelf, rules, seed, iterations, tidy, onProgress } = input
+  const rand = rng(seed)
+  const cubes = fillOrder(shelf)
+  const overflowId = shelf.overflowCubeId
+  const gameById = new Map(games.map((g) => [g.id, g]))
+  const all = new Map(games.map((g) => [g.id, orientations(g.dims)]))
+  const pick = <T,>(xs: T[]) => xs[Math.floor(rand() * xs.length)]
+
+  interface State { lists: Map<string, string[]>; pref: Map<string, number> }
+
+  // Start from the best fit layout.
+  const start = bestFit(input)
+  let state: State = {
+    lists: new Map(cubes.map((c) => [c.id, start.placed.filter((p) => p.cubeId === c.id).map((p) => p.gameId)])),
+    pref: new Map(start.placed.map((p) => [p.gameId, all.get(p.gameId)!.findIndex((o) => o.w === p.w && o.h === p.h && o.d === p.d)])),
+  }
+  for (const u of start.unplaced) state.lists.get(overflowId)!.push(u.gameId)
+
+  const decodeState = (s: State): Layout => {
+    const layout: Layout = { placed: [], unplaced: [] }
+    const spill: string[] = []
+    for (const cube of cubes) {
+      const ids = cube.id === overflowId ? [...s.lists.get(cube.id)!, ...spill] : s.lists.get(cube.id)!
+      const inCube: Placed[] = []
+      for (const id of ids) {
+        const os = all.get(id)!
+        const k = Math.max(0, s.pref.get(id) ?? 0)
+        const p = placeInCube(cube, inCube, gameById.get(id)!, [os[k], ...os.filter((_, i) => i !== k)], rules)
+        if (p) { inCube.push(p); layout.placed.push(p) }
+        else if (cube.id !== overflowId) spill.push(id)
+        else layout.unplaced.push({ gameId: id, reason: unplacedReason(gameById.get(id)!, shelf, rules) })
+      }
+    }
+    return layout
+  }
+
+  const neighbor = (s: State): State => {
+    const lists = new Map([...s.lists].map(([k, v]) => [k, [...v]]))
+    const pref = new Map(s.pref)
+    const full = [...lists.keys()].filter((k) => lists.get(k)!.length > 0)
+    const from = lists.get(pick(full))!
+    const i = Math.floor(rand() * from.length)
+    const r = rand()
+    if (r < 0.35) {
+      // Move a game to another cube.
+      const to = lists.get(pick(cubes).id)!
+      to.splice(Math.floor(rand() * (to.length + 1)), 0, from.splice(i, 1)[0])
+    } else if (r < 0.6) {
+      // Swap two games between cubes.
+      const other = lists.get(pick(full))!
+      const j = Math.floor(rand() * other.length)
+      ;[from[i], other[j]] = [other[j], from[i]]
+    } else if (r < 0.8) {
+      // Reorder a cube.
+      from.splice(Math.floor(rand() * from.length), 0, from.splice(i, 1)[0])
+    } else {
+      // Turn a box.
+      pref.set(from[i], Math.floor(rand() * all.get(from[i])!.length))
+    }
+    return { lists, pref }
+  }
+
+  const evaluate = (s: State) => {
+    const layout = decodeState(s)
+    return { state: s, layout, value: score(layout, shelf, games, tidy).value }
+  }
+  let current = evaluate(state)
+  let best = current
+  const t0 = 0.05, t1 = 0.0005
+  for (let i = 0; i < iterations; i++) {
+    const temp = t0 * Math.pow(t1 / t0, i / iterations)
+    const next = evaluate(neighbor(current.state))
+    const delta = next.value - current.value
+    if (delta >= 0 || rand() < Math.exp(delta / temp)) {
+      current = next
+      if (current.value > best.value) best = current
+    }
+    if (onProgress && i % 50 === 0) onProgress(i, best.layout)
+  }
+  return best.layout
+}
+
 export const algorithms: Record<string, { name: string; pack: Pack; slow?: boolean }> = {
   greedy: { name: 'Greedy, largest first', pack: greedy },
   bestFit: { name: 'Best fit, one cube at a time', pack: bestFit },
-  annealing: { name: 'Simulated annealing', pack: annealing, slow: true },
+  annealing: { name: 'Annealing over the game order', pack: annealing, slow: true },
+  annealCubes: { name: 'Annealing over cube contents', pack: annealCubes, slow: true },
 }

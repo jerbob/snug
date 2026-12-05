@@ -16,8 +16,9 @@ interface Result {
 
 const pct = (v: number) => `${Math.round(v * 100)}%`
 
-function Panel({ initialAlgo, seed, iterations, runId }: { initialAlgo: string; seed: number; iterations: number; runId: number }) {
+function Panel({ initialAlgo, initialTidy, seed, iterations, runId }: { initialAlgo: string; initialTidy: number; seed: number; iterations: number; runId: number }) {
   const [algo, setAlgo] = useState(initialAlgo)
+  const [tidy, setTidy] = useState(initialTidy)
   const [view, setView] = useState<'front' | '3d'>('front')
   const [result, setResult] = useState<Result | null>(null)
   const [running, setRunning] = useState(false)
@@ -34,11 +35,11 @@ function Panel({ initialAlgo, seed, iterations, runId }: { initialAlgo: string; 
       if (data.type === 'progress') setResult({ layout: data.layout, score: data.score, progress: data.done / data.total })
       else { setResult({ layout: data.layout, score: data.score, ms: data.ms }); stop() }
     }
-    w.postMessage({ algo, seed, iterations } satisfies RunRequest)
+    w.postMessage({ algo, seed, iterations, tidy: tidy / 100 } satisfies RunRequest)
   }
 
   // Run again when the algorithm changes or when "Run both" is pressed.
-  useEffect(() => { run(); return stop }, [algo, runId])
+  useEffect(() => { run(); return stop }, [algo, tidy, runId])
 
   const s = result?.score
   return (
@@ -53,17 +54,21 @@ function Panel({ initialAlgo, seed, iterations, runId }: { initialAlgo: string; 
         </div>
         {running && <button onClick={stop}>Stop</button>}
       </header>
+      <label className="tidy">
+        <span>Tidiness: one extra gap corner costs <b>{tidy}%</b> fill</span>
+        <input type="range" min={0} max={5} step={0.5} value={tidy} onChange={(e) => setTidy(+e.target.value)} />
+      </label>
 
       <dl className="stats">
         <div><dt>Worst main cube</dt><dd>{s ? pct(s.minFill) : '…'}</dd></div>
         <div><dt>Average main cube</dt><dd>{s ? pct(s.avgFill) : '…'}</dd></div>
-        <div><dt>Gaps</dt><dd>{s?.gaps ?? '…'}</dd></div>
+        <div><dt>Extra gap corners</dt><dd>{s?.totalExtraCorners ?? '…'}</dd></div>
         <div><dt>Not placed</dt><dd>{result?.layout.unplaced.length ?? '…'}</dd></div>
         <div><dt>Time</dt><dd>{running ? `${pct(result?.progress ?? 0)} done` : result?.ms ? `${(result.ms / 1000).toFixed(1)} s` : '…'}</dd></div>
       </dl>
 
       {result && (view === 'front'
-        ? <FrontView shelf={shelf} layout={result.layout} fills={result.score.fills} />
+        ? <FrontView shelf={shelf} layout={result.layout} fills={result.score.fills} corners={result.score.extraCorners} />
         : <View3D shelf={shelf} layout={result.layout} rules={rules} />)}
 
       {result && result.layout.unplaced.length > 0 && (
@@ -80,7 +85,7 @@ function Panel({ initialAlgo, seed, iterations, runId }: { initialAlgo: string; 
 
 export function App() {
   const [seed, setSeed] = useState(1)
-  const [iterations, setIterations] = useState(3000)
+  const [iterations, setIterations] = useState(8000)
   const [runId, setRunId] = useState(0)
 
   return (
@@ -95,8 +100,8 @@ export function App() {
         </div>
       </header>
       <div className="compare">
-        <Panel initialAlgo="bestFit" seed={seed} iterations={iterations} runId={runId} />
-        <Panel initialAlgo="annealing" seed={seed} iterations={iterations} runId={runId} />
+        <Panel initialAlgo="annealCubes" initialTidy={1} seed={seed} iterations={iterations} runId={runId} />
+        <Panel initialAlgo="annealCubes" initialTidy={3} seed={seed} iterations={iterations} runId={runId} />
       </div>
     </main>
   )
