@@ -43,7 +43,7 @@ export function myShelf(): Shelf {
 export const MY_RULES: Rules = {
   maxBackOverhang: 2.6, // measured gap to the wall
   minSupport: 0.7,
-  heightTol: 0.5,
+  heightTol: 0.1, // a box rests only on the highest tops below it; 1 mm allows for measurement noise
   minSupportVolume: 0.3,
 }
 
