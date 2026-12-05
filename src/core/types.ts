@@ -1,0 +1,90 @@
+// All lengths are in centimeters.
+
+/** Three box sizes in any order. */
+export type Dims = [number, number, number]
+
+/** A box size in one orientation: across, up, and front to back. */
+export interface Orientation {
+  w: number
+  h: number
+  d: number
+}
+
+export interface Game {
+  id: string
+  name: string
+  dims: Dims
+  /** The id of the base game, for an expansion. */
+  baseId?: string
+  /** No box may rest on this box. */
+  noStackOn?: boolean
+}
+
+export interface Cube {
+  id: string
+  unitId: string
+  row: number // 0 is the top row of its unit
+  col: number
+  w: number
+  h: number
+  d: number
+}
+
+export interface Unit {
+  id: string
+  name: string
+  rows: number
+  cols: number
+}
+
+export interface Shelf {
+  /** Units from top to bottom, as they stand in the room. */
+  units: Unit[]
+  /** Cubes in fill order. */
+  cubes: Cube[]
+  overflowCubeId: string
+}
+
+export interface Rules {
+  /** How far a box can stick out behind the cube. */
+  maxBackOverhang: number
+  /** Share of the bottom face that must rest on support (0 to 1). */
+  minSupport: number
+  /** Tops within this distance count as one flat surface. */
+  heightTol: number
+  /** Supporting boxes must have at least this share of the volume of the box on top. */
+  minSupportVolume: number
+}
+
+/** A box in a cube. The front face is flush with the front edge (z = 0). */
+export interface Placed {
+  gameId: string
+  cubeId: string
+  x: number // from the left wall of the cube
+  y: number // from the floor of the cube
+  w: number
+  h: number
+  d: number
+  noStackOn?: boolean
+}
+
+export interface Unplaced {
+  gameId: string
+  reason: string
+}
+
+export interface Layout {
+  placed: Placed[]
+  unplaced: Unplaced[]
+}
+
+export interface PackInput {
+  games: Game[]
+  shelf: Shelf
+  rules: Rules
+  seed: number
+  iterations: number
+  onProgress?: (done: number, best: Layout) => void
+}
+
+export type Pack = (input: PackInput) => Layout

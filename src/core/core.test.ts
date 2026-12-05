@@ -1,0 +1,79 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { MY_EXCLUDED, MY_RULES, myShelf, parseSizes } from './data'
+import { algorithms } from './pack'
+import { checkBox, orientations, score, validate } from './rules'
+import type { Placed } from './types'
+
+const shelf = myShelf()
+const cube = shelf.cubes[0]
+const rules = MY_RULES
+const box = (gameId: string, x: number, y: number, w: number, h: number, d: number): Placed =>
+  ({ gameId, cubeId: cube.id, x, y, w, h, d })
+
+describe('stability (3D check on the floor plan)', () => {
+  // A box with its lid out is only 7 cm deep. Werewolves Big Box is about 18.5 cm deep.
+  const lidOut = box('lidOut', 0, 0, 30, 25, 7)
+  const werewolves = box('werewolves', 0, 25, 13, 6.5, 18.5)
+
+  it('rejects a deep box on a shallow lid-out box', () => {
+    expect(checkBox(werewolves, [lidOut, werewolves], cube, rules)).not.toBeNull()
+  })
+
+  it('reports "tips over" when only the center of gravity fails', () => {
+    expect(checkBox(werewolves, [lidOut, werewolves], cube, { ...rules, minSupport: 0 })).toBe('tips over')
+  })
+
+  it('accepts the same box on a deep enough support', () => {
+    const deep = { ...lidOut, d: 20 }
+    expect(checkBox(werewolves, [deep, werewolves], cube, rules)).toBeNull()
+  })
+
+  it('lets a row of upright boxes of the same height carry a flat box', () => {
+    const a = box('a', 0, 0, 5, 25, 25)
+    const b = box('b', 5, 0, 5, 25, 25)
+    const c = box('c', 10, 0, 5, 25, 25)
+    const flat = box('flat', 0, 25, 15, 5, 25)
+    expect(checkBox(flat, [a, b, c, flat], cube, rules)).toBeNull()
+  })
+
+  it('rejects a box that sticks out too far at the back', () => {
+    expect(checkBox(box('deep', 0, 0, 10, 10, 39 + 2.7), [], cube, rules)).toBe('too deep')
+    expect(checkBox(box('ok', 0, 0, 10, 10, 39 + 2.5), [], cube, rules)).toBeNull()
+  })
+
+  it('rejects overlapping boxes', () => {
+    const a = box('a', 0, 0, 10, 10, 10)
+    const b = box('b', 5, 0, 10, 10, 10)
+    expect(checkBox(b, [a, b], cube, rules)).toBe('overlaps another box')
+  })
+})
+
+describe('orientations', () => {
+  it('removes duplicates and puts the largest front face first', () => {
+    expect(orientations([10, 10, 10])).toHaveLength(1)
+    const os = orientations([30, 30, 7])
+    expect(os).toHaveLength(3)
+    expect(os[0].w * os[0].h).toBe(900)
+  })
+})
+
+describe('algorithms on the real collection', () => {
+  const games = parseSizes(readFileSync('data/jerblob-sizes.tsv', 'utf8'), MY_EXCLUDED)
+
+  it('reads 57 games and links expansions to base games', () => {
+    expect(games).toHaveLength(57)
+    expect(games.find((g) => g.name === 'Root: The Underworld Expansion')?.baseId).toBe('237182')
+  })
+
+  for (const [key, { pack }] of Object.entries(algorithms)) {
+    it(`${key} returns a valid layout with every game placed once or listed as unplaced`, () => {
+      const layout = pack({ games, shelf, rules, seed: 1, iterations: 30 })
+      expect(validate(layout, shelf, rules)).toEqual([])
+      const ids = [...layout.placed.map((p) => p.gameId), ...layout.unplaced.map((u) => u.gameId)].sort()
+      expect(ids).toEqual(games.map((g) => g.id).sort())
+      const s = score(layout, shelf, games)
+      expect(s.avgFill).toBeGreaterThan(0)
+    })
+  }
+})
