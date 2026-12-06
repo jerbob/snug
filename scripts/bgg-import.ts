@@ -34,7 +34,7 @@ const known = new Map(old.map(([id, , size]) => [id, size]))
 const knownColor = new Map(old.filter((r) => r[5]).map((r) => [r[0], r[5]]))
 const tmp = mkdtempSync(`${tmpdir()}/snug-`)
 
-/** The main color of the cover: the most common strong hue, or the average color for a grey cover. */
+/** The background color of the cover: the most common color in a ring along its edges, where the background usually shows. */
 async function coverColor(url: string): Promise<string> {
   const res = await fetch(url)
   if (!res.ok) return ''
@@ -43,23 +43,21 @@ async function coverColor(url: string): Promise<string> {
   execFileSync('sips', ['-s', 'format', 'bmp', '-z', '24', '24', `${tmp}/c.jpg`, '--out', `${tmp}/c.bmp`], { stdio: 'ignore' })
   const bmp = readFileSync(`${tmp}/c.bmp`)
   const start = bmp.readUInt32LE(10), w = bmp.readInt32LE(18), h = Math.abs(bmp.readInt32LE(22)), row = Math.ceil((w * 3) / 4) * 4
-  const buckets = Array.from({ length: 12 }, () => ({ weight: 0, r: 0, g: 0, b: 0 }))
-  let sr = 0, sg = 0, sb = 0
+  const RING = 3 // pixels of the 24 × 24 image
+  // Group similar colors: 8 levels for each channel.
+  const bins = new Map<number, { n: number; r: number; g: number; b: number }>()
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
+      if (x >= RING && x < w - RING && y >= RING && y < h - RING) continue
       const i = start + y * row + x * 3
       const [b, g, r] = [bmp[i], bmp[i + 1], bmp[i + 2]]
-      sr += r; sg += g; sb += b
-      const max = Math.max(r, g, b), min = Math.min(r, g, b)
-      const sat = max ? (max - min) / max : 0
-      if (sat < 0.25 || max < 40) continue // grey, white or black: no hue
-      const hue = max === r ? ((g - b) / (max - min) + 6) % 6 : max === g ? (b - r) / (max - min) + 2 : (r - g) / (max - min) + 4
-      const k = buckets[Math.floor(hue * 2) % 12]
-      k.weight += sat; k.r += r * sat; k.g += g * sat; k.b += b * sat
+      const key = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5)
+      const bin = bins.get(key) ?? { n: 0, r: 0, g: 0, b: 0 }
+      bin.n++; bin.r += r; bin.g += g; bin.b += b
+      bins.set(key, bin)
     }
-  const top = buckets.sort((a, b) => b.weight - a.weight)[0]
-  const n = w * h
-  const [r, g, b] = top.weight > n * 0.08 ? [top.r, top.g, top.b].map((v) => v / top.weight) : [sr / n, sg / n, sb / n]
+  const top = [...bins.values()].sort((a, b) => b.n - a.n)[0]
+  const [r, g, b] = [top.r, top.g, top.b].map((v) => v / top.n)
   return '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')
 }
 const size3 = (xml: string) => {

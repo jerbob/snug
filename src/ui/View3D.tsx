@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import type { Game, Layout, Placed, Rules, Shelf } from '../core/types'
 import { gameById } from './collection'
-import { cubeOrigins, gameColor } from './geometry'
+import { cubeOrigins, gameColor, isLight } from './geometry'
 
 interface Props {
   shelf: Shelf
@@ -112,7 +112,8 @@ function faceTexture({ main, sub }: { main: string; sub: string }, color: string
   ctx.fillStyle = shade
   ctx.fillRect(0, 0, w, h)
   const inset = Math.min(w, h) * 0.08
-  ctx.strokeStyle = 'rgb(255 255 255 / 0.35)'
+  const light = isLight(color)
+  ctx.strokeStyle = light ? 'rgb(0 0 0 / 0.25)' : 'rgb(255 255 255 / 0.35)'
   ctx.lineWidth = Math.max(1, Math.min(w, h) * 0.02)
   ctx.strokeRect(inset, inset, w - 2 * inset, h - 2 * inset)
 
@@ -142,8 +143,9 @@ function faceTexture({ main, sub }: { main: string; sub: string }, color: string
   ctx.font = `800 ${best.size}px ${FONT}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillStyle = '#fff'
-  ctx.shadowColor = 'rgb(0 0 0 / 0.55)'
+  // White text on dark boxes, near-black text on light boxes.
+  ctx.fillStyle = light ? '#15181d' : '#fff'
+  ctx.shadowColor = light ? 'rgb(255 255 255 / 0.4)' : 'rgb(0 0 0 / 0.55)'
   ctx.shadowBlur = best.size * 0.15
   ctx.shadowOffsetY = best.size * 0.06
   const lh = best.size * 1.1
