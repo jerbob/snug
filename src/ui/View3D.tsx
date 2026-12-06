@@ -30,14 +30,14 @@ export function View3D({ shelf, layout, rules }: Props) {
 
         <mesh position={[0, top / 2, wallZ - 0.5]}>
           <boxGeometry args={[width + 30, top + 20, 1]} />
-          <meshStandardMaterial color="#d9d4cc" />
+          <meshStandardMaterial color="#1b1f26" />
         </mesh>
 
         {all.map(({ cube, x, y }) => (
           <mesh key={cube.id} position={[x + cube.w / 2, y + cube.h / 2, -cube.d / 2]}>
             <boxGeometry args={[cube.w, cube.h, cube.d]} />
             <meshBasicMaterial transparent opacity={0.04} depthWrite={false} />
-            <Edges color={cube.id === shelf.overflowCubeId ? '#c0392b' : '#8a8a8a'} />
+            <Edges color={cube.id === shelf.overflowCubeId ? '#ff6b81' : '#3a4250'} />
           </mesh>
         ))}
 
@@ -53,7 +53,7 @@ export function View3D({ shelf, layout, rules }: Props) {
             >
               <boxGeometry args={[p.w, p.h, p.d]} />
               <meshStandardMaterial color={gameColor(game.id, game.baseId)} />
-              <Edges color="#3a3a3a" />
+              <Edges color="#05070a" />
             </mesh>
           )
         })}
