@@ -16,6 +16,8 @@ export interface Game {
   dims: Dims
   /** The id of the base game, for an expansion. */
   baseId?: string
+  /** The main color of the cover art, as #rrggbb. */
+  color?: string
   /** No box may rest on this box. */
   noStackOn?: boolean
 }

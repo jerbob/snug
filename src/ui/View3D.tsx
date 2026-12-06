@@ -66,7 +66,7 @@ export function View3D({ shelf, layout, rules }: Props) {
 
 /** Six materials, one per face, each with the title in white. BoxGeometry faces: +x, -x, +y, -y, +z, -z. */
 function TitledFaces({ p, game }: { p: Placed; game: Game }) {
-  const color = gameColor(game.id, game.baseId)
+  const color = gameColor(game.id, game.baseId, game.color)
   const faces: [number, number][] = [[p.d, p.h], [p.d, p.h], [p.w, p.d], [p.w, p.d], [p.w, p.h], [p.w, p.h]]
   const textures = useMemo(
     () => faces.map(([w, h]) => faceTexture(titleParts(game), color, w, h)),
