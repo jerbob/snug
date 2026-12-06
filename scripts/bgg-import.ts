@@ -1,6 +1,7 @@
 // Reads a BGG user's owned games and their box sizes from the BGG XML API, and writes data/<user>-sizes.tsv.
 // Usage: node scripts/bgg-import.ts [username]   (needs BGG_TOKEN in .env.local)
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 process.loadEnvFile('.env.local')
 const user = process.argv[2] ?? 'jerblob'
@@ -45,6 +46,7 @@ const ownedIds = new Set(owned.map((g) => g.id))
 console.log(`${owned.length} owned items`)
 
 const rows: string[] = []
+const covers: [string, string][] = [] // [id, image URL]
 for (let i = 0; i < owned.length; i += 20) {
   const batch = owned.slice(i, i + 20)
   const xml = await get(`/thing?id=${batch.map((g) => g.id).join(',')}&versions=1`)
@@ -63,6 +65,8 @@ for (let i = 0; i < owned.length; i += 20) {
     for (const s of sizes) counts.set(s, (counts.get(s) ?? 0) + 1)
     // Order: the user's own version, the size already in the file, then the most common size.
     const size = game.mine ?? known.get(id) ?? [...counts].sort((a, b) => b[1] - a[1])[0]?.[0]
+    const image = thing.match(/<image>([^<]*)<\/image>/)?.[1]
+    if (image) covers.push([id, unescape(image.trim())])
     if (!size) { console.warn(`no box size: ${game.name} (${id})`); continue }
     rows.push([id, game.name, size, base, `${sizes.length}/${versions}`].join('\t'))
   }
@@ -72,3 +76,20 @@ for (let i = 0; i < owned.length; i += 20) {
 rows.sort((a, b) => a.split('\t')[1].localeCompare(b.split('\t')[1]))
 writeFileSync(out, ['bgg_id\tname\tsize_in\tbase_id\tversions_with_size', ...rows].join('\n') + '\n')
 console.log(`wrote ${rows.length} games to ${out}`)
+
+// Box covers for the 3D view. BGG's image server sends no CORS header, so WebGL cannot load them from there.
+// The covers are box art, so git ignores the folder.
+const dir = 'src/assets/covers'
+mkdirSync(dir, { recursive: true })
+let fetched = 0
+for (const [id, url] of covers) {
+  const file = `${dir}/${id}.jpg`
+  if (existsSync(file)) continue
+  const res = await fetch(url)
+  if (!res.ok) { console.warn(`no cover: ${id} (HTTP ${res.status})`); continue }
+  writeFileSync(file, Buffer.from(await res.arrayBuffer()))
+  // ponytail: sips is macOS only. Use sharp or ImageMagick on other systems.
+  execFileSync('sips', ['-s', 'format', 'jpeg', '-Z', '512', file, '--out', file], { stdio: 'ignore' })
+  fetched++
+}
+console.log(`covers: ${fetched} new, ${covers.length} in all, in ${dir}`)
