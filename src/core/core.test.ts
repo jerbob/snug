@@ -98,8 +98,8 @@ describe('orientations', () => {
 describe('algorithms on the real collection', () => {
   const games = parseSizes(readFileSync('data/jerblob-sizes.tsv', 'utf8'), MY_EXCLUDED)
 
-  it('reads 57 games and links expansions to base games', () => {
-    expect(games).toHaveLength(57)
+  it('reads 75 games and links expansions to base games', () => {
+    expect(games).toHaveLength(75)
     expect(games.find((g) => g.name === 'Root: The Underworld Expansion')?.baseId).toBe('237182')
     expect(games.find((g) => g.name === 'The Quacks of Quedlinburg: The Herb Witches')?.baseId).toBe('244521')
   })

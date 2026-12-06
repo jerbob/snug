@@ -3,6 +3,17 @@ bgg_id	name	size_in	base_id	versions_with_size
 359871	Arcs	8.86x11.42x2.76		8/13
 419279	Arcs: Leaders & Lore Pack	5.75x3.27x1.22	359871	4/10
 363757	Arcs: The Blighted Reach Expansion	15.94x10.83x4.92	359871	4/10
+257499	Arkham Horror (Third Edition)	11.70x11.70x2.80		9/15
+463126	Arkham Horror: The Card Game	11.50x10.00x2.99		7/10
+467399	Arkham Horror: The Card Game – André Patel Investigator Deck	3.46x4.92x0.98	463126	3/8
+467397	Arkham Horror: The Card Game – Carolyn Fern Investigator Deck	3.46x4.92x0.98	463126	3/8
+470890	Arkham Horror: The Card Game – Children of Blood: Small Campaign Expansion	6.30x9.06x3.70	463126	1/6
+467412	Arkham Horror: The Card Game – Marie Lambeau Investigator Deck	3.46x4.92x0.98	463126	3/8
+467414	Arkham Horror: The Card Game – Miguel de la Cruz Investigator Deck	3.46x4.92x0.98	463126	2/8
+428880	Arkham Horror: The Card Game – The Drowned City: Investigator Expansion	7.87x7.87x2.95	463126	6/10
+347149	Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion	11.57x9.96x3.15	463126	10/12
+208545	Arkham Horror: The Card Game – The Dunwich Legacy: Expansion	7.87x7.87x1.57	463126	6/13
+467396	Arkham Horror: The Card Game – Tommy Muldoon Investigator Deck	3.46x4.92x0.98	463126	3/8
 367396	Avalon: Big Box	7.87x7.87x1.77		4/4
 297985	Battle Line: Medieval	9.13x6.13x1.50		4/6
 240980	Blood on the Clocktower	14.37x11.81x3.35		9/10
@@ -16,10 +27,13 @@ bgg_id	name	size_in	base_id	versions_with_size
 131357	Coup	7.76x4.13x1.57		28/39
 148931	Coup: Reformation	6.30x3.62x0.43	131357	4/12
 225694	Decrypto	9.06x6.30x1.97		27/46
+397931	Deep Regrets	7.48x10.63x2.76		7/14
+421471	Deep Regrets: Lamentable Tentacles Mini-Expansion	3.15x5.31x0.47	397931	2/8
 169654	Deep Sea Adventure	4.33x2.36x1.38		12/14
 227456	Escape the Dark Castle	10.24x9.84x1.97		3/5
 280748	Escape the Dark Sector	10.24x9.84x1.97		3/3
 325337	Escape the Dark Sector: The Collector's Box	14.41x13.11x4.61	280748	1/1
+440640	Even Deeper Regrets	4.53x10.79x2.76	397931	2/3
 174430	Gloomhaven	16.00x11.50x7.50		23/28
 154597	Hive Pocket	6.50x5.51x1.57		31/43
 427593	Hive Ultimate	5.91x5.51x0.20		1/6
@@ -32,6 +46,8 @@ bgg_id	name	size_in	base_id	versions_with_size
 188530	My Favourite Things	5.91x3.94x2.76		2/4
 181304	Mysterium	11.70x11.70x2.80		50/53
 266524	Parks	8.46x8.46x2.36		11/12
+312786	Poetry for Neanderthals	5.12x7.95x3.15		8/14
+351880	Poetry for Neanderthals: More Cards Box 1	2.50x6.88x2.90	312786	1/1
 244521	Quacks	11.70x11.70x2.80		24/37
 405538	Rafter Five	4.30x2.50x1.30		3/4
 349812	Ransom Notes	6.00x5.00x3.50		1/1
@@ -40,6 +56,7 @@ bgg_id	name	size_in	base_id	versions_with_size
 330149	Root: The Marauder Expansion	11.42x8.86x1.97	237182	8/16
 241386	Root: The Riverfolk Expansion	11.42x8.86x2.01	237182	19/28
 272637	Root: The Underworld Expansion	11.42x8.86x2.17	237182	10/20
+406322	Saboteur: 20th Anniversary Edition	4.69x6.30x2.13		6/13
 291453	SCOUT	4.37x2.60x1.46		23/32
 188834	Secret Hitler	15.00x6.00x2.13		3/5
 298638	Sheriff of Nottingham: 2nd Edition	10.24x10.24x3.35		10/16
@@ -48,6 +65,7 @@ bgg_id	name	size_in	base_id	versions_with_size
 223770	Startups	4.33x2.48x1.34		6/9
 167791	Terraforming Mars	11.70x11.70x2.80		37/38
 324856	The Crew: Mission Deep Sea	7.09x5.12x1.57		11/18
+429293	The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game	4.09x8.62x1.57		20/23
 244992	The Mind	5.16x3.94x0.91		24/39
 269259	The Quacks of Quedlinburg: The Herb Witches	11.70x11.70x2.80	244521	10/16
 257283	Tiny Epic Mechs	7.01x4.76x1.73		5/6
