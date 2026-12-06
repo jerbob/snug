@@ -1,59 +1,59 @@
-bgg_id	name	size_in	versions_with_size_on_page_1	versions_total
-316377	7 Wonders (Second Edition)	11.70x11.70x2.90	7/10	26
-359871	Arcs	8.86x11.42x2.76	6/10	13
-419279	Arcs: Leaders & Lore Pack	5.75x3.27x1.22	4/10	10
-363757	Arcs: The Blighted Reach Expansion	15.94x10.83x4.92	4/10	10
-367396	Avalon: Big Box	7.87x7.87x1.77	4/4	4
-297985	Battle Line: Medieval	9.13x6.13x1.50	4/6	6
-240980	Blood on the Clocktower	14.37x11.81x3.35	9/10	10
-131835	Boss Monster	8.38x5.00x1.50	9/10	17
-4390	Carcassonne: Hunters and Gatherers	10.71x7.44x2.56	8/10	29
-13	Catan	11.70x11.70x2.80	7/10	148
-2807	Catan: 5-6 Player Expansion	11.73x5.87x1.69	5/10	71
-171	Chess	20.00x20.00x2.00	6/10	284
-205398	Citadels	5.83x8.98x1.97	7/10	35
-178900	Codenames	9.13x6.38x1.97	9/10	96
-131357	Coup	7.76x4.13x1.57	7/10	39
-148931	Coup: Reformation	6.30x3.62x0.43	3/10	12
-324856	The Crew: Mission Deep Sea	7.09x5.12x1.57	5/10	18
-225694	Decrypto	9.06x6.30x1.97	4/10	46
-169654	Deep Sea Adventure	4.33x2.36x1.38	8/10	14
-227456	Escape the Dark Castle	10.24x9.84x1.97	3/5	5
-280748	Escape the Dark Sector	10.24x9.84x1.97	3/3	3
-325337	Escape the Dark Sector: The Collector's Box	14.41x13.11x4.61	1/1	1
-174430	Gloomhaven	16.00x11.50x7.50	7/10	28
-154597	Hive Pocket	6.50x5.51x1.57	7/10	43
-427593	Hive Ultimate	5.91x5.51x0.20	1/6	6
-2452	Jenga	11.00x3.20x3.20	6/10	93
-129622	Love Letter	6.97x5.00x1.46	7/10	63
-29223	Marrakech	11.02x11.02x2.36	7/10	22
-244992	The Mind	5.16x3.94x0.91	7/10	39
-260927	Mississippi Queen	11.70x11.70x2.80	2/5	5
-283151	Monikers: Classics	4.37x3.98x2.48	2/2	2
-350663	Monopoly: Dungeons & Dragons	15.75x11.02x2.36	2/2	2
-188530	My Favourite Things	5.91x3.94x2.76	2/4	4
-181304	Mysterium	11.70x11.70x2.80	8/10	53
-266524	Parks	8.46x8.46x2.36	9/10	12
-244521	Quacks	11.70x11.70x2.80	4/10	37
-269259	Quacks: The Herb Witches	11.70x11.70x2.80	5/10	16
-405538	Rafter Five	4.30x2.50x1.30	3/4	4
-349812	Ransom Notes	6.00x5.00x3.50	1/1	1
-237182	Root	11.42x8.86x2.76	9/10	38
-287220	Root: The Clockwork Expansion	11.42x8.86x2.09	5/10	11
-330149	Root: The Marauder Expansion	11.42x8.86x1.97	6/10	16
-241386	Root: The Riverfolk Expansion	11.42x8.86x2.01	6/10	28
-272637	Root: The Underworld Expansion	11.42x8.86x2.17	6/10	20
-291453	SCOUT	4.37x2.60x1.46	4/10	32
-188834	Secret Hitler	15.00x6.00x2.13	3/5	5
-298638	Sheriff of Nottingham: 2nd Edition	10.24x10.24x3.35	6/10	16
-92415	Skull	5.12x5.12x2.17	9/10	50
-364073	Splendor Duel	7.09x5.12x1.97	4/10	21
-223770	Startups	4.33x2.48x1.34	6/9	9
-167791	Terraforming Mars	11.70x11.70x2.80	9/10	38
-257283	Tiny Epic Mechs	7.01x4.76x1.73	5/6	6
-16992	Tsuro	9.45x9.45x2.09	7/10	16
-399088	UNO: Show 'Em No Mercy	4.63x3.75x1.50	5/6	6
-262543	Wavelength	10.63x10.63x2.99	4/10	26
-401880	Werewolves Big Box	5.12x7.28x2.56	4/4	4
-266192	Wingspan	11.70x11.70x2.80	8/10	47
-368061	Zoo Vadis	12.48x8.94x2.56	4/6	6
+bgg_id	name	size_in	base_id	versions_with_size
+316377	7 Wonders (Second Edition)	11.70x11.70x2.90		18/26
+359871	Arcs	8.86x11.42x2.76		8/13
+419279	Arcs: Leaders & Lore Pack	5.75x3.27x1.22	359871	4/10
+363757	Arcs: The Blighted Reach Expansion	15.94x10.83x4.92	359871	4/10
+367396	Avalon: Big Box	7.87x7.87x1.77		4/4
+297985	Battle Line: Medieval	9.13x6.13x1.50		4/6
+240980	Blood on the Clocktower	14.37x11.81x3.35		9/10
+131835	Boss Monster: The Dungeon Building Card Game	8.38x5.00x1.50		16/17
+4390	Carcassonne: Hunters and Gatherers	10.71x7.44x2.56		24/29
+13	Catan	11.70x11.70x2.80		122/148
+2807	Catan: 5-6 Player Expansion	11.73x5.87x1.69	13	45/71
+171	Chess	20.00x20.00x2.00		168/284
+205398	Citadels	5.83x8.98x1.97		24/35
+178900	Codenames	9.13x6.38x1.97		58/96
+131357	Coup	7.76x4.13x1.57		28/39
+148931	Coup: Reformation	6.30x3.62x0.43	131357	4/12
+225694	Decrypto	9.06x6.30x1.97		27/46
+169654	Deep Sea Adventure	4.33x2.36x1.38		12/14
+227456	Escape the Dark Castle	10.24x9.84x1.97		3/5
+280748	Escape the Dark Sector	10.24x9.84x1.97		3/3
+325337	Escape the Dark Sector: The Collector's Box	14.41x13.11x4.61	280748	1/1
+174430	Gloomhaven	16.00x11.50x7.50		23/28
+154597	Hive Pocket	6.50x5.51x1.57		31/43
+427593	Hive Ultimate	5.91x5.51x0.20		1/6
+2452	Jenga	11.00x3.20x3.20		70/93
+129622	Love Letter	6.97x5.00x1.46		39/63
+29223	Marrakech	11.02x11.02x2.36		17/22
+260927	Mississippi Queen	11.70x11.70x2.80		2/5
+283151	Monikers: Classics	4.37x3.98x2.48		2/2
+350663	Monopoly: Dungeons & Dragons	15.75x11.02x2.36		2/2
+188530	My Favourite Things	5.91x3.94x2.76		2/4
+181304	Mysterium	11.70x11.70x2.80		50/53
+266524	Parks	8.46x8.46x2.36		11/12
+244521	Quacks	11.70x11.70x2.80		24/37
+405538	Rafter Five	4.30x2.50x1.30		3/4
+349812	Ransom Notes	6.00x5.00x3.50		1/1
+237182	Root	11.42x8.86x2.76		32/38
+287220	Root: The Clockwork Expansion	11.42x8.86x2.09	237182	6/11
+330149	Root: The Marauder Expansion	11.42x8.86x1.97	237182	8/16
+241386	Root: The Riverfolk Expansion	11.42x8.86x2.01	237182	19/28
+272637	Root: The Underworld Expansion	11.42x8.86x2.17	237182	10/20
+291453	SCOUT	4.37x2.60x1.46		23/32
+188834	Secret Hitler	15.00x6.00x2.13		3/5
+298638	Sheriff of Nottingham: 2nd Edition	10.24x10.24x3.35		10/16
+92415	Skull	5.12x5.12x2.17		34/50
+364073	Splendor Duel	7.09x5.12x1.97		12/21
+223770	Startups	4.33x2.48x1.34		6/9
+167791	Terraforming Mars	11.70x11.70x2.80		37/38
+324856	The Crew: Mission Deep Sea	7.09x5.12x1.57		11/18
+244992	The Mind	5.16x3.94x0.91		24/39
+269259	The Quacks of Quedlinburg: The Herb Witches	11.70x11.70x2.80	244521	10/16
+257283	Tiny Epic Mechs	7.01x4.76x1.73		5/6
+16992	Tsuro	9.45x9.45x2.09		12/16
+399088	UNO: Show 'Em No Mercy	4.63x3.75x1.50		5/6
+262543	Wavelength	10.63x10.63x2.99		11/26
+401880	Werewolves Big Box	5.12x7.28x2.56		4/4
+266192	Wingspan	11.70x11.70x2.80		34/47
+368061	Zoo Vadis	12.48x8.94x2.56		4/6
