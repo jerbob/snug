@@ -26,5 +26,5 @@ export function cubeOrigins(shelf: Shelf): Map<string, { x: number; y: number; c
 export function gameColor(id: string, baseId?: string): string {
   let hash = 0
   for (const ch of baseId ?? id) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0
-  return `hsl(${hash % 360} ${baseId ? 35 : 45}% ${baseId ? 72 : 62}%)`
+  return `hsl(${hash % 360}, ${baseId ? 32 : 42}%, ${baseId ? 40 : 30}%)`
 }

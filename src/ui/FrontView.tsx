@@ -23,8 +23,8 @@ export function FrontView({ shelf, layout, fills, corners }: Props) {
     <svg className="front" viewBox={`${minX} 0 ${maxX - minX} ${top}`} role="img" aria-label="Front view of the shelves">
       <defs>
         <pattern id="gap" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="2" height="2" fill="#fbe9e7" />
-          <line x1="0" y1="0" x2="0" y2="2" stroke="#e57373" strokeWidth="0.6" />
+          <rect width="2" height="2" fill="#140d10" />
+          <line x1="0" y1="0" x2="0" y2="2" stroke="#ff6b81" strokeOpacity="0.35" strokeWidth="0.5" />
         </pattern>
       </defs>
       {shelf.units.map((unit) => {
