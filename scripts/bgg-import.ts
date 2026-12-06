@@ -53,7 +53,10 @@ for (let i = 0; i < owned.length; i += 20) {
     const game = batch.find((g) => g.id === id)!
     // Base game: an inbound expansion link from an owned game.
     const base = [...thing.matchAll(/<link type="boardgameexpansion" id="(\d+)"[^>]*inbound="true"/g)]
-      .map((m) => m[1]).find((b) => ownedIds.has(b)) ?? ''
+      .map((m) => m[1]).find((b) => ownedIds.has(b))
+      // Fallback: the owned game whose name starts this name, for example a base game that BGG links to an older edition.
+      ?? owned.filter((g) => g.id !== id && game.name.startsWith(g.name + ' ')).sort((x, y) => y.name.length - x.name.length)[0]?.id
+      ?? ''
     const sizes = blocks(thing, /<item type="boardgameversion"/, '</item>').map(size3).filter((s) => s !== undefined)
     const versions = (thing.match(/<item type="boardgameversion"/g) ?? []).length
     const counts = new Map<string, number>()
