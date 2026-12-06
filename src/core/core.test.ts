@@ -101,6 +101,7 @@ describe('algorithms on the real collection', () => {
   it('reads 57 games and links expansions to base games', () => {
     expect(games).toHaveLength(57)
     expect(games.find((g) => g.name === 'Root: The Underworld Expansion')?.baseId).toBe('237182')
+    expect(games.find((g) => g.name === 'The Quacks of Quedlinburg: The Herb Witches')?.baseId).toBe('244521')
   })
 
   for (const [key, { pack }] of Object.entries(algorithms)) {

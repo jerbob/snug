@@ -2,23 +2,15 @@ import type { Cube, Dims, Game, Rules, Shelf, Unit } from './types'
 
 const INCH = 2.54
 
-/** Reads data/*-sizes.tsv (sizes in inches) into games with sizes in centimeters. */
+/** Reads data/*-sizes.tsv (sizes in inches, from scripts/bgg-import.ts) into games with sizes in centimeters. */
 export function parseSizes(tsv: string, exclude: string[] = []): Game[] {
-  const games: Game[] = tsv
+  return tsv
     .trim()
     .split('\n')
     .slice(1)
     .map((line) => line.split('\t'))
     .filter(([, name]) => !exclude.includes(name))
-    .map(([id, name, size]) => ({ id, name, dims: size.split('x').map((v) => +v * INCH) as Dims }))
-
-  // ponytail: an expansion is "Base: Something" where "Base" is another owned game. Use BGG expansion links when the API token arrives.
-  const byName = new Map(games.map((g) => [g.name, g.id]))
-  for (const g of games) {
-    const base = byName.get(g.name.split(':')[0].trim())
-    if (base && base !== g.id) g.baseId = base
-  }
-  return games
+    .map(([id, name, size, baseId]) => ({ id, name, dims: size.split('x').map((v) => +v * INCH) as Dims, ...(baseId ? { baseId } : {}) }))
 }
 
 export const KALLAX = { w: 33.5, h: 33.5, d: 39 }
