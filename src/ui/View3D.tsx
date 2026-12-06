@@ -1,7 +1,8 @@
 import { Edges, OrbitControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
-import { useState } from 'react'
-import type { Layout, Rules, Shelf } from '../core/types'
+import { useMemo, useState } from 'react'
+import { CanvasTexture, SRGBColorSpace } from 'three'
+import type { Game, Layout, Placed, Rules, Shelf } from '../core/types'
 import { gameById } from './collection'
 import { cubeOrigins, gameColor } from './geometry'
 
@@ -52,7 +53,7 @@ export function View3D({ shelf, layout, rules }: Props) {
               onPointerOut={() => setHover(null)}
             >
               <boxGeometry args={[p.w, p.h, p.d]} />
-              <meshStandardMaterial color={gameColor(game.id, game.baseId)} />
+              <TitledFaces p={p} game={game} />
               <Edges color="#05070a" />
             </mesh>
           )
@@ -61,4 +62,103 @@ export function View3D({ shelf, layout, rules }: Props) {
       <div className="hover">{hover ?? 'Drag to turn. Scroll to zoom. Point at a box for its name.'}</div>
     </div>
   )
+}
+
+/** Six materials, one per face, each with the title in white. BoxGeometry faces: +x, -x, +y, -y, +z, -z. */
+function TitledFaces({ p, game }: { p: Placed; game: Game }) {
+  const color = gameColor(game.id, game.baseId)
+  const faces: [number, number][] = [[p.d, p.h], [p.d, p.h], [p.w, p.d], [p.w, p.d], [p.w, p.h], [p.w, p.h]]
+  const textures = useMemo(
+    () => faces.map(([w, h]) => faceTexture(titleParts(game), color, w, h)),
+    [game, color, p.w, p.h, p.d],
+  )
+  return textures.map((map, i) => <meshStandardMaterial key={i} attach={`material-${i}`} map={map} />)
+}
+
+/**
+ * Splits a name like a box does: a large title and a small subtitle.
+ * An expansion shows its own name large and the base game small, for example "CHILDREN OF BLOOD" over "ARKHAM HORROR: THE CARD GAME".
+ */
+function titleParts(game: Game): { main: string; sub: string } {
+  const base = game.baseId ? gameById.get(game.baseId)?.name : undefined
+  const trim = (s: string) => s.replace(/^[\s:–—-]+/, '').trim()
+  if (base && game.name.startsWith(base) && trim(game.name.slice(base.length))) return { main: trim(game.name.slice(base.length)), sub: base }
+  const m = game.name.match(/^(.+?)(?::\s|\s[–—]\s|\s\()(.+)$/)
+  return m ? { main: m[1], sub: m[0].slice(m[1].length).replace(/^\s*[:–—]?\s*/, '') } : { main: game.name, sub: '' }
+}
+
+const PX_PER_CM = 16
+const FONT = "'Avenir Next Condensed', 'Futura', 'Arial Narrow', sans-serif"
+const cache = new Map<string, CanvasTexture>()
+
+/** The game color with the title in heavy white capitals. On a face much taller than wide, the title runs down the face like a spine. */
+function faceTexture({ main, sub }: { main: string; sub: string }, color: string, wcm: number, hcm: number): CanvasTexture {
+  const key = `${main}|${sub}|${wcm.toFixed(1)}|${hcm.toFixed(1)}`
+  const hit = cache.get(key)
+  if (hit) return hit
+  const w = Math.max(8, Math.round(wcm * PX_PER_CM))
+  const h = Math.max(8, Math.round(hcm * PX_PER_CM))
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')!
+
+  // Background: the game color, a little darker at the edges, with a thin inner border.
+  ctx.fillStyle = color
+  ctx.fillRect(0, 0, w, h)
+  const shade = ctx.createLinearGradient(0, 0, 0, h)
+  shade.addColorStop(0, 'rgb(255 255 255 / 0.10)')
+  shade.addColorStop(1, 'rgb(0 0 0 / 0.25)')
+  ctx.fillStyle = shade
+  ctx.fillRect(0, 0, w, h)
+  const inset = Math.min(w, h) * 0.08
+  ctx.strokeStyle = 'rgb(255 255 255 / 0.35)'
+  ctx.lineWidth = Math.max(1, Math.min(w, h) * 0.02)
+  ctx.strokeRect(inset, inset, w - 2 * inset, h - 2 * inset)
+
+  // Title along the long side of the face.
+  const spine = h > w * 1.2
+  const long = spine ? h : w
+  const short = spine ? w : h
+  const words = main.toUpperCase().split(' ')
+  const SUB = 0.42 // subtitle size, as a share of the title size
+  ctx.font = `700 100px ${FONT}`
+  const subWidth = sub ? ctx.measureText(sub.toUpperCase()).width : 0
+  // Try 1 to 3 title lines and keep the layout with the largest font.
+  let best = { size: 0, lines: [main.toUpperCase()] }
+  for (let n = 1; n <= Math.min(3, words.length); n++) {
+    const per = Math.ceil(words.length / n)
+    const lines = Array.from({ length: n }, (_, i) => words.slice(i * per, (i + 1) * per).join(' ')).filter(Boolean)
+    ctx.font = `800 100px ${FONT}`
+    const widest = Math.max(...lines.map((l) => ctx.measureText(l).width))
+    const size = Math.min((long * 0.84 * 100) / widest, (short * 0.7) / ((lines.length + (sub ? SUB : 0)) * 1.1))
+    if (size > best.size) best = { size, lines }
+  }
+  const subSize = sub ? Math.min(best.size * SUB, (long * 0.84 * 100) / subWidth) : 0
+
+  ctx.save()
+  ctx.translate(w / 2, h / 2)
+  if (spine) ctx.rotate(Math.PI / 2) // reads top to bottom, like a spine
+  ctx.font = `800 ${best.size}px ${FONT}`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillStyle = '#fff'
+  ctx.shadowColor = 'rgb(0 0 0 / 0.55)'
+  ctx.shadowBlur = best.size * 0.15
+  ctx.shadowOffsetY = best.size * 0.06
+  const lh = best.size * 1.1
+  const total = best.lines.length * lh + (sub ? subSize * 1.1 : 0)
+  let y = -total / 2 + lh / 2
+  for (const line of best.lines) { ctx.fillText(line, 0, y); y += lh }
+  if (sub) {
+    ctx.font = `700 ${subSize}px ${FONT}`
+    ctx.fillText(sub.toUpperCase(), 0, y - lh / 2 + subSize * 0.6)
+  }
+  ctx.restore()
+
+  const tex = new CanvasTexture(canvas)
+  tex.colorSpace = SRGBColorSpace
+  tex.anisotropy = 4
+  cache.set(key, tex)
+  return tex
 }
