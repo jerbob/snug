@@ -60,10 +60,10 @@ function Panel({ initialAlgo, initialTidy, seed, iterations, runId }: { initialA
       </label>
 
       <dl className="stats">
-        <div><dt>Worst main cube</dt><dd>{s ? pct(s.minFill) : '…'}</dd></div>
-        <div><dt>Average main cube</dt><dd>{s ? pct(s.avgFill) : '…'}</dd></div>
-        <div><dt>Extra gap corners</dt><dd>{s?.totalExtraCorners ?? '…'}</dd></div>
-        <div><dt>Not placed</dt><dd>{result?.layout.unplaced.length ?? '…'}</dd></div>
+        <div><dt>Worst cube</dt><dd>{s ? pct(s.minFill) : '…'}</dd></div>
+        <div><dt>Average</dt><dd>{s ? pct(s.avgFill) : '…'}</dd></div>
+        <div><dt>Extra corners</dt><dd>{s?.totalExtraCorners ?? '…'}</dd></div>
+        <div><dt>Unplaced</dt><dd>{result?.layout.unplaced.length ?? '…'}</dd></div>
         <div><dt>Time</dt><dd>{running ? `${pct(result?.progress ?? 0)} done` : result?.ms ? `${(result.ms / 1000).toFixed(1)} s` : '…'}</dd></div>
       </dl>
 
@@ -91,7 +91,7 @@ export function App() {
   return (
     <main>
       <header className="top">
-        <h1>Snug</h1>
+        <h1>snug<span>.</span></h1>
         <p>{games.length} games · {shelf.cubes.length} Kallax cubes · {rules.maxBackOverhang} cm gap to the wall</p>
         <div className="controls">
           <label>Seed <input type="number" value={seed} onChange={(e) => setSeed(+e.target.value)} /></label>
