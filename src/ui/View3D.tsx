@@ -23,7 +23,7 @@ export function View3D({ shelf, layout, rules }: Props) {
 
   return (
     <div className="view3d">
-      <Canvas camera={{ position: [width * 1.4, top * 0.75, top * 1.1], fov: 40 }}>
+      <Canvas camera={{ position: [width * 0.9, top * 0.65, top * 1.45], fov: 40 }}>
         <ambientLight intensity={1.2} />
         <directionalLight position={[60, 200, 150]} intensity={1.6} />
         <OrbitControls target={[0, top / 2, -depth / 2]} makeDefault />
