@@ -10,7 +10,9 @@ export function parseSizes(tsv: string, exclude: string[] = []): Game[] {
     .slice(1)
     .map((line) => line.split('\t'))
     .filter(([, name]) => !exclude.includes(name))
-    .map(([id, name, size, baseId]) => ({ id, name, dims: size.split('x').map((v) => +v * INCH) as Dims, ...(baseId ? { baseId } : {}) }))
+    .map(([id, name, size, baseId, , color]) => ({
+      id, name, dims: size.split('x').map((v) => +v * INCH) as Dims, ...(baseId ? { baseId } : {}), ...(color ? { color } : {}),
+    }))
 }
 
 export const KALLAX = { w: 33.5, h: 33.5, d: 39 }
@@ -39,4 +41,21 @@ export const MY_RULES: Rules = {
   minSupportVolume: 0.3,
 }
 
-export const MY_EXCLUDED = ['Chess']
+/** Owned on BGG, but not planned on the shelves. */
+export const MY_EXCLUDED = [
+  'Chess', // not kept in the Kallax
+  'Hive Ultimate', // a soft bag: it goes into any gap
+  // No longer owned.
+  'Coup',
+  'Coup: Reformation',
+  'Marrakech',
+  'The Mind',
+  // The cards are kept in another box, and the small box is gone.
+  'Arkham Horror: The Card Game – André Patel Investigator Deck',
+  'Arkham Horror: The Card Game – Carolyn Fern Investigator Deck',
+  'Arkham Horror: The Card Game – Marie Lambeau Investigator Deck',
+  'Arkham Horror: The Card Game – Miguel de la Cruz Investigator Deck',
+  'Arkham Horror: The Card Game – Tommy Muldoon Investigator Deck',
+  'Deep Regrets: Lamentable Tentacles Mini-Expansion',
+  'Arcs: Leaders & Lore Pack',
+]

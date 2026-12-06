@@ -1,6 +1,8 @@
 // Reads a BGG user's owned games and their box sizes from the BGG XML API, and writes data/<user>-sizes.tsv.
 // Usage: node scripts/bgg-import.ts [username]   (needs BGG_TOKEN in .env.local)
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 
 process.loadEnvFile('.env.local')
 const user = process.argv[2] ?? 'jerblob'
@@ -26,9 +28,40 @@ const blocks = (xml: string, open: RegExp, close: string) =>
 
 const out = `data/${user}-sizes.tsv`
 // Sizes already in the file: an earlier pick or a hand-measured fix. Keep them.
-const known = new Map(existsSync(out)
-  ? readFileSync(out, 'utf8').trim().split('\n').slice(1).map((l) => l.split('\t')).map(([id, , size]) => [id, size])
-  : [])
+const old = existsSync(out) ? readFileSync(out, 'utf8').trim().split('\n').slice(1).map((l) => l.split('\t')) : []
+const known = new Map(old.map(([id, , size]) => [id, size]))
+// Colors already in the file: an earlier pick or a hand-typed fix. Keep them.
+const knownColor = new Map(old.filter((r) => r[5]).map((r) => [r[0], r[5]]))
+const tmp = mkdtempSync(`${tmpdir()}/snug-`)
+
+/** The main color of the cover: the most common strong hue, or the average color for a grey cover. */
+async function coverColor(url: string): Promise<string> {
+  const res = await fetch(url)
+  if (!res.ok) return ''
+  writeFileSync(`${tmp}/c.jpg`, Buffer.from(await res.arrayBuffer()))
+  // ponytail: sips is macOS only. Use sharp on other systems.
+  execFileSync('sips', ['-s', 'format', 'bmp', '-z', '24', '24', `${tmp}/c.jpg`, '--out', `${tmp}/c.bmp`], { stdio: 'ignore' })
+  const bmp = readFileSync(`${tmp}/c.bmp`)
+  const start = bmp.readUInt32LE(10), w = bmp.readInt32LE(18), h = Math.abs(bmp.readInt32LE(22)), row = Math.ceil((w * 3) / 4) * 4
+  const buckets = Array.from({ length: 12 }, () => ({ weight: 0, r: 0, g: 0, b: 0 }))
+  let sr = 0, sg = 0, sb = 0
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = start + y * row + x * 3
+      const [b, g, r] = [bmp[i], bmp[i + 1], bmp[i + 2]]
+      sr += r; sg += g; sb += b
+      const max = Math.max(r, g, b), min = Math.min(r, g, b)
+      const sat = max ? (max - min) / max : 0
+      if (sat < 0.25 || max < 40) continue // grey, white or black: no hue
+      const hue = max === r ? ((g - b) / (max - min) + 6) % 6 : max === g ? (b - r) / (max - min) + 2 : (r - g) / (max - min) + 4
+      const k = buckets[Math.floor(hue * 2) % 12]
+      k.weight += sat; k.r += r * sat; k.g += g * sat; k.b += b * sat
+    }
+  const top = buckets.sort((a, b) => b.weight - a.weight)[0]
+  const n = w * h
+  const [r, g, b] = top.weight > n * 0.08 ? [top.r, top.g, top.b].map((v) => v / top.weight) : [sr / n, sg / n, sb / n]
+  return '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')
+}
 const size3 = (xml: string) => {
   const s = ['width', 'length', 'depth'].map((k) => Number(attr(xml, k) ?? 0))
   return s.every((n) => n > 0) ? s.map((n) => n.toFixed(2)).join('x') : undefined
@@ -64,11 +97,14 @@ for (let i = 0; i < owned.length; i += 20) {
     // Order: the user's own version, the size already in the file, then the most common size.
     const size = game.mine ?? known.get(id) ?? [...counts].sort((a, b) => b[1] - a[1])[0]?.[0]
     if (!size) { console.warn(`no box size: ${game.name} (${id})`); continue }
-    rows.push([id, game.name, size, base, `${sizes.length}/${versions}`].join('\t'))
+    const thumb = thing.match(/<thumbnail>([^<]*)<\/thumbnail>/)?.[1]
+    const color = knownColor.get(id) ?? (thumb ? await coverColor(unescape(thumb.trim())) : '')
+    rows.push([id, game.name, size, base, `${sizes.length}/${versions}`, color].join('\t'))
   }
   await sleep(1000)
 }
 
 rows.sort((a, b) => a.split('\t')[1].localeCompare(b.split('\t')[1]))
-writeFileSync(out, ['bgg_id\tname\tsize_in\tbase_id\tversions_with_size', ...rows].join('\n') + '\n')
+rmSync(tmp, { recursive: true })
+writeFileSync(out, ['bgg_id\tname\tsize_in\tbase_id\tversions_with_size\tcolor', ...rows].join('\n') + '\n')
 console.log(`wrote ${rows.length} games to ${out}`)

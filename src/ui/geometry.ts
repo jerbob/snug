@@ -22,8 +22,15 @@ export function cubeOrigins(shelf: Shelf): Map<string, { x: number; y: number; c
   return out
 }
 
-/** One color per game. An expansion takes the color of its base game, in a lighter tone. */
-export function gameColor(id: string, baseId?: string): string {
+/** The cover color, darkened when needed so that white text stays readable. Without a cover color, a color from the id. */
+export function gameColor(id: string, baseId?: string, cover?: string): string {
+  if (cover) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(cover.slice(i, i + 2), 16) / 255)
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min
+    const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0
+    const h = !d ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+    return `hsl(${Math.round(h * 60)}, ${Math.round(s * 100)}%, ${Math.round(Math.min(l, 0.4) * 100)}%)`
+  }
   let hash = 0
   for (const ch of baseId ?? id) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0
   return `hsl(${hash % 360}, ${baseId ? 32 : 42}%, ${baseId ? 40 : 30}%)`
