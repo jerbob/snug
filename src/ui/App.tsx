@@ -3,7 +3,6 @@ import { algorithms } from '../core/algorithms'
 import type { Score } from '../core/rules'
 import type { Layout } from '../core/types'
 import { gameById, games, rules, shelf } from './collection'
-import { FrontView } from './FrontView'
 import { View3D } from './View3D'
 import type { RunMessage, RunRequest } from './worker'
 
@@ -19,7 +18,6 @@ const pct = (v: number) => `${Math.round(v * 100)}%`
 function Panel({ initialAlgo, initialTidy, seed, iterations, runId }: { initialAlgo: string; initialTidy: number; seed: number; iterations: number; runId: number }) {
   const [algo, setAlgo] = useState(initialAlgo)
   const [tidy, setTidy] = useState(initialTidy)
-  const [view, setView] = useState<'front' | '3d'>('front')
   const [result, setResult] = useState<Result | null>(null)
   const [running, setRunning] = useState(false)
   const worker = useRef<Worker | null>(null)
@@ -48,10 +46,6 @@ function Panel({ initialAlgo, initialTidy, seed, iterations, runId }: { initialA
         <select value={algo} onChange={(e) => setAlgo(e.target.value)} aria-label="Algorithm">
           {Object.entries(algorithms).map(([key, a]) => <option key={key} value={key}>{a.name}</option>)}
         </select>
-        <div className="toggle" role="group" aria-label="View">
-          <button className={view === 'front' ? 'on' : ''} onClick={() => setView('front')}>Front</button>
-          <button className={view === '3d' ? 'on' : ''} onClick={() => setView('3d')}>3D</button>
-        </div>
         {running && <button onClick={stop}>Stop</button>}
       </header>
       <label className="tidy">
@@ -67,9 +61,7 @@ function Panel({ initialAlgo, initialTidy, seed, iterations, runId }: { initialA
         <div><dt>Time</dt><dd>{running ? `${pct(result?.progress ?? 0)} done` : result?.ms ? `${(result.ms / 1000).toFixed(1)} s` : '…'}</dd></div>
       </dl>
 
-      {result && (view === 'front'
-        ? <FrontView shelf={shelf} layout={result.layout} fills={result.score.fills} corners={result.score.extraCorners} />
-        : <View3D shelf={shelf} layout={result.layout} rules={rules} />)}
+      {result && <View3D shelf={shelf} layout={result.layout} rules={rules} />}
 
       {result && result.layout.unplaced.length > 0 && (
         <details className="unplaced">
