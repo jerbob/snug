@@ -23,8 +23,8 @@ export function FrontView({ shelf, layout, fills, corners }: Props) {
     <svg className="front" viewBox={`${minX} 0 ${maxX - minX} ${top}`} role="img" aria-label="Front view of the shelves">
       <defs>
         <pattern id="gap" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="2" height="2" fill="#140d10" />
-          <line x1="0" y1="0" x2="0" y2="2" stroke="#ff6b81" strokeOpacity="0.35" strokeWidth="0.5" />
+          <rect width="2" height="2" fill="#0f1216" />
+          <line x1="0" y1="0" x2="0" y2="2" stroke="#ff6b81" strokeOpacity="0.18" strokeWidth="0.4" />
         </pattern>
       </defs>
       {shelf.units.map((unit) => {
@@ -47,16 +47,16 @@ export function FrontView({ shelf, layout, fills, corners }: Props) {
                 const bx = x + p.x
                 const by = flip(y + p.y + p.h)
                 const vertical = p.h > p.w * 1.2
-                const size = Math.min(2.2, Math.max(1, (vertical ? p.w : p.h) * 0.45))
+                const size = Math.min(2.4, Math.max(1.1, (vertical ? p.w : p.h) * 0.5))
                 return (
                   <g key={p.gameId}>
                     <title>{`${game.name}\n${p.w.toFixed(1)} wide × ${p.h.toFixed(1)} high × ${p.d.toFixed(1)} deep (cm)`}</title>
-                    <rect className="box" x={bx} y={by} width={p.w} height={p.h} fill={gameColor(game.id, game.baseId)} />
+                    <rect className="box" x={bx} y={by} width={p.w} height={p.h} rx={0.3} fill={gameColor(game.id, game.baseId)} />
                     <svg x={bx} y={by} width={p.w} height={p.h}>
                       <text
                         className="label"
                         fontSize={size}
-                        transform={vertical ? `translate(${p.w / 2} ${p.h - 1}) rotate(-90)` : `translate(1 ${p.h / 2})`}
+                        transform={vertical ? `translate(${p.w / 2} ${p.h - 1}) rotate(-90)` : `translate(0.8 ${p.h / 2})`}
                         dominantBaseline="middle"
                       >
                         {game.name}
