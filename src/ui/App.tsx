@@ -15,9 +15,13 @@ interface Result {
 
 const pct = (v: number) => `${Math.round(v * 100)}%`
 
-function Panel({ initialAlgo, initialTidy, seed, iterations, runId }: { initialAlgo: string; initialTidy: number; seed: number; iterations: number; runId: number }) {
-  const [algo, setAlgo] = useState(initialAlgo)
-  const [tidy, setTidy] = useState(initialTidy)
+/** The shelf on the left. All settings and results on the right. */
+export function App() {
+  const [algo, setAlgo] = useState('stacks')
+  const [tidy, setTidy] = useState(3)
+  const [seed, setSeed] = useState(1)
+  const [iterations, setIterations] = useState(15000)
+  const [runId, setRunId] = useState(0)
   const [result, setResult] = useState<Result | null>(null)
   const [running, setRunning] = useState(false)
   const worker = useRef<Worker | null>(null)
@@ -36,74 +40,60 @@ function Panel({ initialAlgo, initialTidy, seed, iterations, runId }: { initialA
     w.postMessage({ algo, seed, iterations, tidy: tidy / 100 } satisfies RunRequest)
   }
 
-  // Run again when the algorithm changes or when "Run both" is pressed.
+  // Run again when the algorithm or tidiness changes, or when "Run" is pressed.
   useEffect(() => { run(); return stop }, [algo, tidy, runId])
 
   const s = result?.score
+  const behind = result?.layout.placed.filter((p) => p.z) ?? []
   return (
-    <section className="panel">
-      <header>
-        <select value={algo} onChange={(e) => setAlgo(e.target.value)} aria-label="Algorithm">
-          {Object.entries(algorithms).map(([key, a]) => <option key={key} value={key}>{a.name}</option>)}
-        </select>
-        {running && <button onClick={stop}>Stop</button>}
-      </header>
-      <label className="tidy">
-        <span>Tidiness: one extra gap corner costs <b>{tidy}%</b> fill</span>
-        <input type="range" min={0} max={5} step={0.5} value={tidy} onChange={(e) => setTidy(+e.target.value)} />
-      </label>
+    <main className="app">
+      <div className="stage">{result && <View3D shelf={shelf} layout={result.layout} rules={rules} />}</div>
 
-      <dl className="stats">
-        <div><dt>Worst cube</dt><dd>{s ? pct(s.minFill) : '…'}</dd></div>
-        <div><dt>Average</dt><dd>{s ? pct(s.avgFill) : '…'}</dd></div>
-        <div><dt>Extra corners</dt><dd>{s?.totalExtraCorners ?? '…'}</dd></div>
-        <div><dt>Unplaced</dt><dd>{result?.layout.unplaced.length ?? '…'}</dd></div>
-        <div><dt>Time</dt><dd>{running ? `${pct(result?.progress ?? 0)} done` : result?.ms ? `${(result.ms / 1000).toFixed(1)} s` : '…'}</dd></div>
-      </dl>
+      <aside className="side">
+        <header className="top">
+          <p>{games.length} games · {shelf.cubes.length} Kallax cubes · {rules.maxBackOverhang} cm gap to the wall</p>
+        </header>
 
-      {result && <View3D shelf={shelf} layout={result.layout} rules={rules} />}
-
-      {result && result.layout.placed.some((p) => p.z) && (
-        <details className="behind">
-          <summary>{result.layout.placed.filter((p) => p.z).length} games in the back row, hidden behind the front</summary>
-          <ul>
-            {result.layout.placed.filter((p) => p.z).map((p) => <li key={p.gameId}>{gameById.get(p.gameId)!.name}: {p.cubeId}</li>)}
-          </ul>
-        </details>
-      )}
-
-      {result && result.layout.unplaced.length > 0 && (
-        <details className="unplaced">
-          <summary>{result.layout.unplaced.length} games not placed</summary>
-          <ul>
-            {result.layout.unplaced.map((u) => <li key={u.gameId}>{gameById.get(u.gameId)!.name}: {u.reason}</li>)}
-          </ul>
-        </details>
-      )}
-    </section>
-  )
-}
-
-export function App() {
-  const [seed, setSeed] = useState(1)
-  const [iterations, setIterations] = useState(15000)
-  const [runId, setRunId] = useState(0)
-
-  return (
-    <main>
-      <header className="top">
-        <h1>snug<span>.</span></h1>
-        <p>{games.length} games · {shelf.cubes.length} Kallax cubes · {rules.maxBackOverhang} cm gap to the wall</p>
-        <div className="controls">
-          <label>Seed <input type="number" value={seed} onChange={(e) => setSeed(+e.target.value)} /></label>
-          <label>Annealing steps <input type="number" step={500} min={100} value={iterations} onChange={(e) => setIterations(+e.target.value)} /></label>
-          <button className="primary" onClick={() => setRunId((n) => n + 1)}>Run both</button>
+        <label className="field">Algorithm
+          <select value={algo} onChange={(e) => setAlgo(e.target.value)}>
+            {Object.entries(algorithms).map(([key, a]) => <option key={key} value={key}>{a.name}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          <span>Tidiness: one extra gap corner costs <b>{tidy}%</b> fill</span>
+          <input type="range" min={0} max={5} step={0.5} value={tidy} onChange={(e) => setTidy(+e.target.value)} />
+        </label>
+        <div className="row">
+          <label className="field">Seed <input type="number" value={seed} onChange={(e) => setSeed(+e.target.value)} /></label>
+          <label className="field">Annealing steps <input type="number" step={500} min={100} value={iterations} onChange={(e) => setIterations(+e.target.value)} /></label>
         </div>
-      </header>
-      <div className="compare">
-        <Panel initialAlgo="stacks" initialTidy={5} seed={seed} iterations={iterations} runId={runId} />
-        <Panel initialAlgo="stacks" initialTidy={3} seed={seed} iterations={iterations} runId={runId} />
-      </div>
+        {running
+          ? <button onClick={stop}>Stop</button>
+          : <button className="primary" onClick={() => setRunId((n) => n + 1)}>Run</button>}
+
+        <dl className="stats">
+          <div><dt>Worst cube</dt><dd>{s ? pct(s.minFill) : '…'}</dd></div>
+          <div><dt>Average</dt><dd>{s ? pct(s.avgFill) : '…'}</dd></div>
+          <div><dt>Extra corners</dt><dd>{s?.totalExtraCorners ?? '…'}</dd></div>
+          <div><dt>Unplaced</dt><dd>{result?.layout.unplaced.length ?? '…'}</dd></div>
+          <div><dt>Back row</dt><dd>{result ? behind.length : '…'}</dd></div>
+          <div><dt>Time</dt><dd>{running ? `${pct(result?.progress ?? 0)} done` : result?.ms ? `${(result.ms / 1000).toFixed(1)} s` : '…'}</dd></div>
+        </dl>
+
+        {behind.length > 0 && (
+          <details className="behind">
+            <summary>{behind.length} games in the back row, hidden behind the front</summary>
+            <ul>{behind.map((p) => <li key={p.gameId}>{gameById.get(p.gameId)!.name}: {p.cubeId}</li>)}</ul>
+          </details>
+        )}
+
+        {result && result.layout.unplaced.length > 0 && (
+          <details className="unplaced" open>
+            <summary>{result.layout.unplaced.length} games not placed</summary>
+            <ul>{result.layout.unplaced.map((u) => <li key={u.gameId}>{gameById.get(u.gameId)!.name}: {u.reason}</li>)}</ul>
+          </details>
+        )}
+      </aside>
     </main>
   )
 }

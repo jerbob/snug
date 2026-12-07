@@ -5,6 +5,7 @@ import { CanvasTexture, SRGBColorSpace } from 'three'
 import type { Game, Layout, Placed, Rules, Shelf } from '../core/types'
 import { gameById } from './collection'
 import { cubeOrigins, gameColor, isLight } from './geometry'
+import { Human } from './Human'
 
 interface Props {
   shelf: Shelf
@@ -24,15 +25,18 @@ export function View3D({ shelf, layout, rules }: Props) {
 
   return (
     <div className="view3d">
-      <Canvas camera={{ position: [width * 0.9, top * 0.65, top * 1.45], fov: 40 }}>
+      <Canvas camera={{ position: [width * 0.9 + 25, top * 0.6, top * 1.5], fov: 40 }}>
         <ambientLight intensity={1.2} />
         <directionalLight position={[60, 200, 150]} intensity={1.6} />
-        <OrbitControls target={[0, top / 2, -depth / 2]} makeDefault />
+        <OrbitControls target={[25, top / 2, -depth / 2]} makeDefault />
 
         <mesh position={[0, top / 2, wallZ - 0.5]}>
           <boxGeometry args={[width + 30, top + 20, 1]} />
           <meshStandardMaterial color="#1b1f26" />
         </mesh>
+
+        {/* A person for scale, beside the shelf */}
+        <Human position={[width / 2 + 45, 0, -depth / 2]} />
 
         {all.map(({ cube, x, y }) => (
           <mesh key={cube.id} position={[x + cube.w / 2, y + cube.h / 2, -cube.d / 2]}>
