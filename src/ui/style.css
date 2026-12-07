@@ -201,3 +201,4 @@ button:disabled { opacity: 0.4; cursor: default; }
 .shelf-map .cube { fill: #0f1216; }
 .shelf-map .cube.spare { fill: rgb(108 119 135 / 0.45); }
 .shelf-map .stand rect { fill: #3a4250; }
+.side h4.group { margin: 6px 0 -4px; font-size: 12px; color: #d5dbe3; }

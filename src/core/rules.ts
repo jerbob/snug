@@ -170,8 +170,24 @@ export const FEW_COST = 0.05
 /** Average fill that hiding one whole cube front of game faces in the back row costs. */
 export const HIDDEN_COST = 0.05
 
+/** The weights of the score that the user can change. The defaults are the constants above. */
+export interface Weights {
+  /** How much the worst main cube counts, next to the average of the main cubes (which counts 1). */
+  worst: number
+  /** A main cube should show at least this many games. */
+  minShown: number
+  /** Fill that each game below minShown costs its cube. */
+  few: number
+  /** Average fill that hiding one whole cube front of game faces in the back row costs. */
+  hidden: number
+  /** Average fill that each expansion in the same cube as its base game adds. */
+  together: number
+}
+export const DEFAULT_WEIGHTS: Weights = { worst: 0.5, minShown: MIN_SHOWN, few: FEW_COST, hidden: HIDDEN_COST, together: 0.001 }
+
 // The help window (src/ui/Help.tsx) explains this in plain English. When this changes, update it in the same commit.
-export function score(layout: Layout, shelf: Shelf, games: Game[], tidy = 0.01): Score {
+export function score(layout: Layout, shelf: Shelf, games: Game[], tidy = 0.01, weights: Partial<Weights> = {}): Score {
+  const w = { ...DEFAULT_WEIGHTS, ...weights }
   const fills: Record<string, number> = {}
   const extraCorners: Record<string, number> = {}
   const quality: Record<string, number> = {}
@@ -181,8 +197,8 @@ export function score(layout: Layout, shelf: Shelf, games: Game[], tidy = 0.01):
     fills[cube.id] = boxes.reduce((a, b) => a + b.w * b.h, 0) / (cube.w * cube.h)
     extraCorners[cube.id] = Math.max(0, gapCorners(cube, boxes) - 4)
     shown[cube.id] = boxes.length
-    const few = cube.id === shelf.overflowCubeId ? 0 : Math.max(0, MIN_SHOWN - boxes.length)
-    quality[cube.id] = fills[cube.id] - tidy * extraCorners[cube.id] - FEW_COST * few
+    const few = cube.id === shelf.overflowCubeId ? 0 : Math.max(0, w.minShown - boxes.length)
+    quality[cube.id] = fills[cube.id] - tidy * extraCorners[cube.id] - w.few * few
   }
   const main = shelf.cubes.filter((c) => c.id !== shelf.overflowCubeId).map((c) => c.id)
   const min = (r: Record<string, number>) => Math.min(...main.map((id) => r[id]))
@@ -195,7 +211,7 @@ export function score(layout: Layout, shelf: Shelf, games: Game[], tidy = 0.01):
   const minQuality = min(quality), avgQuality = avg(quality)
   const area = shelf.cubes[0].w * shelf.cubes[0].h
   const hidden = layout.placed.filter((p) => p.z).reduce((a, p) => a + p.w * p.h, 0) / area
-  const value = avgQuality + 0.5 * minQuality + 0.001 * together - HIDDEN_COST * hidden - UNPLACED_COST * layout.unplaced.length
+  const value = avgQuality + w.worst * minQuality + w.together * together - w.hidden * hidden - UNPLACED_COST * layout.unplaced.length
   return {
     value, fills, extraCorners, quality, minFill: min(fills), avgFill: avg(fills), minQuality, avgQuality,
     totalExtraCorners: main.reduce((a, id) => a + extraCorners[id], 0), together, shown, fewestShown: min(shown), hidden,

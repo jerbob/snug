@@ -319,7 +319,7 @@ export const bestFit: Pack = ({ games, shelf, rules }) => {
  * Simulated annealing over the order of the games and the preferred orientation of each.
  * Each candidate is decoded with first fit and scored with the shared score.
  */
-export const annealing: Pack = ({ games, shelf, rules, seed, iterations, tidy, onProgress }) => {
+export const annealing: Pack = ({ games, shelf, rules, seed, iterations, tidy, weights, onProgress }) => {
   const rand = rng(seed)
   const all = new Map(games.map((g) => [g.id, orientations(g.dims)]))
   // Start from the greedy order.
@@ -334,7 +334,7 @@ export const annealing: Pack = ({ games, shelf, rules, seed, iterations, tidy, o
     }))
   const evaluate = (o: Game[], p: Map<string, number>) => {
     const layout = decode(o, orisFor(p), shelf, rules)
-    return { layout, value: score(layout, shelf, games, tidy).value }
+    return { layout, value: score(layout, shelf, games, tidy, weights).value }
   }
 
   let current = evaluate(order, pref)
@@ -371,7 +371,7 @@ export const annealing: Pack = ({ games, shelf, rules, seed, iterations, tidy, o
  * A game that does not fit its cube goes to the overflow cube.
  */
 export const annealCubes: Pack = (input) => {
-  const { games, shelf, rules, seed, iterations, tidy, onProgress } = input
+  const { games, shelf, rules, seed, iterations, tidy, weights, onProgress } = input
   const rand = rng(seed)
   const cubes = fillOrder(shelf)
   const overflowId = shelf.overflowCubeId
@@ -435,7 +435,7 @@ export const annealCubes: Pack = (input) => {
 
   const evaluate = (s: State) => {
     const layout = decodeState(s)
-    return { state: s, layout, value: score(layout, shelf, games, tidy).value }
+    return { state: s, layout, value: score(layout, shelf, games, tidy, weights).value }
   }
   let current = evaluate(state)
   let best = current

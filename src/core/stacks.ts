@@ -140,7 +140,7 @@ function constructiveStart(main: Cube[], games: Game[], rules: Rules) {
 
 // The help window (src/ui/Help.tsx) explains this in plain English. When this changes, update it in the same commit.
 /** Annealing over columns of layers. Each layer is flat boxes or standing boxes side by side. */
-export const stacks: Pack = ({ games, shelf, rules, seed, iterations, tidy, onProgress }) => {
+export const stacks: Pack = ({ games, shelf, rules, seed, iterations, tidy, weights, onProgress }) => {
   const rand = rng(seed)
   const pickOne = <T,>(xs: T[]) => xs[Math.floor(rand() * xs.length)]
   const gameById = new Map(games.map((g) => [g.id, g]))
@@ -224,7 +224,7 @@ export const stacks: Pack = ({ games, shelf, rules, seed, iterations, tidy, onPr
 
   const evaluate = (s: State) => {
     const layout = decode(s)
-    return { state: s, layout, value: score(layout, shelf, games, tidy).value }
+    return { state: s, layout, value: score(layout, shelf, games, tidy, weights).value }
   }
   let current = evaluate(start)
   let best = current
