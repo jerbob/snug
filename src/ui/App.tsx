@@ -55,6 +55,8 @@ export function App() {
   const showGame = (game: string, cube: string) => setView({ cube, game })
   // The game under the pointer in a link: the 3D view shows it while the pointer stays.
   const [hover, setHover] = useState<string | null>(null)
+  // A cube under the pointer in a link: the 3D view shows it, and the rest turns see-through.
+  const [hoverCube, setHoverCube] = useState<string | null>(null)
 
   const all = useMemo(() => applyCollection(imported, config.collection), [config.collection])
   const games = useMemo(() => all.filter((g) => !g.excluded), [all])
@@ -149,7 +151,7 @@ export function App() {
   /** A link that opens a cube, and shows a game in it if there is one. A function, not a component, so links keep their elements. */
   const to = (cube: string | undefined, text: React.ReactNode, game?: string) =>
     cube ? <a className="link" href={`#${cube}`} title={cubeName(cube, true)}
-      onMouseEnter={game ? () => setHover(game) : undefined} onMouseLeave={game ? () => setHover(null) : undefined} onClick={(e) => { e.preventDefault(); if (game) showGame(game, cube); else showCube(cube) }}>{text}</a> : text
+      onMouseEnter={() => game ? setHover(game) : setHoverCube(cube)} onMouseLeave={() => game ? setHover(null) : setHoverCube(null)} onClick={(e) => { e.preventDefault(); setHoverCube(null); if (game) showGame(game, cube); else showCube(cube) }}>{text}</a> : text
   // Find a game on the shelves: the search box at the top left of the 3D view. null: closed.
   const [find, setFind] = useState<string | null>(null)
   const findBox = useRef<HTMLInputElement>(null)
@@ -186,7 +188,7 @@ export function App() {
       {running && <progress className="progress" value={result?.progress ?? 0} aria-label="Progress" />}
       <div className="stage">
         {result && (
-          <View3D shelf={shelf} layout={shownLayout!} rules={rules} gameById={shownGameById} progress={running ? result?.progress ?? 0 : undefined} picked={view.cube} reveal={view.game} peek={hover} onPick={(cube, game = null) => setView({ cube, game })}>
+          <View3D shelf={shelf} layout={shownLayout!} rules={rules} gameById={shownGameById} progress={running ? result?.progress ?? 0 : undefined} picked={view.cube} reveal={view.game} peek={hover} peekCube={hoverCube} onPick={(cube, game = null) => setView({ cube, game })}>
             <div className="search">
               {find === null
                 ? <button className="search-open" onClick={() => setFind('')} aria-label="Find a game" title="Find a game">

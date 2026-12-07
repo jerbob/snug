@@ -43,7 +43,10 @@
         "keywords": "board game shelf organizer, board game storage, IKEA Kallax board games, Kallax planner, board game shelf planner, BoardGameGeek collection, bin packing"
       }
     </script>
+    <!-- Browsers that run the app hide the text below at once, so it does not flash before React replaces it. -->
+    <script>document.documentElement.classList.add('js')</script>
     <style>
+      .js .intro { display: none; }
       /* Shown only until the app starts: the same text for search engines and for browsers without JavaScript. */
       .intro { max-width: 720px; margin: 10vh auto; padding: 0 24px; font: 15px/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: #d5dbe3; }
       .intro * { font-weight: normal; }
