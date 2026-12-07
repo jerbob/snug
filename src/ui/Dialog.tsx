@@ -1,11 +1,18 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 
-/** A modal window (the native <dialog>). Escape or "Done" closes it. */
+/** A modal window (the native <dialog>). Escape, "Done" or a click outside it closes it. */
 export function Dialog({ title, onClose, children, footer }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { ref.current?.showModal() }, [])
+  // The dialog has no padding, so a click on the dialog element itself is a click on the backdrop.
+  // Both press and release must be outside: a text selection that ends outside must not close it.
+  const downOutside = useRef(false)
   return (
-    <dialog ref={ref} className="dialog" onClose={onClose}>
+    <dialog
+      ref={ref} className="dialog" onClose={onClose}
+      onPointerDown={(e) => { downOutside.current = e.target === e.currentTarget }}
+      onClick={(e) => { if (downOutside.current && e.target === e.currentTarget) ref.current?.close() }}
+    >
       <header><h2>{title}</h2><button onClick={() => ref.current?.close()} aria-label="Close">×</button></header>
       <div className="body">{children}</div>
       <footer>{footer}<button className="primary" onClick={() => ref.current?.close()}>Done</button></footer>

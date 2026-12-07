@@ -3,7 +3,6 @@ bgg_id	name	size_in	base_id	versions_with_size	color
 359871	Arcs	8.86x11.42x2.76		8/13	#4f4f4d
 419279	Arcs: Leaders & Lore Pack	5.75x3.27x1.22	359871	4/10	#050708
 363757	Arcs: The Blighted Reach Expansion	15.94x10.83x4.92	359871	4/10	#2e1010
-257499	Arkham Horror (Third Edition)	11.70x11.70x2.80		9/15	#11110f
 463126	Arkham Horror: The Card Game	11.50x10.00x2.99		7/10	#161318
 467399	Arkham Horror: The Card Game – André Patel Investigator Deck	3.46x4.92x0.98	463126	3/8	#144d2e
 467397	Arkham Horror: The Card Game – Carolyn Fern Investigator Deck	3.46x4.92x0.98	463126	3/8	#343134
@@ -12,7 +11,6 @@ bgg_id	name	size_in	base_id	versions_with_size	color
 467414	Arkham Horror: The Card Game – Miguel de la Cruz Investigator Deck	3.46x4.92x0.98	463126	2/8	#691a17
 428880	Arkham Horror: The Card Game – The Drowned City: Investigator Expansion	7.87x7.87x2.95	463126	6/10	#4a5435
 347149	Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion	11.57x9.96x3.15	463126	10/12	#14332f
-208545	Arkham Horror: The Card Game – The Dunwich Legacy: Expansion	7.87x7.87x1.57	463126	6/13	#2a362d
 467396	Arkham Horror: The Card Game – Tommy Muldoon Investigator Deck	3.46x4.92x0.98	463126	3/8	#1c2b4c
 367396	Avalon: Big Box	7.87x7.87x1.77		4/4	#f8b217
 297985	Battle Line: Medieval	9.13x6.13x1.50		4/6	#fdfdfc
@@ -25,7 +23,6 @@ bgg_id	name	size_in	base_id	versions_with_size	color
 2807	Catan: 5-6 Player Expansion	11.73x5.87x1.69	13	45/71	#a94c4a
 171	Chess	20.00x20.00x2.00		168/284	#fdfdfd
 205398	Citadels	5.83x8.98x1.97		24/35	#6f7174
-178900	Codenames	9.13x6.38x1.97		58/96	#03abd4
 131357	Coup	7.76x4.13x1.57		28/39	#b9afac
 148931	Coup: Reformation	6.30x3.62x0.43	131357	4/12	#6d714d
 402283	Courtisans	4.13x7.68x1.77		9/16	#e5d8af
