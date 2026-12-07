@@ -174,3 +174,16 @@ button:disabled { opacity: 0.4; cursor: default; }
 .with-button { display: grid; grid-template-columns: 1fr 32px; gap: 6px; }
 .with-button input { width: 100%; }
 .with-button button { padding: 0; }
+/* Drag in the shelf drawing: units move, handles resize. */
+.shelf-edit svg { overflow: visible; touch-action: none; user-select: none; }
+.shelf-edit .unit { cursor: grab; }
+.shelf-edit svg.dragging, .shelf-edit svg.dragging * { cursor: grabbing; }
+.shelf-edit .unit.lifted { opacity: 0.3; }
+.shelf-edit .ghost { opacity: 0.85; pointer-events: none; }
+.shelf-edit .handles > * { fill: #e8eef7; }
+.shelf-edit .handles > *:hover { fill: #fff; }
+.shelf-edit .handles .ew { cursor: ew-resize; }
+.shelf-edit .handles .ns { cursor: ns-resize; }
+.shelf-edit .handles .nesw { cursor: nesw-resize; }
+.shelf-edit svg.dragging .handles > * { cursor: inherit; }
+.shelf-edit .drop { fill: #e8eef7; }
