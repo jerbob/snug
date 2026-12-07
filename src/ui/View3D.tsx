@@ -48,8 +48,8 @@ export function View3D({ shelf, layout, rules }: Props) {
           return (
             <mesh
               key={p.gameId}
-              position={[o.x + p.x + p.w / 2, o.y + p.y + p.h / 2, -p.d / 2]}
-              onPointerOver={(e) => { e.stopPropagation(); setHover(`${game.name} · ${p.w.toFixed(1)} × ${p.h.toFixed(1)} × ${p.d.toFixed(1)} cm`) }}
+              position={[o.x + p.x + p.w / 2, o.y + p.y + p.h / 2, -(p.z ?? 0) - p.d / 2]}
+              onPointerOver={(e) => { e.stopPropagation(); setHover(`${game.name} · ${p.w.toFixed(1)} × ${p.h.toFixed(1)} × ${p.d.toFixed(1)} cm${p.z ? ' · back row' : ''}`) }}
               onPointerOut={() => setHover(null)}
             >
               <boxGeometry args={[p.w, p.h, p.d]} />

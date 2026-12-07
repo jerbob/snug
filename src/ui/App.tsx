@@ -63,6 +63,15 @@ function Panel({ initialAlgo, initialTidy, seed, iterations, runId }: { initialA
 
       {result && <View3D shelf={shelf} layout={result.layout} rules={rules} />}
 
+      {result && result.layout.placed.some((p) => p.z) && (
+        <details className="behind">
+          <summary>{result.layout.placed.filter((p) => p.z).length} games in the back row, hidden behind the front</summary>
+          <ul>
+            {result.layout.placed.filter((p) => p.z).map((p) => <li key={p.gameId}>{gameById.get(p.gameId)!.name}: {p.cubeId}</li>)}
+          </ul>
+        </details>
+      )}
+
       {result && result.layout.unplaced.length > 0 && (
         <details className="unplaced">
           <summary>{result.layout.unplaced.length} games not placed</summary>
@@ -92,7 +101,7 @@ export function App() {
         </div>
       </header>
       <div className="compare">
-        <Panel initialAlgo="annealCubes" initialTidy={5} seed={seed} iterations={iterations} runId={runId} />
+        <Panel initialAlgo="stacks" initialTidy={5} seed={seed} iterations={iterations} runId={runId} />
         <Panel initialAlgo="stacks" initialTidy={3} seed={seed} iterations={iterations} runId={runId} />
       </div>
     </main>

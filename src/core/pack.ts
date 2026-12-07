@@ -1,4 +1,4 @@
-import { checkBox, fitsEmptyCube, orientations, score } from './rules'
+import { backCube, checkBox, fitsEmptyCube, frontRow, orientations, score } from './rules'
 import type { Cube, Game, Layout, Orientation, Pack, PackInput, Placed, Rules, Shelf } from './types'
 
 /** Seeded random numbers (mulberry32), so that runs repeat. */
@@ -47,6 +47,47 @@ export function placeInCube(cube: Cube, inCube: Placed[], game: Game, oris: Orie
 function unplacedReason(game: Game, shelf: Shelf, rules: Rules): string {
   const fitsAny = shelf.cubes.some((c) => orientations(game.dims).some((o) => fitsEmptyCube(o, c, rules)))
   return fitsAny ? 'no room left' : 'too large for a cube'
+}
+
+/**
+ * Every game must fit on the shelves, so this runs after every algorithm. Each unplaced game goes to:
+ * 1. the first gap in the front row: the overflow cube first, then the other cubes;
+ * 2. else the back row of a cube, behind its deepest front box, where it does not show.
+ */
+export function placeLeftovers(layout: Layout, shelf: Shelf, games: Game[], rules: Rules): Layout {
+  if (!layout.unplaced.length) return layout
+  const gameById = new Map(games.map((g) => [g.id, g]))
+  const cubes = [...shelf.cubes].sort((a, b) => Number(b.id === shelf.overflowCubeId) - Number(a.id === shelf.overflowCubeId))
+  const placed = [...layout.placed]
+  const unplaced: Layout['unplaced'] = []
+  for (const u of layout.unplaced) {
+    const g = gameById.get(u.gameId)!
+    let p: Placed | null = null
+    for (const cube of cubes) {
+      if (placed.some((b) => b.cubeId === cube.id && b.z)) continue // a deeper front box could hit the back row
+      p = placeInCube(cube, frontRow(placed.filter((b) => b.cubeId === cube.id)), g, orientations(g.dims), rules)
+      if (p) break
+    }
+    if (!p) p = placeBehind(g, cubes, placed, rules)
+    if (p) placed.push(p)
+    else unplaced.push(u)
+  }
+  return { placed, unplaced }
+}
+
+/** Places a game in the back row of the cube with the most room behind its front row. Shallowest orientation first. */
+function placeBehind(g: Game, cubes: Cube[], placed: Placed[], rules: Rules): Placed | null {
+  const oris = orientations(g.dims).sort((a, b) => a.d - b.d)
+  const room = cubes.map((cube) => {
+    const inCube = placed.filter((b) => b.cubeId === cube.id)
+    const z = Math.max(0, ...frontRow(inCube).map((b) => b.d))
+    return { cube, z, back: inCube.filter((b) => b.z) }
+  }).sort((a, b) => a.z - b.z)
+  for (const { cube, z, back } of room) {
+    const p = placeInCube(backCube(cube, z), back, g, oris, rules)
+    if (p) return { ...p, z }
+  }
+  return null
 }
 
 /** Places games in the given order. Each game goes in the first cube with room (first fit). */
