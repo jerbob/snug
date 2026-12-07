@@ -133,7 +133,7 @@ export function App() {
         {behind.length > 0 && (
           <details className="behind">
             <summary>{behind.length} games in the back row, hidden</summary>
-            <ul>{behind.map((p) => <li key={p.gameId}>{to(p.cubeId, gameById.get(p.gameId)?.name, p.gameId)}: {to(p.cubeId, p.cubeId)}</li>)}</ul>
+            <ul>{behind.map((p) => <li key={p.gameId} className="pair"><span title={gameById.get(p.gameId)?.name}>{to(p.cubeId, gameById.get(p.gameId)?.name, p.gameId)}</span>{to(p.cubeId, p.cubeId)}</li>)}</ul>
           </details>
         )}
 
