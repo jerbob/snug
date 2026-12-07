@@ -1,6 +1,6 @@
 import { Edges, OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Suspense, useMemo, useRef, useState } from 'react'
+import { type ReactNode, Suspense, useMemo, useRef, useState } from 'react'
 import { CanvasTexture, type MeshStandardMaterial, SRGBColorSpace } from 'three'
 import type { Game, Layout, Placed, Rules, Shelf } from '../core/types'
 import { cubeOrigins, gameColor, GHOST, isLight, PANEL, stacks } from './geometry'
@@ -13,10 +13,12 @@ interface Props {
   gameById: Map<string, Game>
   /** Share of the run done (0 to 1) while the search runs, or none when it is done. The boxes fade in as it rises. */
   progress?: number
+  /** Shown over the view, top right: the score of the layout. */
+  children?: ReactNode
 }
 
 /** The shelves in 3D. The front is at z = 0, and the wall is behind the units. Drag to turn. */
-export function View3D({ shelf, layout, rules, gameById, progress }: Props) {
+export function View3D({ shelf, layout, rules, gameById, progress, children }: Props) {
   const origins = cubeOrigins(shelf)
   const all = [...origins.values()]
   const top = Math.max(...all.map((o) => o.y + o.cube.h))
@@ -67,7 +69,7 @@ export function View3D({ shelf, layout, rules, gameById, progress }: Props) {
           <mesh key={cube.id} position={[x + cube.w / 2, y + cube.h / 2, -cube.d / 2]}>
             <boxGeometry args={[cube.w, cube.h, cube.d]} />
             <meshBasicMaterial transparent opacity={0.04} depthWrite={false} />
-            <Edges color={cube.id === shelf.overflowCubeId ? '#ff6b81' : '#3a4250'} />
+            <Edges color="#3a4250" />
           </mesh>
         ))}
 
@@ -89,6 +91,7 @@ export function View3D({ shelf, layout, rules, gameById, progress }: Props) {
           )
         })}
       </Canvas>
+      {children}
       <div className="hover">{hover ?? 'Drag to turn. Scroll to zoom. Point at a box for its name.'}</div>
       <div className="credit">
         Person: <a href="https://github.com/BoQsc/Godot-Male-Base-Mesh">3D Male Base Mesh</a> (CC0).
