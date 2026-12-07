@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { applyCollection, buildShelf, rulesFor } from '../core/data'
 import type { Score } from '../core/rules'
 import type { Layout } from '../core/types'
-import { canonical, type Config, DEFAULT_TUNING, imported, type Tuning, useConfig, useTuning } from './config'
+import { canonical, type Config, count, DEFAULT_TUNING, imported, type Tuning, useConfig, useTuning } from './config'
 import { Games } from './Games'
 import { Help } from './Help'
 import { ShelfMap, Shelves } from './Shelves'
@@ -132,7 +132,7 @@ export function App() {
 
       <aside className="side">
         <header className="top">
-          <p>{games.length} games · {shelf.cubes.length} cubes · {rules.maxBackOverhang} cm gap to the wall</p>
+          <p>{count(games.length, 'game')} · {count(shelf.cubes.length, 'cube')} · {rules.maxBackOverhang} cm gap to the wall</p>
           <button className="help" onClick={() => setEditing('help')} aria-label="How Snug plans the shelves" title="How Snug plans the shelves">?</button>
         </header>
         <div className="row">
@@ -143,7 +143,7 @@ export function App() {
         <h4 className="group">Score</h4>
         <Slider label={`Tidiness: one extra gap corner costs ${tidy}% fill`} value={tidy} max={5} step={0.5} onChange={set('tidy')} />
         <Slider label={`The emptiest cube counts ×${t.worst} next to the average`} value={t.worst} max={2} step={0.1} onChange={set('worst')} />
-        <Slider label={`Each cube shows at least ${t.minShown} games`} value={t.minShown} min={1} max={6} step={1} onChange={set('minShown')} />
+        <Slider label={`Each cube shows at least ${count(t.minShown, 'game')}`} value={t.minShown} min={1} max={6} step={1} onChange={set('minShown')} />
         <Slider label={`An expansion with its base game adds ${t.together}% fill`} value={t.together} max={5} step={0.1} onChange={set('together')} />
         {/* Settings that most people leave alone. New settings go here unless the user says otherwise. */}
         <details className="more">
@@ -168,14 +168,14 @@ export function App() {
 
         {behind.length > 0 && (
           <details className="behind">
-            <summary>{behind.length} games in the back row, hidden</summary>
+            <summary>{count(behind.length, 'game')} in the back row, hidden</summary>
             <ul>{behind.map((p) => <li key={p.gameId} className="pair"><span title={gameById.get(p.gameId)?.name}>{to(p.cubeId, gameById.get(p.gameId)?.name, p.gameId)}</span>{to(p.cubeId, cubeName(p.cubeId))}</li>)}</ul>
           </details>
         )}
 
         {result && result.layout.unplaced.length > 0 && (
           <details className="unplaced" open>
-            <summary>{result.layout.unplaced.length} games not placed</summary>
+            <summary>{count(result.layout.unplaced.length, 'game')} not placed</summary>
             <ul>{result.layout.unplaced.map((u) => <li key={u.gameId}>{gameById.get(u.gameId)?.name}: {u.reason}</li>)}</ul>
           </details>
         )}

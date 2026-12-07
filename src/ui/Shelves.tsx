@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { buildShelf, KALLAX, type ShelfConfig } from '../core/data'
 import type { Hang, Shelf, Unit } from '../core/types'
+import { count } from './config'
 import { Dialog, Num } from './Dialog'
 import { cubeOrigins, PANEL, type Stack, stacks, unitBoxes } from './geometry'
 
@@ -236,7 +237,7 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
   }
 
   return (
-    <Dialog title={`Shelves · ${built.cubes.length} cubes`} onClose={onClose} className="shelves">
+    <Dialog title={`Shelves · ${count(built.cubes.length, 'cube')}`} onClose={onClose} className="shelves">
       <div className="shelf-edit">
         <div className="drawing">
           <button className="add" onClick={add} aria-label="Add a unit" title="Add a unit">+</button>
