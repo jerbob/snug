@@ -1,5 +1,5 @@
 import { arrangeOverflow } from './overflow'
-import { fillOrder, placeInCube, placeLeftovers, rng } from './pack'
+import { fillOrder, placeInCube, placeLeftovers, rng, shortOutside } from './pack'
 import { checkBox, fitsEmptyCube, orientations, score } from './rules'
 import type { Cube, Game, Layout, Orientation, Pack, Placed, Rules } from './types'
 
@@ -169,7 +169,8 @@ export const stacks: Pack = ({ games, shelf, rules, seed, iterations, tidy, onPr
       else layout.unplaced.push({ gameId: id, reason: 'no room left' })
     }
     // Anything still left goes into gaps in the main cubes: every game must fit.
-    return placeLeftovers(layout, shelf, games, rules)
+    // Shorter piles to the outer side here too, so that the search scores the layout as it will look.
+    return shortOutside(placeLeftovers(layout, shelf, games, rules), shelf, rules)
   }
 
   const neighbor = (s: State): State => {
