@@ -117,7 +117,10 @@ export function App() {
 
   // The page is the current configuration. Saves are copies that never change: loading one copies it into the page.
   const snapshot = (name: string): Save<Result> => ({ name, at: Date.now(), config, tuning: t, result: result?.key ? result : null })
-  const same = (s: Save<Result>) => canonical([s.config, s.tuning]) === canonical([config, t])
+  // A save matches the page when its games, shelves, settings and plan all match. The plan counts too: the same
+  // settings can sit beside a different plan (a setting changed back after Generate, or a newer planner).
+  const shownPlan = useMemo(() => canonical(result?.key ? result.layout : null), [result])
+  const same = (s: Save<Result>) => canonical([s.config, s.tuning]) === canonical([config, t]) && canonical(s.result?.layout ?? null) === shownPlan
   const save = (name: string) => setSaves((xs) => [snapshot(name), ...xs])
   const load = (s: Save<Result>) => { stop(); setConfig(s.config); setT({ ...DEFAULT_TUNING, ...s.tuning }); setResult(s.result); setEditing(null) }
   // A copy goes just below its save.
