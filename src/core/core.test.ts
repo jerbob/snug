@@ -159,10 +159,19 @@ describe('shortOutside', () => {
     expect(order(shortOutside({ placed: row('main-r1c1'), unplaced: [] }, shelf, rules).placed)).toEqual(['short', 'mid', 'tall'])
   })
 
-  it('does not move a box that carries another box', () => {
-    const out = shortOutside({ placed: row('main-r1c2', true), unplaced: [] }, shelf, rules)
-    expect(order(out.placed)).toEqual(['short', 'tall', 'mid'])
-    expect(validate(out, shelf, rules)).toEqual([])
+  it('moves a pile as one, and a short box standing on a flat box', () => {
+    // Right cube: a short standing box at the left, then a flat box with a short standing box and a tall one on it.
+    const id = 'main-r1c2'
+    const placed: Placed[] = [
+      { gameId: 'hitler', cubeId: id, x: 0, y: 0, w: 5, h: 15, d: 20 },
+      { gameId: 'flat', cubeId: id, x: 5, y: 0, w: 28, h: 6, d: 30 },
+      { gameId: 'rafter', cubeId: id, x: 5, y: 6, w: 3, h: 11, d: 6 },
+      { gameId: 'tall', cubeId: id, x: 8, y: 6, w: 6, h: 27, d: 20 },
+    ]
+    const out = shortOutside({ placed, unplaced: [] }, shelf, rules).placed
+    const x = (g: string) => out.find((p) => p.gameId === g)!.x
+    expect([x('flat'), x('tall'), x('rafter'), x('hitler')]).toEqual([0, 0, 6, 28])
+    expect(validate({ placed: out, unplaced: [] }, shelf, rules)).toEqual([])
   })
 })
 
