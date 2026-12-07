@@ -5,7 +5,7 @@
 <h1 align="center">Snug</h1>
 
 <p align="center">
-  A free board game shelf planner. Snug packs your board game collection onto IKEA Kallax or custom shelves, in 3D. Every cube looks full and tidy.
+  A free board game shelf planner. Snug packs your board game collection onto custom shelves, in 3D. Every cube looks full and tidy.
 </p>
 
 <p align="center">
