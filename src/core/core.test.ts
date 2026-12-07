@@ -311,7 +311,7 @@ describe('algorithms on the real collection', () => {
   it('reads the games and links expansions to base games', () => {
     expect(games.length).toBeGreaterThan(60)
     expect(games.find((g) => g.name === 'Root: The Underworld Expansion')?.baseId).toBe('237182')
-    expect(games.find((g) => g.name === 'The Quacks of Quedlinburg: The Herb Witches')?.baseId).toBe('244521')
+    expect(games.find((g) => g.name === 'Catan: 5-6 Player Expansion')?.baseId).toBe('13')
   })
 
   for (const [key, { pack }] of Object.entries(algorithms)) {

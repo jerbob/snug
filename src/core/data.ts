@@ -67,6 +67,10 @@ export const MY_EXCLUDED = [
   'Hive Ultimate',
   'Love Letter', // the tiny bag version
   'Escape the Dark Sector', // its contents are in the Collector's Box
+  'The Quacks of Quedlinburg: The Herb Witches', // its contents are in the Quacks box
+  // Left out in the saved setup "My favourite setup", which is the default.
+  'Skull',
+  'Arkham Horror: The Card Game – The Drowned City: Investigator Expansion',
   // No longer owned.
   'Coup',
   'Coup: Reformation',
