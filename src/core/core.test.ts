@@ -202,16 +202,18 @@ describe('shortOutside on real cases', () => {
     ;[[x('justOne'), 0.5], [x('quoridor'), 5.5], [x('tsuro'), 5.5]].forEach(([got, want]) => expect(got).toBeCloseTo(want))
   })
 
-  it('left cube: Decrypto slides against its neighbor, leaving the gap at the wall', () => {
+  it('left cube: Decrypto against its neighbor, Galaxy Trucker inside', () => {
     const x = run('main-r1c1', [
       ['tsuro', 0.2, 0, 5.3, 24, 24], ['quoridor', 5.5, 0, 28, 6, 28], ['bombBusters', 6.5, 6, 27, 5, 27],
       ['codenames', 6.5, 11, 5, 16.2, 23.2], ['galaxyTrucker', 11.8, 11, 6.5, 19, 27.5], ['secretHitler', 18.3, 11, 15.2, 5.4, 38.1],
       ['childrenOfBlood', 18.3, 16.4, 9.4, 16, 23], ['decrypto', 28.5, 16.4, 5, 16, 23],
     ])
-    // No narrow gaps left: Bomb Busters against Tsuro, Children of Blood against Galaxy Trucker, Decrypto against Children of Blood.
+    // Bomb Busters closes the gap to Tsuro. Galaxy Trucker, a tall standing box, goes inside the full pile on Secret Hitler.
+    // On Secret Hitler, 0.8 cm is left over between two taller neighbors either way: it goes inside, Decrypto against Galaxy Trucker.
     expect(x('bombBusters')).toBeCloseTo(0.2 + 5.3)
-    expect(x('childrenOfBlood')).toBeCloseTo(x('galaxyTrucker') + 6.5)
-    expect(x('decrypto')).toBeCloseTo(x('childrenOfBlood') + 9.4)
+    expect(x('galaxyTrucker')).toBeCloseTo(x('secretHitler') + 15.2)
+    expect(x('decrypto') + 5).toBeCloseTo(x('galaxyTrucker'))
+    expect(x('childrenOfBlood') + 9.4).toBeCloseTo(x('decrypto'))
   })
 
   it('right cube: My Favourite Things closes the gap to Battle Line; left cube: Avalon goes inside, shorter UNO outside', () => {
@@ -223,6 +225,18 @@ describe('shortOutside on real cases', () => {
     const y = run('main-r1c1', [['arkham', 0, 0, 29.2, 7.6, 25.4], ['avalon', 0, 7.6, 20, 4.5, 20], ['uno', 20, 7.6, 9.5, 3.8, 11.8]])
     expect(y('uno')).toBeLessThan(y('avalon'))
     expect(y('avalon') + 20).toBeCloseTo(y('arkham') + 29.2)
+  })
+
+  it('left cube: a tall standing box beside a full pile of flat boxes goes inside (Clockwork, Collector\'s Box)', () => {
+    const x = run('main-r1c1', [
+      ['clockwork', 0.2, 0, 5.3, 29, 22.5], ['quoridor', 5.5, 0, 28, 6, 28], ['bombBusters', 5.5, 6, 27, 5, 27],
+      ['arkham', 5.5, 11, 25.3, 8, 29.4], ['onitama', 5.5, 19, 9.5, 9.5, 27], ['children', 15, 19, 16, 9.4, 23], ['codenames', 15, 28.4, 16.2, 5, 23.2],
+    ])
+    expect(x('clockwork')).toBeCloseTo(33.5 - 5.3)
+    expect(x('quoridor') + 28).toBeCloseTo(x('clockwork'))
+    expect(x('bombBusters') + 27).toBeCloseTo(x('clockwork'))
+    const y = run('main-r1c1', [['collectors', 0.3, 0, 11.7, 33.3, 36.6], ['parks', 12, 0, 21.5, 6, 21.5], ['poetry', 12, 6, 20.2, 8, 13]])
+    expect(y('collectors')).toBeCloseTo(33.5 - 11.7)
   })
 
   it('left cube: a pile of flat boxes lines up on the right, toward the middle of the unit', () => {
