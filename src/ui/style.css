@@ -48,6 +48,11 @@ button:hover { border-color: var(--accent); color: var(--accent); }
 button.primary { background: var(--accent); border-color: var(--accent); color: #07140d; font-weight: 700; }
 button.primary:hover { background: #a3f0c3; color: #07140d; box-shadow: 0 0 16px rgb(126 226 168 / 0.35); }
 
+.progress { appearance: none; width: 100%; height: 6px; border: none; border-radius: 3px; overflow: hidden; background: var(--tile); }
+.progress::-webkit-progress-bar { background: var(--tile); }
+.progress::-webkit-progress-value { background: var(--accent); transition: width 0.2s; }
+.progress::-moz-progress-bar { background: var(--accent); }
+
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 0; }
 .stats div { background: var(--tile); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; }
 .stats dt { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
@@ -64,3 +69,5 @@ button.primary:hover { background: #a3f0c3; color: #07140d; box-shadow: 0 0 16px
 .behind { margin-top: 12px; font-size: 13px; color: var(--muted); }
 .behind summary { cursor: pointer; }
 
+.view3d .credit { position: absolute; right: 12px; bottom: 12px; font-size: 10px; color: var(--muted); }
+.view3d .credit a { color: inherit; }
