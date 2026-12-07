@@ -18,16 +18,19 @@ interface Result {
 
 const pct = (v: number) => `${Math.round(v * 100)}%`
 
+/** Seeds that run at once, one worker each. The best result wins: seeds differ more than extra steps help. */
+const PARALLEL = Math.max(1, Math.min(4, (navigator.hardwareConcurrency ?? 2) - 1))
+
 /** The shelf on the left. All settings and results on the right. */
 export function App() {
   const [algo, setAlgo] = useState('stacks')
   const [tidy, setTidy] = useState(3)
   const [seed, setSeed] = useState(1)
-  const [iterations, setIterations] = useState(15000)
+  const [iterations, setIterations] = useState(10000)
   const [runId, setRunId] = useState(0)
   const [result, setResult] = useState<Result | null>(null)
   const [running, setRunning] = useState(false)
-  const worker = useRef<Worker | null>(null)
+  const workers = useRef<Worker[]>([])
   const [config, setConfig] = useConfig()
   const [editing, setEditing] = useState<'games' | 'shelves' | null>(null)
   const before = useRef<Config | null>(null)
@@ -42,18 +45,27 @@ export function App() {
   // Plan again when an editor closes with changes.
   const closeEditor = () => { setEditing(null); if (before.current !== config) setRunId((n) => n + 1) }
 
-  const stop = () => { worker.current?.terminate(); worker.current = null; setRunning(false) }
+  const stop = () => { workers.current.forEach((w) => w.terminate()); workers.current = []; setRunning(false) }
 
   const run = () => {
     stop()
-    const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
-    worker.current = w
     setRunning(true)
-    w.onmessage = ({ data }: MessageEvent<RunMessage>) => {
-      if (data.type === 'progress') setResult({ layout: data.layout, score: data.score, progress: data.done / data.total })
-      else { setResult({ layout: data.layout, score: data.score, ms: data.ms }); stop() }
-    }
-    w.postMessage({ algo, seed, iterations, tidy: tidy / 100, games, shelf, rules } satisfies RunRequest)
+    const t = performance.now()
+    const done = Array<number>(PARALLEL).fill(0)
+    let best: Result | null = null
+    let left = PARALLEL
+    workers.current = done.map((_, i) => {
+      const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+      w.onmessage = ({ data }: MessageEvent<RunMessage>) => {
+        done[i] = data.type === 'progress' ? data.done / data.total : 1
+        if (!best || data.score.value > best.score.value) best = { layout: data.layout, score: data.score }
+        const progress = done.reduce((a, b) => a + b) / PARALLEL
+        if (data.type === 'done' && --left === 0) { setResult({ ...best, ms: performance.now() - t }); stop() }
+        else setResult({ ...best, progress })
+      }
+      w.postMessage({ algo, seed: seed + i, iterations, tidy: tidy / 100, games, shelf, rules } satisfies RunRequest)
+      return w
+    })
   }
 
   // Run again when the algorithm or tidiness changes, or when "Run" is pressed.
@@ -85,7 +97,7 @@ export function App() {
           <input type="range" min={0} max={5} step={0.5} value={tidy} onChange={(e) => setTidy(+e.target.value)} />
         </label>
         <div className="row">
-          <label className="field">Seed <input type="number" value={seed} onChange={(e) => setSeed(+e.target.value)} /></label>
+          <label className="field">First seed <input type="number" value={seed} onChange={(e) => setSeed(+e.target.value)} /></label>
           <label className="field">Annealing steps <input type="number" step={500} min={100} value={iterations} onChange={(e) => setIterations(+e.target.value)} /></label>
         </div>
         {running

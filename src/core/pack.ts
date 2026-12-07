@@ -18,27 +18,32 @@ export const fillOrder = (shelf: Shelf) => [
   ...shelf.cubes.filter((c) => c.id === shelf.overflowCubeId),
 ]
 
-/** All valid positions of a box in one orientation, lowest first, then leftmost. */
-function positions(cube: Cube, inCube: Placed[], game: Game, o: Orientation, rules: Rules): Placed[] {
+/** The lowest valid position of a box in one orientation, then the leftmost, or null. */
+function firstPosition(cube: Cube, inCube: Placed[], game: Game, o: Orientation, rules: Rules): Placed | null {
+  // Boxes cannot overlap: no room when the free front area is smaller than the box face.
+  if (inCube.reduce((a, p) => a + p.w * p.h, 0) + o.w * o.h > cube.w * cube.h + 1e-6) return null
   const xs = new Set([0, cube.w - o.w])
   // Line up with the walls and with the edges of other boxes, on both sides.
   for (const p of inCube) { xs.add(p.x); xs.add(p.x + p.w); xs.add(p.x - o.w); xs.add(p.x + p.w - o.w) }
   const ys = [...new Set([0, ...inCube.map((p) => p.y + p.h)])].sort((a, b) => a - b)
   const sortedXs = [...xs].filter((x) => x >= 0 && x + o.w <= cube.w + 1e-6).sort((a, b) => a - b)
-  const out: Placed[] = []
-  for (const y of ys)
+  for (const y of ys) {
+    if (y + o.h > cube.h + 1e-6) break // ys go up
     for (const x of sortedXs) {
+      // Fast reject before the full check: most spots overlap a box.
+      if (inCube.some((p) => x < p.x + p.w - 1e-6 && p.x < x + o.w - 1e-6 && y < p.y + p.h - 1e-6 && p.y < y + o.h - 1e-6)) continue
       const box: Placed = { gameId: game.id, cubeId: cube.id, x, y, ...o, noStackOn: game.noStackOn }
-      if (!checkBox(box, [...inCube, box], cube, rules)) out.push(box)
+      if (!checkBox(box, inCube, cube, rules)) return box // checkBox skips the box itself, so inCube need not hold it
     }
-  return out
+  }
+  return null
 }
 
 /** The lowest valid spot for a game, trying orientations in the given order. */
-export function placeInCube(cube: Cube, inCube: Placed[], game: Game, oris: Orientation[], rules: Rules): Placed | null {
+export function placeInCube(cube: Cube, inCube: Placed[], game: Game, oris: readonly Orientation[], rules: Rules): Placed | null {
   for (const o of oris) {
     if (!fitsEmptyCube(o, cube, rules)) continue
-    const p = positions(cube, inCube, game, o, rules)[0]
+    const p = firstPosition(cube, inCube, game, o, rules)
     if (p) return p
   }
   return null
@@ -77,7 +82,7 @@ export function placeLeftovers(layout: Layout, shelf: Shelf, games: Game[], rule
 
 /** Places a game in the back row of the cube with the most room behind its front row. Shallowest orientation first. */
 export function placeBehind(g: Game, cubes: Cube[], placed: Placed[], rules: Rules): Placed | null {
-  const oris = orientations(g.dims).sort((a, b) => a.d - b.d)
+  const oris = [...orientations(g.dims)].sort((a, b) => a.d - b.d)
   const room = cubes.map((cube) => {
     const inCube = placed.filter((b) => b.cubeId === cube.id)
     const z = Math.max(0, ...frontRow(inCube).map((b) => b.d))
@@ -91,7 +96,7 @@ export function placeBehind(g: Game, cubes: Cube[], placed: Placed[], rules: Rul
 }
 
 /** Places games in the given order. Each game goes in the first cube with room (first fit). */
-export function decode(order: Game[], oris: Map<string, Orientation[]>, shelf: Shelf, rules: Rules): Layout {
+export function decode(order: Game[], oris: Map<string, readonly Orientation[]>, shelf: Shelf, rules: Rules): Layout {
   const cubes = fillOrder(shelf)
   const byCube = new Map(cubes.map((c) => [c.id, [] as Placed[]]))
   const layout: Layout = { placed: [], unplaced: [] }
@@ -129,7 +134,7 @@ export const bestFit: Pack = ({ games, shelf, rules }) => {
       for (const game of left)
         for (const o of orientations(game.dims)) {
           if (!fitsEmptyCube(o, cube, rules)) continue
-          const p = positions(cube, inCube, game, o, rules)[0]
+          const p = firstPosition(cube, inCube, game, o, rules)
           if (p && (!best || p.y < best.y - 1e-6 || (Math.abs(p.y - best.y) < 1e-6 && p.w * p.h > best.w * best.h))) {
             best = p
             bestGame = game
