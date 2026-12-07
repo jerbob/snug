@@ -1,7 +1,7 @@
-import { Edges, OrbitControls } from '@react-three/drei'
+import { Edges, OrbitControls, useFBO } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { type RefObject, type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { CanvasTexture, type Group, type Material, type Mesh, type MeshStandardMaterial, type PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three'
+import { CanvasTexture, Mesh as ThreeMesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, type Group, type Material, type Mesh, type MeshStandardMaterial, type PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { Game, Layout, Placed, Rules, Shelf } from '../core/types'
 import { cubeOrigins, gameColor, GHOST, isLight, PANEL, stacks } from './geometry'
@@ -34,6 +34,11 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
   const f = focus ? origins.get(focus)! : null
   // Opacity of everything outside the open cube: 1 for the whole shelf, fading to 0 when a cube opens.
   const others = useRef(1)
+  // The cube that stays solid: the open one, or the last one opened. On the way back to the whole shelf,
+  // the rest fades in around it. Without this, it would start the fade at 0 with the rest, and the view would go blank.
+  const lastFocus = useRef<string | null>(null)
+  if (focus) lastFocus.current = focus
+  const kept = focus ?? lastFocus.current
   // Hidden things do not react to the pointer.
   const live = (cubeId: string) => !focus || cubeId === focus
   // A click opens the cube. A drag (to turn the view) is not a click.
@@ -53,10 +58,12 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
 
   return (
     <div className="view3d">
-      <Canvas camera={{ position: [width * 0.9 + 25, top * 0.6, top * 1.5], fov: 40 }}>
+      <Canvas camera={{ position: [width * 0.9 + 25, top * 0.6, top * 1.5], fov: 40, near: 1 }}>
         <ambientLight intensity={1.2} />
         <directionalLight position={[60, 200, 150]} intensity={1.6} />
         <OrbitControls target={[25, top / 2, -depth / 2]} makeDefault />
+        <color attach="background" args={['#07090c']} />
+        <Dither />
         <FadeDriver amount={others} to={focus ? 0 : 1} />
         <FocusCamera target={f && { x: f.x + f.cube.w / 2, y: f.y + f.cube.h / 2, z: -f.cube.d / 2, w: f.cube.w, h: f.cube.h, d: f.cube.d }} />
 
@@ -91,9 +98,10 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
         })}</Fade>
 
         {all.map(({ cube, x, y }) => (
-          <Fade key={cube.id} amount={cube.id === focus ? undefined : others}>
+          <Fade key={cube.id} amount={cube.id === kept ? undefined : others}>
             <mesh position={[x + cube.w / 2, y + cube.h / 2, -cube.d / 2]} onClick={open(cube.id)}>
-              <boxGeometry args={[cube.w, cube.h, cube.d]} />
+              {/* The fill is 2 mm inside the cube on each side. At full size its front is in the same plane as the box fronts, and it flickers over them in tiles. */}
+              <boxGeometry args={[cube.w - 0.4, cube.h - 0.4, cube.d - 0.4]} />
               <meshBasicMaterial transparent opacity={0.04} depthWrite={false} />
               <Edges color="#3a4250" />
             </mesh>
@@ -104,7 +112,7 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
         {layout.placed.filter((p) => origins.has(p.cubeId) && gameById.has(p.gameId)).map((p) => {
           const o = origins.get(p.cubeId)!
           const game = gameById.get(p.gameId)!
-          const fade = p.cubeId === focus ? undefined : others
+          const fade = p.cubeId === kept ? undefined : others
           return (
             <Fade key={p.gameId} amount={fade}>
             <mesh
@@ -125,9 +133,6 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
       {children}
       {focus && <button className="back" onClick={() => setPicked(null)}>← Whole shelf</button>}
       <div className="hover">{hover ?? (focus ? 'Drag to turn. Scroll to zoom. Escape goes back to the whole shelf.' : 'Drag to turn. Scroll to zoom. Point at a box for its name. Click a cube to look inside it.')}</div>
-      <div className="credit">
-        Person: <a href="https://github.com/BoQsc/Godot-Male-Base-Mesh">3D Male Base Mesh</a> (CC0).
-      </div>
     </div>
   )
 }
@@ -172,6 +177,71 @@ function FocusCamera({ target }: { target: { x: number; y: number; z: number; w:
 }
 
 const GLIDE_SECONDS = 0.6
+
+/**
+ * Dither: screen pixels per dot, steps per color channel, how much of the original color stays (0 is gray),
+ * the brightness that maps to all dark and to all light,
+ * and how strongly to sharpen text. Text on the boxes is not dithered: it rounds to the nearest step.
+ */
+const DITHER = { px: 1, levels: 8, saturation: 0.6, black: 0.1, white: 0.9, sharpen: 0.6 }
+
+/**
+ * Draws the scene to an off-screen image, then redraws it posterised: big square dots, a few steps per color channel,
+ * and an 8 × 8 Bayer pattern between neighboring steps.
+ */
+function Dither() {
+  const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
+  const target = useFBO()
+  const [screen, flat, material] = useMemo(() => {
+    const material = new ShaderMaterial({
+      uniforms: { tex: { value: null }, px: { value: 1 }, res: { value: [1, 1] } },
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      fragmentShader: `
+        uniform sampler2D tex; uniform float px; uniform vec2 res;
+        // mod first: on raw pixel coordinates, a.y * a.y is large and loses precision, which breaks the pattern in tiles.
+        float bayer2(vec2 a) { a = mod(floor(a), 2.0); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
+        float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
+        float bayer8(vec2 a) { return bayer4(0.5 * a) * 0.25 + bayer2(a); }
+        vec3 look(vec2 cell) {
+          vec3 c = pow(texture2D(tex, (cell + 0.5) * px / res).rgb, vec3(1.0 / 2.2));
+          c = clamp((c - ${DITHER.black.toFixed(2)}) / ${(DITHER.white - DITHER.black).toFixed(2)}, 0.0, 1.0);
+          return mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))), c, ${DITHER.saturation.toFixed(2)});
+        }
+        void main() {
+          vec2 cell = floor(gl_FragCoord.xy / px);
+          vec3 c = look(cell);
+          // Alpha below 1 marks text on a box face: 0.5 on the letters. A faint pane in front lifts it a little.
+          float text = smoothstep(0.95, 0.75, texture2D(tex, (cell + 0.5) * px / res).a);
+          // Text: sharpen (push away from the average of the neighbors) and round to the nearest step, with no dither.
+          vec3 around = (look(cell + vec2(1.0, 0.0)) + look(cell - vec2(1.0, 0.0)) + look(cell + vec2(0.0, 1.0)) + look(cell - vec2(0.0, 1.0))) / 4.0;
+          c = clamp(c + text * ${DITHER.sharpen.toFixed(2)} * (c - around), 0.0, 1.0);
+          float threshold = mix(bayer8(cell) + 0.5 / 64.0, 0.5, text);
+          // Posterise each channel, and dither only between neighboring steps.
+          float steps = ${(DITHER.levels - 1).toFixed(1)};
+          c = (floor(c * steps) + step(vec3(threshold), fract(c * steps))) / steps;
+          gl_FragColor = vec4(c, 1.0);
+        }`,
+    })
+    const screen = new Scene()
+    screen.add(new ThreeMesh(new PlaneGeometry(2, 2), material))
+    return [screen, new OrthographicCamera(-1, 1, 1, -1, 0, 1), material]
+  }, [])
+  // Priority 1: this frame callback does the drawing, in place of the usual render.
+  useFrame(() => {
+    gl.setRenderTarget(target)
+    gl.render(scene, camera)
+    gl.setRenderTarget(null)
+    material.uniforms.tex.value = target.texture
+    material.uniforms.px.value = DITHER.px * gl.getPixelRatio()
+    material.uniforms.res.value = [target.width, target.height]
+    gl.render(screen, flat)
+  }, 1)
+  return null
+}
 const FADE_SECONDS = 0.4
 
 /** Moves `amount` toward `to` at a steady rate, so that the things outside the open cube fade out and back in. */
@@ -236,7 +306,7 @@ function TitledFaces({ p, game, gameById, progress, sharp, fade }: {
     [game, color, p.w, p.h, p.d, sharp],
   )
   return textures.map((map, i) => (
-    <meshStandardMaterial key={i} ref={(m) => { materials.current[i] = m! }} attach={`material-${i}`} map={map} />
+    <meshStandardMaterial key={i} ref={(m) => { materials.current[i] = m! }} attach={`material-${i}`} map={map} onBeforeCompile={TEXT_MASK} customProgramCacheKey={TEXT_MASK_KEY} />
   ))
 }
 
@@ -251,6 +321,17 @@ function titleParts(game: Game, gameById: Map<string, Game>): { main: string; su
   const m = game.name.match(/^(.+?)(?::\s|\s[–—]\s|\s\()(.+)$/)
   return m ? { main: m[1], sub: m[0].slice(m[1].length).replace(/^\s*[:–—]?\s*/, '') } : { main: game.name, sub: '' }
 }
+
+/**
+ * The face textures carry a text mask in their alpha channel (see faceTexture). This shader change keeps that alpha
+ * out of the face color, and writes it to the output of an opaque face, where the dither pass reads it.
+ */
+const TEXT_MASK = (shader: { fragmentShader: string }) => {
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <map_fragment>', 'vec4 faceMap = texture2D( map, vMapUv );\ndiffuseColor.rgb *= faceMap.rgb;')
+    .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n#ifdef OPAQUE\ngl_FragColor.a = faceMap.a;\n#endif')
+}
+const TEXT_MASK_KEY = () => 'text-mask'
 
 const PX_PER_CM = 16
 /** In the cube view, the boxes fill the screen: draw them 4 times as sharp. Only the open cube, to keep graphics memory low. */
@@ -304,26 +385,48 @@ function faceTexture({ main, sub }: { main: string; sub: string }, color: string
   }
   const subSize = sub ? Math.min(best.size * SUB, (long * 0.84 * 100) / subWidth) : 0
 
-  ctx.save()
-  ctx.translate(w / 2, h / 2)
-  if (spine) ctx.rotate(Math.PI / 2) // reads top to bottom, like a spine
-  ctx.font = `800 ${best.size}px ${FONT}`
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  // White text on dark boxes, near-black text on light boxes.
-  ctx.fillStyle = light ? '#15181d' : '#fff'
-  ctx.shadowColor = light ? 'rgb(255 255 255 / 0.4)' : 'rgb(0 0 0 / 0.55)'
-  ctx.shadowBlur = best.size * 0.15
-  ctx.shadowOffsetY = best.size * 0.06
-  const lh = best.size * 1.1
-  const total = best.lines.length * lh + (sub ? subSize * 1.1 : 0)
-  let y = -total / 2 + lh / 2
-  for (const line of best.lines) { ctx.fillText(line, 0, y); y += lh }
-  if (sub) {
-    ctx.font = `700 ${subSize}px ${FONT}`
-    ctx.fillText(sub.toUpperCase(), 0, y - lh / 2 + subSize * 0.6)
+  // Draws the title and subtitle. On the mask, the letters are a little bolder, so that their soft edges count as text too.
+  const text = (c: CanvasRenderingContext2D, mask: boolean) => {
+    c.save()
+    c.translate(w / 2, h / 2)
+    if (spine) c.rotate(Math.PI / 2) // reads top to bottom, like a spine
+    c.font = `800 ${best.size}px ${FONT}`
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    // White text on dark boxes, near-black text on light boxes.
+    c.fillStyle = c.strokeStyle = mask ? '#fff' : light ? '#15181d' : '#fff'
+    if (!mask) {
+      c.shadowColor = light ? 'rgb(255 255 255 / 0.4)' : 'rgb(0 0 0 / 0.55)'
+      c.shadowBlur = best.size * 0.15
+      c.shadowOffsetY = best.size * 0.06
+    }
+    const lh = best.size * 1.1
+    const total = best.lines.length * lh + (sub ? subSize * 1.1 : 0)
+    let y = -total / 2 + lh / 2
+    const write = (s: string, at: number, size: number) => {
+      c.fillText(s, 0, at)
+      if (mask) { c.lineWidth = size * 0.08; c.strokeText(s, 0, at) }
+    }
+    for (const line of best.lines) { write(line, y, best.size); y += lh }
+    if (sub) {
+      c.font = `700 ${subSize}px ${FONT}`
+      write(sub.toUpperCase(), y - lh / 2 + subSize * 0.6, subSize)
+    }
+    c.restore()
   }
-  ctx.restore()
+  text(ctx, false)
+
+  // Where the text is, in the alpha channel: 255 on the background, down to 128 on the letters.
+  // The faces are opaque, so alpha does not show. The dither pass reads it and leaves text out (see TEXT_MASK).
+  const maskCanvas = document.createElement('canvas')
+  maskCanvas.width = w
+  maskCanvas.height = h
+  const maskCtx = maskCanvas.getContext('2d')!
+  text(maskCtx, true)
+  const mask = maskCtx.getImageData(0, 0, w, h).data
+  const image = ctx.getImageData(0, 0, w, h)
+  for (let i = 3; i < mask.length; i += 4) image.data[i] = 255 - (mask[i] >> 1)
+  ctx.putImageData(image, 0, 0)
 
   const tex = new CanvasTexture(canvas)
   tex.colorSpace = SRGBColorSpace

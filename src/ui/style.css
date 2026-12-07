@@ -1,3 +1,6 @@
+/* No bold text anywhere: headings, <b> and table headers included. */
+* { font-weight: normal; }
+
 :root {
   color-scheme: dark;
   font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
@@ -18,7 +21,7 @@ body {
   background-image: radial-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px);
   background-size: 18px 18px;
 }
-.app { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; height: 100vh; padding: 16px; }
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; height: 100vh; padding: 16px; }
 .stage { min-width: 0; }
 .side {
   display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
@@ -45,7 +48,7 @@ input, select, button {
 input:focus, select:focus, button:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 button { cursor: pointer; transition: border-color 0.15s, color 0.15s; }
 button:hover { border-color: var(--accent); color: var(--accent); }
-button.primary { background: var(--accent); border-color: var(--accent); color: #07140d; font-weight: 700; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #07140d; }
 button.primary:hover { background: #a3f0c3; color: #07140d; box-shadow: 0 0 16px rgb(126 226 168 / 0.35); }
 
 .progress { appearance: none; position: fixed; top: 0; left: 0; z-index: 10; width: 100%; height: 4px; border: none; background: var(--tile); }
@@ -61,7 +64,7 @@ button.primary:hover { background: #a3f0c3; color: #07140d; box-shadow: 0 0 16px
 .view3d .stats dt { color: var(--muted); }
 .view3d .stats dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.top .help { width: 26px; height: 26px; padding: 0; border-radius: 50%; flex: none; font-weight: 700; }
+.top .help { width: 26px; height: 26px; padding: 0; border-radius: 50%; flex: none; }
 .dialog.narrow { width: min(680px, 95vw); }
 .dialog .prose { font-size: 14px; line-height: 1.6; }
 .dialog .prose h3 { margin: 28px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
@@ -74,13 +77,11 @@ button.primary:hover { background: #a3f0c3; color: #07140d; box-shadow: 0 0 16px
 }
 
 .unplaced { margin-top: 12px; font-size: 13px; }
-.unplaced summary { cursor: pointer; color: var(--warn); font-weight: 700; }
+.unplaced summary { cursor: pointer; color: var(--warn); }
 .behind { margin-top: 12px; font-size: 13px; color: var(--muted); }
 .behind summary { cursor: pointer; }
 
 .view3d .back { position: absolute; left: 12px; top: 12px; background: rgb(17 20 25 / 0.92); }
-.view3d .credit { position: absolute; right: 12px; bottom: 12px; font-size: 10px; color: var(--muted); }
-.view3d .credit a { color: inherit; }
 
 .dialog {
   width: min(1100px, 95vw); max-height: 88vh; padding: 0; display: flex; flex-direction: column;
