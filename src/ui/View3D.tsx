@@ -4,7 +4,7 @@ import { type RefObject, type ReactNode, Suspense, useEffect, useMemo, useRef, u
 import { CanvasTexture, Mesh as ThreeMesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, type Group, type Material, type Mesh, type MeshStandardMaterial, type PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { Game, Layout, Placed, Rules, Shelf } from '../core/types'
-import { cubeOrigins, gameColor, GHOST, isLight, PANEL, stacks } from './geometry'
+import { unitBoxes, cubeOrigins, gameColor, GHOST, isLight, PANEL, stacks } from './geometry'
 import { Human } from './Human'
 
 interface Props {
@@ -31,7 +31,8 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
   const origins = cubeOrigins(shelf)
   const all = [...origins.values()]
   const top = Math.max(...all.map((o) => o.y + o.cube.h))
-  const width = Math.max(...all.map((o) => o.x + o.cube.w)) - Math.min(...all.map((o) => o.x))
+  const minX = Math.min(...all.map((o) => o.x)), maxX = Math.max(...all.map((o) => o.x + o.cube.w))
+  const width = maxX - minX, mid = (minX + maxX) / 2
   const depth = Math.max(...all.map((o) => o.cube.d))
   const stand = shelf.standHeight ?? 0
   const wallZ = -(depth + rules.maxBackOverhang)
@@ -71,27 +72,46 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
 
   return (
     <div className="view3d">
-      <Canvas camera={{ position: [width * 0.9 + 25, top * 0.6, top * 1.5], fov: 40, near: 1 }}>
+      <Canvas camera={{ position: [mid + width * 0.9 + 25, top * 0.6, top * 1.5], fov: 40, near: 1 }}>
         <ambientLight intensity={1.2} />
         <directionalLight position={[60, 200, 150]} intensity={1.6} />
-        <OrbitControls target={[25, top / 2, -depth / 2]} makeDefault />
+        <OrbitControls target={[mid + 25, top / 2, -depth / 2]} makeDefault />
         <color attach="background" args={['#07090c']} />
         <Dither />
         <FadeDriver amount={others} to={focus ? 0 : 1} />
         <FadeDriver amount={veil} to={covers.size ? SEE_THROUGH : 1} />
         <FocusCamera target={f && { x: f.x + f.cube.w / 2, y: f.y + f.cube.h / 2, z: -f.cube.d / 2, w: f.cube.w, h: f.cube.h, d: f.cube.d }} />
 
-        <mesh position={[0, top / 2, wallZ - 0.5]}>
+        <mesh position={[mid, top / 2, wallZ - 0.5]}>
           <boxGeometry args={[width + 30, top + 20, 1]} />
           {/* Translucent, so the shelf shows through it from behind */}
           <meshStandardMaterial color="#1b1f26" transparent opacity={0.6} depthWrite={false} />
         </mesh>
 
         {/* A person for scale, beside the shelf */}
-        <Fade amount={others}><Suspense fallback={null}><Human position={[width / 2 + 45, 0, -depth / 2]} /></Suspense></Fade>
+        <Fade amount={others}><Suspense fallback={null}><Human position={[maxX + 45, 0, -depth / 2]} /></Suspense></Fade>
+
+        {/* Two wall brackets under each hanging stack: an arm under the unit, and a plate down the wall */}
+        <Fade amount={others}>{stacks(shelf).filter((st) => st.hang).map((st, i) => {
+          const bottom = st.units[st.units.length - 1]
+          const b = unitBoxes(st).get(bottom.id)!
+          const front = -bottom.cube.d * 0.25
+          return [b.x + 6, b.x + b.w - 6].map((x) => (
+            <group key={`${i}-${x}`} position={[x, b.y, 0]}>
+              <mesh position={[0, -1, (front + wallZ) / 2]}>
+                <boxGeometry args={[2.5, 2, front - wallZ]} />
+                <meshStandardMaterial {...GHOST} />
+              </mesh>
+              <mesh position={[0, -9, wallZ + 1]}>
+                <boxGeometry args={[2.5, 18, 2]} />
+                <meshStandardMaterial {...GHOST} />
+              </mesh>
+            </group>
+          ))
+        })}</Fade>
 
         {/* A stand under each stack, as wide as its bottom unit: a frame and four legs, in the same grey as the person */}
-        <Fade amount={others}>{stand > 0 && stacks(shelf).map((st, i) => {
+        <Fade amount={others}>{stand > 0 && stacks(shelf).filter((st) => !st.hang).map((st, i) => {
           const bottom = st.units[st.units.length - 1]
           const standW = bottom.cols * bottom.cube.w + (bottom.cols + 1) * PANEL
           const cx = st.x + st.w / 2, d = bottom.cube.d
