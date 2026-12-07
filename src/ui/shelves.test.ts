@@ -58,3 +58,10 @@ test('shift: half a cube centers a 1-wide unit on a 2-wide unit', () => {
   const top = unitBoxes(st).get('top')!, main = unitBoxes(st).get('main')!
   expect(top.x + top.w / 2).toBeCloseTo(main.x + main.w / 2)
 })
+
+test('a unit moved away and back gives the same settings, so closing the editor does not plan again', async () => {
+  const { canonical } = await import('./config')
+  const units = [u('top', 0), u('main', 0)]
+  const back = place(place(units, 'top', { between: 1 }), 'top', { stack: 0, index: 0, shift: 0 })
+  expect(canonical(back)).toBe(canonical(units))
+})

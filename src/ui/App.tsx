@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { applyCollection, buildShelf, rulesFor } from '../core/data'
 import type { Score } from '../core/rules'
 import type { Layout } from '../core/types'
-import { type Config, imported, useConfig } from './config'
+import { canonical, type Config, imported, useConfig } from './config'
 import { Games } from './Games'
 import { Help } from './Help'
 import { Shelves } from './Shelves'
@@ -47,8 +47,8 @@ export function App() {
   const rules = useMemo(() => rulesFor(config.shelf), [config.shelf])
 
   const openEditor = (which: 'games' | 'shelves') => { before.current = config; setEditing(which) }
-  // Plan again when an editor closes with changes.
-  const closeEditor = () => { setEditing(null); if (before.current !== config) setRunId((n) => n + 1) }
+  // Plan again when an editor closes with changes. Changes that were undone do not count: compare the contents.
+  const closeEditor = () => { setEditing(null); if (canonical(before.current) !== canonical(config)) setRunId((n) => n + 1) }
 
   const stop = () => { workers.current.forEach((w) => w.terminate()); workers.current = []; setRunning(false) }
 
