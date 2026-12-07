@@ -64,6 +64,10 @@ export function View3D({ shelf, layout, rules }: Props) {
         })}
       </Canvas>
       <div className="hover">{hover ?? 'Drag to turn. Scroll to zoom. Point at a box for its name.'}</div>
+      <div className="credit">
+        Person: <a href="https://github.com/BoQsc/Godot-Male-Base-Mesh">3D Male Base Mesh</a> (CC0).
+        Banana: <a href="https://poly.pizza/m/39KBQGgbPw_">Banana Peeled</a> by Sean Tarrant (<a href="https://creativecommons.org/licenses/by/3.0/">CC-BY 3.0</a>).
+      </div>
     </div>
   )
 }

@@ -70,6 +70,7 @@ export function App() {
         {running
           ? <button onClick={stop}>Stop</button>
           : <button className="primary" onClick={() => setRunId((n) => n + 1)}>Run</button>}
+        <progress className="progress" value={running ? result?.progress ?? 0 : result ? 1 : 0} aria-label="Progress" />
 
         <dl className="stats">
           <div><dt>Worst cube</dt><dd>{s ? pct(s.minFill) : '…'}</dd></div>
