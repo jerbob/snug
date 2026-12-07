@@ -11,12 +11,12 @@ interface Props {
   shelf: Shelf
   layout: Layout
   rules: Rules
-  /** True while the search runs: the boxes pulse to show the layout is not final. */
-  loading?: boolean
+  /** Share of the run done (0 to 1) while the search runs, or none when it is done. The boxes fade in as it rises. */
+  progress?: number
 }
 
 /** The shelves in 3D. The front is at z = 0, and the wall is behind the units. Drag to turn. */
-export function View3D({ shelf, layout, rules, loading = false }: Props) {
+export function View3D({ shelf, layout, rules, progress }: Props) {
   const origins = cubeOrigins(shelf)
   const all = [...origins.values()]
   const top = Math.max(...all.map((o) => o.y + o.cube.h))
@@ -79,7 +79,7 @@ export function View3D({ shelf, layout, rules, loading = false }: Props) {
               onPointerOut={() => setHover(null)}
             >
               <boxGeometry args={[p.w, p.h, p.d]} />
-              <TitledFaces p={p} game={game} loading={loading} />
+              <TitledFaces p={p} game={game} progress={progress} />
               <Edges color="#05070a" />
             </mesh>
           )
@@ -95,11 +95,12 @@ export function View3D({ shelf, layout, rules, loading = false }: Props) {
 }
 
 /** Six materials, one per face, each with the title in white. BoxGeometry faces: +x, -x, +y, -y, +z, -z. */
-function TitledFaces({ p, game, loading }: { p: Placed; game: Game; loading: boolean }) {
+function TitledFaces({ p, game, progress }: { p: Placed; game: Game; progress?: number }) {
   const materials = useRef<MeshStandardMaterial[]>([])
-  // While loading, the faces pulse between 35% and 75% opacity. When done, they are solid again.
-  useFrame(({ clock }) => {
-    const opacity = loading ? 0.55 + 0.2 * Math.sin(clock.elapsedTime * 4) : 1
+  // While the search runs, the faces go from 15% to 85% opacity with its progress. When done, they are solid.
+  const loading = progress !== undefined
+  useFrame(() => {
+    const opacity = loading ? 0.15 + 0.7 * progress : 1
     for (const m of materials.current) {
       if (!m) continue
       if (m.transparent !== loading) { m.transparent = loading; m.depthWrite = !loading; m.needsUpdate = true }

@@ -48,7 +48,7 @@ export function App() {
   return (
     <main className="app">
       {running && <progress className="progress" value={result?.progress ?? 0} aria-label="Progress" />}
-      <div className="stage">{result && <View3D shelf={shelf} layout={result.layout} rules={rules} loading={running} />}</div>
+      <div className="stage">{result && <View3D shelf={shelf} layout={result.layout} rules={rules} progress={running ? result?.progress ?? 0 : undefined} />}</div>
 
       <aside className="side">
         <header className="top">
