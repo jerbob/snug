@@ -37,6 +37,10 @@ BENCH=1 npx vitest run bench   # compare the algorithms in Node
 
 ## Import a BGG collection
 
+Anyone can read their own collection in the app: open **Games…**, type a BGG username, and click **Read from BGG**. The Worker route `/api/bgg?user=<name>` (`src/worker.ts`) asks BGG with the token and keeps each answer for an hour. Games with no box size on BGG are listed, so that the user can add them by hand. **Use the default** goes back to the built-in collection.
+
+The built-in collection (jerblob's, the default) comes from a file:
+
 1. Put your BGG API token in `.env.local` as `BGG_TOKEN=...`. Git ignores this file.
 2. Run `node scripts/bgg-import.ts <bgg-username>`. It writes `data/<bgg-username>-sizes.tsv`.
 
@@ -44,12 +48,12 @@ If a size is wrong, measure the box and type the size into the file. The next im
 
 ## Deploy
 
-Snug is live at https://snug.jerbob.me, as a static Cloudflare Worker named `snug`.
+Snug is live at https://snug.jerbob.me, as a Cloudflare Worker named `snug`. Cloudflare serves the static files. The Worker code runs only for `/api/*`.
 
-- **Automatic:** each push to `main` starts a Cloudflare Workers Build. It runs `npm run build`, then `npx cf deploy dist`. To see the build, open the Cloudflare dashboard, then Workers > snug > Deployments.
+- **Automatic:** each push to `main` starts a Cloudflare Workers Build. It runs `npm run build`, then `npx cf deploy --prebuilt`. The build writes to `.cloudflare/output`. To see the build, open the Cloudflare dashboard, then Workers > snug > Deployments.
 - **By hand:** log in to the Cloudflare CLI (`cf`) and run `npm run deploy`.
 
-`cloudflare.config.ts` sets the Worker name and the domain.
+`cloudflare.config.ts` sets the Worker name, the domain, the code and the secret `BGG_TOKEN`. To set the secret, run `npx cf workers secrets update BGG_TOKEN --worker snug --type secret_text --text <token>`. In development, `npm run dev` runs the Worker too, and reads `BGG_TOKEN` from `.env.local`.
 
 ## Saved data
 

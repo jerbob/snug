@@ -218,7 +218,7 @@ h4.group { margin: 6px 0 -4px; font-size: 12px; color: #d5dbe3; }
 .view3d .hover { transition: opacity 0.2s; }
 .view3d .hover:hover { opacity: 0; }
 /* The current configuration: a highlighted row with the name field for a new save. */
-.save-list.current { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 6px 6px 6px 12px; border-radius: 4px; background: var(--hover); }
+.save-list.current, .bgg-import { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 6px 6px 6px 12px; border-radius: 4px; background: var(--hover); }
 .save-list .name { cursor: text; }
 .save-list .rename { min-width: 0; }
 /* Generate when the plan on the screen is out of date: green, with a soft glow. */
@@ -226,3 +226,5 @@ button.primary.stale { background: #3f8f5a; box-shadow: 0 0 18px rgb(63 143 90 /
 button.primary.stale:hover { background: #4ea56b; box-shadow: 0 0 22px rgb(78 165 107 / 0.55); }
 /* Wide enough for long save names, the date and all four buttons on one line. */
 .dialog.saves { width: min(920px, 95vw); }
+/* The BGG import row: the collection, the username, Read from BGG and, for an imported collection, Use the default. */
+.bgg-import { grid-auto-flow: column; grid-template-columns: 1fr minmax(0, 14em); font-size: 13px; }
