@@ -83,9 +83,16 @@ export function App() {
     Object.entries(values ?? {}).find(([, x]) => x === v)?.[0]
   const worst = cubeWith(s?.fills, s?.minFill)
   const fewest = cubeWith(s?.shown, s?.fewestShown)
+  // Short names for cubes: the unit name, then the row and column. The id stays for links.
+  const cubeName = (id: string, long = false) => {
+    const c = shelf.cubes.find((x) => x.id === id)
+    const unit = c && shelf.units.find((u) => u.id === c.unitId)
+    if (!c || !unit) return id
+    return long ? `${unit.name}, row ${c.row + 1}, column ${c.col + 1}` : `${unit.name} · ${c.row + 1}, ${c.col + 1}`
+  }
   /** A link that opens a cube, and shows a game in it if there is one. A function, not a component, so links keep their elements. */
   const to = (cube: string | undefined, text: React.ReactNode, game?: string) =>
-    cube ? <a className="link" href={`#${cube}`} title={cube}
+    cube ? <a className="link" href={`#${cube}`} title={cubeName(cube, true)}
       onMouseEnter={game ? () => setHover(game) : undefined} onMouseLeave={game ? () => setHover(null) : undefined} onClick={(e) => { e.preventDefault(); if (game) showGame(game, cube); else showCube(cube) }}>{text}</a> : text
   return (
     <main className="app">
@@ -133,7 +140,7 @@ export function App() {
         {behind.length > 0 && (
           <details className="behind">
             <summary>{behind.length} games in the back row, hidden</summary>
-            <ul>{behind.map((p) => <li key={p.gameId} className="pair"><span title={gameById.get(p.gameId)?.name}>{to(p.cubeId, gameById.get(p.gameId)?.name, p.gameId)}</span>{to(p.cubeId, p.cubeId)}</li>)}</ul>
+            <ul>{behind.map((p) => <li key={p.gameId} className="pair"><span title={gameById.get(p.gameId)?.name}>{to(p.cubeId, gameById.get(p.gameId)?.name, p.gameId)}</span>{to(p.cubeId, cubeName(p.cubeId))}</li>)}</ul>
           </details>
         )}
 
