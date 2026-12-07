@@ -9,6 +9,7 @@
     "deploy": "npm run build && cf deploy dist"
   },
   "dependencies": {
+    "@fontsource/archivo-black": "^5.3.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "react": "^19.3.1",
