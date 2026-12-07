@@ -78,6 +78,7 @@ export function App() {
           <div><dt>Extra corners</dt><dd>{s?.totalExtraCorners ?? '…'}</dd></div>
           <div><dt>Unplaced</dt><dd>{result?.layout.unplaced.length ?? '…'}</dd></div>
           <div><dt>Back row</dt><dd>{result ? behind.length : '…'}</dd></div>
+          <div><dt>Fewest games in a cube</dt><dd>{s?.fewestShown ?? '…'}</dd></div>
           <div><dt>Time</dt><dd>{running ? `${pct(result?.progress ?? 0)} done` : result?.ms ? `${(result.ms / 1000).toFixed(1)} s` : '…'}</dd></div>
         </dl>
 

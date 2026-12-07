@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { MY_EXCLUDED, MY_RULES, myShelf, parseSizes } from './data'
 import { algorithms } from './algorithms'
-import { checkBox, gapCorners, orientations, score, validate } from './rules'
+import { checkBox, FEW_COST, gapCorners, HIDDEN_COST, orientations, score, validate } from './rules'
 import type { Placed } from './types'
 
 const shelf = myShelf()
@@ -97,6 +97,28 @@ describe('gap shape', () => {
     const stack = [box('a', 0, 0, 30, 20, 30)]
     const perched = [...stack, box('small', 10, 20, 15, 4, 10)]
     expect(gapCorners(cube, perched)).toBeGreaterThan(gapCorners(cube, stack))
+  })
+})
+
+describe('score', () => {
+  const main = shelf.cubes.find((c) => c.id !== shelf.overflowCubeId)!
+  const big = (z?: number): Placed => ({ gameId: 'big', cubeId: main.id, x: 0, y: 0, w: main.w, h: main.h, d: 7, z })
+  const at = (n: number, z?: number): Placed => ({ gameId: `g${n}`, cubeId: main.id, x: n * (main.w / 3), y: 0, w: main.w / 3, h: main.h, d: 7, z })
+
+  it('costs a cube that shows only one game, at the same fill', () => {
+    const one = score({ placed: [big()], unplaced: [] }, shelf, [])
+    const three = score({ placed: [at(0), at(1), at(2)], unplaced: [] }, shelf, [])
+    expect(one.fills[main.id]).toBeCloseTo(three.fills[main.id])
+    expect(three.quality[main.id] - one.quality[main.id]).toBeCloseTo(2 * FEW_COST)
+    expect(one.shown[main.id]).toBe(1)
+  })
+
+  it('costs games hidden in the back row, by the area of their front faces', () => {
+    const front = [at(0), at(1), at(2)]
+    const plain = score({ placed: front, unplaced: [] }, shelf, [])
+    const behind = score({ placed: [...front, { ...big(10), gameId: 'hid' }], unplaced: [] }, shelf, [])
+    expect(behind.hidden).toBeCloseTo(1)
+    expect(plain.value - behind.value).toBeCloseTo(HIDDEN_COST)
   })
 })
 
