@@ -144,12 +144,18 @@ export function App() {
         <Slider label={`Tidiness: one extra gap corner costs ${tidy}% fill`} value={tidy} max={5} step={0.5} onChange={set('tidy')} />
         <Slider label={`The emptiest cube counts ×${t.worst} next to the average`} value={t.worst} max={2} step={0.1} onChange={set('worst')} />
         <Slider label={`Each cube shows at least ${t.minShown} games`} value={t.minShown} min={1} max={6} step={1} onChange={set('minShown')} />
-        <Slider label={`Each game short of that costs ${t.few}% fill`} value={t.few} max={20} step={1} onChange={set('few')} />
-        <Slider label={`One cube front of hidden games costs ${t.hidden}% fill`} value={t.hidden} max={20} step={1} onChange={set('hidden')} />
         <Slider label={`An expansion with its base game adds ${t.together}% fill`} value={t.together} max={5} step={0.1} onChange={set('together')} />
-        <h4 className="group">Stability</h4>
-        <Slider label={`A box rests on at least ${t.support}% of its bottom`} value={t.support} min={30} max={100} step={5} onChange={set('support')} />
-        <Slider label={`The boxes under a box are at least ${t.supportWeight}% of its size`} value={t.supportWeight} max={100} step={5} onChange={set('supportWeight')} />
+        {/* Settings that most people leave alone. New settings go here unless the user says otherwise. */}
+        <details className="more">
+          <summary>More options</summary>
+          <div className="more-body">
+            <Slider label={`Each game a cube shows below the minimum costs ${t.few}% fill`} value={t.few} max={20} step={1} onChange={set('few')} />
+            <Slider label={`One cube front of hidden games costs ${t.hidden}% fill`} value={t.hidden} max={20} step={1} onChange={set('hidden')} />
+            <h4 className="group">Stability</h4>
+            <Slider label={`A box rests on at least ${t.support}% of its bottom`} value={t.support} min={30} max={100} step={5} onChange={set('support')} />
+            <Slider label={`The boxes under a box are at least ${t.supportWeight}% of its size`} value={t.supportWeight} max={100} step={5} onChange={set('supportWeight')} />
+          </div>
+        </details>
         <h4 className="group">Search</h4>
         <div className="row">
           <label className="field">First seed <input type="number" value={seed} onChange={(e) => setSeed(+e.target.value)} /></label>
