@@ -1,7 +1,8 @@
 import { Edges, OrbitControls } from '@react-three/drei'
-import { Canvas, useFrame } from '@react-three/fiber'
-import { type ReactNode, Suspense, useMemo, useRef, useState } from 'react'
-import { CanvasTexture, type MeshStandardMaterial, SRGBColorSpace } from 'three'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { CanvasTexture, type MeshStandardMaterial, type PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three'
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { Game, Layout, Placed, Rules, Shelf } from '../core/types'
 import { cubeOrigins, gameColor, GHOST, isLight, PANEL, stacks } from './geometry'
 import { Human } from './Human'
@@ -27,6 +28,18 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
   const stand = shelf.standHeight ?? 0
   const wallZ = -(depth + rules.maxBackOverhang)
   const [hover, setHover] = useState<string | null>(null)
+  // The cube that is open on its own, or none for the whole shelf. A cube can go away while it is open (a shelf edit).
+  const [picked, setPicked] = useState<string | null>(null)
+  const focus = picked && origins.has(picked) ? picked : null
+  const f = focus ? origins.get(focus)! : null
+  // A click opens the cube. A drag (to turn the view) is not a click.
+  const open = (cubeId: string) => (e: { delta: number; stopPropagation: () => void }) => { if (e.delta > 4) return; e.stopPropagation(); setPicked(cubeId) }
+  useEffect(() => {
+    if (!focus) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPicked(null) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [focus])
 
   return (
     <div className="view3d">
@@ -34,6 +47,7 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
         <ambientLight intensity={1.2} />
         <directionalLight position={[60, 200, 150]} intensity={1.6} />
         <OrbitControls target={[25, top / 2, -depth / 2]} makeDefault />
+        <FocusCamera target={f && { x: f.x + f.cube.w / 2, y: f.y + f.cube.h / 2, z: -f.cube.d / 2, w: f.cube.w, h: f.cube.h, d: f.cube.d }} />
 
         <mesh position={[0, top / 2, wallZ - 0.5]}>
           <boxGeometry args={[width + 30, top + 20, 1]} />
@@ -42,10 +56,10 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
         </mesh>
 
         {/* A person for scale, beside the shelf */}
-        <Suspense fallback={null}><Human position={[width / 2 + 45, 0, -depth / 2]} /></Suspense>
+        {!focus && <Suspense fallback={null}><Human position={[width / 2 + 45, 0, -depth / 2]} /></Suspense>}
 
         {/* A stand under each stack, as wide as its bottom unit: a frame and four legs, in the same grey as the person */}
-        {stand > 0 && stacks(shelf).map((st, i) => {
+        {!focus && stand > 0 && stacks(shelf).map((st, i) => {
           const bottom = st.units[st.units.length - 1]
           const standW = bottom.cols * bottom.cube.w + (bottom.cols + 1) * PANEL
           const cx = st.x + st.w / 2, d = bottom.cube.d
@@ -65,8 +79,8 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
           )
         })}
 
-        {all.map(({ cube, x, y }) => (
-          <mesh key={cube.id} position={[x + cube.w / 2, y + cube.h / 2, -cube.d / 2]}>
+        {all.filter(({ cube }) => !focus || cube.id === focus).map(({ cube, x, y }) => (
+          <mesh key={cube.id} position={[x + cube.w / 2, y + cube.h / 2, -cube.d / 2]} onClick={open(cube.id)}>
             <boxGeometry args={[cube.w, cube.h, cube.d]} />
             <meshBasicMaterial transparent opacity={0.04} depthWrite={false} />
             <Edges color="#3a4250" />
@@ -74,7 +88,7 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
         ))}
 
         {/* While an editor is open, the last layout can name a removed cube or game: skip those boxes. */}
-        {layout.placed.filter((p) => origins.has(p.cubeId) && gameById.has(p.gameId)).map((p) => {
+        {layout.placed.filter((p) => origins.has(p.cubeId) && gameById.has(p.gameId) && (!focus || p.cubeId === focus)).map((p) => {
           const o = origins.get(p.cubeId)!
           const game = gameById.get(p.gameId)!
           return (
@@ -83,6 +97,7 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
               position={[o.x + p.x + p.w / 2, o.y + p.y + p.h / 2, -(p.z ?? 0) - p.d / 2]}
               onPointerOver={(e) => { e.stopPropagation(); setHover(`${game.name} · ${p.w.toFixed(1)} × ${p.h.toFixed(1)} × ${p.d.toFixed(1)} cm${p.z ? ' · back row' : ''}`) }}
               onPointerOut={() => setHover(null)}
+              onClick={open(p.cubeId)}
             >
               <boxGeometry args={[p.w, p.h, p.d]} />
               <TitledFaces p={p} game={game} gameById={gameById} progress={progress} />
@@ -92,12 +107,41 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
         })}
       </Canvas>
       {children}
-      <div className="hover">{hover ?? 'Drag to turn. Scroll to zoom. Point at a box for its name.'}</div>
+      {focus && <button className="back" onClick={() => setPicked(null)}>← Whole shelf</button>}
+      <div className="hover">{hover ?? (focus ? 'Drag to turn. Scroll to zoom. Escape goes back to the whole shelf.' : 'Drag to turn. Scroll to zoom. Point at a box for its name. Click a cube to look inside it.')}</div>
       <div className="credit">
         Person: <a href="https://github.com/BoQsc/Godot-Male-Base-Mesh">3D Male Base Mesh</a> (CC0).
       </div>
     </div>
   )
+}
+
+/**
+ * Points the camera straight at the front of one cube, close enough to fill the view.
+ * With no target, it puts the camera back where it was before.
+ */
+function FocusCamera({ target }: { target: { x: number; y: number; z: number; w: number; h: number; d: number } | null }) {
+  const camera = useThree((s) => s.camera) as PerspectiveCamera
+  const controls = useThree((s) => s.controls) as OrbitControlsImpl | null
+  const before = useRef<{ position: Vector3; target: Vector3 } | null>(null)
+  const key = target && `${target.x},${target.y}`
+  useEffect(() => {
+    if (!controls) return
+    if (target) {
+      before.current ??= { position: camera.position.clone(), target: controls.target.clone() }
+      // Fit the cube front with a margin, in height and in width.
+      const half = (Math.max(target.h, target.w / camera.aspect) * 1.3) / 2
+      const distance = half / Math.tan((camera.fov * Math.PI) / 360)
+      controls.target.set(target.x, target.y, target.z)
+      camera.position.set(target.x, target.y, target.z + target.d / 2 + distance)
+    } else if (before.current) {
+      camera.position.copy(before.current.position)
+      controls.target.copy(before.current.target)
+      before.current = null
+    }
+    controls.update()
+  }, [key, controls])
+  return null
 }
 
 /** Six materials, one per face, each with the title in white. BoxGeometry faces: +x, -x, +y, -y, +z, -z. */
