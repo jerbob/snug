@@ -192,16 +192,18 @@ export function App() {
                   </button>
                 : <>
                     <input ref={findBox} autoFocus value={find} placeholder="Find a game" aria-label="Find a game"
-                      onChange={(e) => setFind(e.target.value)} onBlur={(e) => !e.target.value && setFind(null)}
+                      onChange={(e) => setFind(e.target.value)} onBlur={() => setFind(null)}
                       onKeyDown={(e) => {
                         const n = Math.min(found.length, 12)
-                        if (e.key === 'Escape') setFind(null)
+                        // Escape closes only the search, not the cube view behind it.
+                        if (e.key === 'Escape') { e.stopPropagation(); e.nativeEvent.stopImmediatePropagation(); setFind(null) }
                         else if (e.key === 'ArrowDown' && n) { e.preventDefault(); setActive((a) => (a + 1) % n) }
                         else if (e.key === 'ArrowUp' && n) { e.preventDefault(); setActive((a) => (a - 1 + n) % n) }
                         else if (e.key === 'Enter' && n) { const { p } = found[Math.min(active, n - 1)]; showGame(p.gameId, p.cubeId) }
                       }} />
                     {find.trim() && (
-                      <ul>
+                      // A click on a result must not take the focus from the box first: that would close the search before the click.
+                      <ul onMouseDown={(e) => e.preventDefault()}>
                         {found.slice(0, 12).map(({ p, name }, i) => <li key={p.gameId} className={i === active ? 'active' : undefined} onMouseEnter={() => setActive(i)}>
                           <a className="link" href={`#${p.cubeId}`} title={cubeName(p.cubeId, true)} onClick={(e) => { e.preventDefault(); showGame(p.gameId, p.cubeId) }}>{name}</a>{p.z ? <span className="muted"> · back row</span> : null}</li>)}
                         {found.length === 0 && <li className="muted">No game on the shelves matches</li>}
