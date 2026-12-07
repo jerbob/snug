@@ -34,6 +34,8 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
   const origins = cubeOrigins(built)
   const columns = stacks(built)
   const [sel, setSel] = useState<{ unit: string; cube?: string }>({ unit: units[units.length - 1].id })
+  // The stand height to put back when you add the stand again. 0: no stand.
+  const [lastStand, setLastStand] = useState(shelf.standHeight || 21)
   const i = Math.max(0, units.findIndex((u) => u.id === sel.unit))
   const unit = units[i]
   const cube = sel.cube && origins.has(sel.cube) ? origins.get(sel.cube)!.cube : undefined
@@ -146,7 +148,14 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
           )}
 
           <div className="row">
-            <label className="field">Stand (cm) <Num label="Stand height" value={shelf.standHeight} onChange={(standHeight) => onChange({ ...shelf, standHeight })} /></label>
+            <div className="field">Stand
+              {shelf.standHeight > 0
+                ? <div className="with-button">
+                    <Num label="Stand height (cm)" min={1} value={shelf.standHeight} onChange={(standHeight) => onChange({ ...shelf, standHeight })} />
+                    <button onClick={() => { setLastStand(shelf.standHeight); onChange({ ...shelf, standHeight: 0 }) }} aria-label="Remove the stand" title="Remove the stand">×</button>
+                  </div>
+                : <button onClick={() => onChange({ ...shelf, standHeight: lastStand })}>Add a stand</button>}
+            </div>
             <label className="field">Gap to wall (cm) <Num label="Gap to the wall" value={shelf.wallGap} onChange={(wallGap) => onChange({ ...shelf, wallGap })} /></label>
           </div>
         </div>
