@@ -378,7 +378,9 @@ const TEXT_MASK_KEY = () => 'text-mask'
 const PX_PER_CM = 16
 /** In the cube view, the boxes fill the screen: draw them 4 times as sharp. Only the open cube, to keep graphics memory low. */
 const SHARP_PX_PER_CM = 64
-const FONT = "'Avenir Next Condensed', 'Futura', 'Arial Narrow', sans-serif"
+const FONT = "'Archivo Black', 'Avenir Next Condensed', 'Arial Narrow', sans-serif"
+/** Archivo Black has one weight, already heavy: a heavier one would be a smeared fake bold. */
+const WEIGHT = 400
 const cache = new Map<string, CanvasTexture>()
 
 /** The game color with the title in heavy white capitals. On a face much taller than wide, the title runs down the face like a spine. */
@@ -413,14 +415,14 @@ function faceTexture({ main, sub }: { main: string; sub: string }, color: string
   const short = spine ? w : h
   const words = main.toUpperCase().split(' ')
   const SUB = 0.42 // subtitle size, as a share of the title size
-  ctx.font = `700 100px ${FONT}`
+  ctx.font = `${WEIGHT} 100px ${FONT}`
   const subWidth = sub ? ctx.measureText(sub.toUpperCase()).width : 0
   // Try 1 to 3 title lines and keep the layout with the largest font.
   let best = { size: 0, lines: [main.toUpperCase()] }
   for (let n = 1; n <= Math.min(3, words.length); n++) {
     const per = Math.ceil(words.length / n)
     const lines = Array.from({ length: n }, (_, i) => words.slice(i * per, (i + 1) * per).join(' ')).filter(Boolean)
-    ctx.font = `800 100px ${FONT}`
+    ctx.font = `${WEIGHT} 100px ${FONT}`
     const widest = Math.max(...lines.map((l) => ctx.measureText(l).width))
     const size = Math.min((long * 0.84 * 100) / widest, (short * 0.7) / ((lines.length + (sub ? SUB : 0)) * 1.1))
     if (size > best.size) best = { size, lines }
@@ -432,7 +434,7 @@ function faceTexture({ main, sub }: { main: string; sub: string }, color: string
     c.save()
     c.translate(w / 2, h / 2)
     if (spine) c.rotate(Math.PI / 2) // reads top to bottom, like a spine
-    c.font = `800 ${best.size}px ${FONT}`
+    c.font = `${WEIGHT} ${best.size}px ${FONT}`
     c.textAlign = 'center'
     c.textBaseline = 'middle'
     // White text on dark boxes, near-black text on light boxes.
@@ -451,7 +453,7 @@ function faceTexture({ main, sub }: { main: string; sub: string }, color: string
     }
     for (const line of best.lines) { write(line, y, best.size); y += lh }
     if (sub) {
-      c.font = `700 ${subSize}px ${FONT}`
+      c.font = `${WEIGHT} ${subSize}px ${FONT}`
       write(sub.toUpperCase(), y - lh / 2 + subSize * 0.6, subSize)
     }
     c.restore()
