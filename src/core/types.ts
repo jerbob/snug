@@ -47,6 +47,8 @@ export interface Unit {
    * Only the bottom unit of a stack uses it. rise: cm from the bottom of the unit `to` to the bottom of this unit.
    */
   hang?: Hang
+  /** Offset to the right of the bottom unit of the stack, in whole cubes of the bottom unit. 0 or none: flush left. */
+  shift?: number
 }
 
 export interface Hang { to: string; side: 'left' | 'right'; rise: number }

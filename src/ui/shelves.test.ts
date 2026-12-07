@@ -9,8 +9,8 @@ const shape = (units: Unit[]) => units.map((x) => `${x.id}${x.stack}`).join(' ')
 
 test('place: on top of a stack, beside it, and empty stacks go away', () => {
   const units = [u('a', 0), u('b', 0), u('c', 1)]
-  expect(shape(place(units, 'c', { stack: 0, index: 0 }))).toBe('c0 a0 b0')
-  expect(shape(place(units, 'b', { stack: 1, index: 1 }))).toBe('a0 c1 b1')
+  expect(shape(place(units, 'c', { stack: 0, index: 0, shift: 0 }))).toBe('c0 a0 b0')
+  expect(shape(place(units, 'b', { stack: 1, index: 1, shift: 0 }))).toBe('a0 c1 b1')
   expect(shape(place(units, 'a', { between: 0 }))).toBe('a0 b1 c2')
   expect(shape(place(units, 'c', { between: 1 }))).toBe('a0 b0 c1')
 })
@@ -20,7 +20,7 @@ test('place: a hanging unit starts its own stack, and a stack hangs by its botto
   const hung = place(units, 'b', { hang: { to: 'a', side: 'right', rise: 20 } })
   expect(hung.find((x) => x.id === 'b')!.hang).toEqual({ to: 'a', side: 'right', rise: 20 })
   // A unit dropped under the hanging one becomes the bottom, and takes over the hang.
-  const under = place([...hung, u('c', 5)], 'c', { stack: 1, index: 1 })
+  const under = place([...hung, u('c', 5)], 'c', { stack: 1, index: 1, shift: 0 })
   expect(under.find((x) => x.id === 'b')!.hang).toBeUndefined()
   expect(under.find((x) => x.id === 'c')!.hang?.to).toBe('a')
   // Moved back to the floor, it loses the hang.
@@ -37,4 +37,17 @@ test('stacks: a hanging unit sits against its neighbour at its rise; a loop is b
   // The loop breaks at the first stack: it stands on the floor, and the other one hangs on it.
   const [la, lb] = stacks(loop)
   expect([la.hang, la.floor, lb.hang?.to, lb.floor]).toEqual([undefined, 21, 'a', 21])
+})
+
+test('shift: units line up on the cubes of the bottom unit, and the bottom unit is always at 0', () => {
+  const wide = (id: string, stack: number, cols: number): Unit => ({ ...u(id, stack), cols })
+  const units = [wide('top', 0, 3), wide('main', 0, 2)]
+  // The top unit, one cube to the left of the main unit.
+  const moved = place(units, 'top', { stack: 0, index: 0, shift: -1 })
+  expect(moved.map((x) => x.shift)).toEqual([-1, 0])
+  const [st] = stacks(buildShelf({ units: moved, standHeight: 0, overflowCubeId: 'main-r1c1', wallGap: 2 }))
+  const pitch = KALLAX.w + 1.6
+  expect(st.w).toBeCloseTo(3 * pitch + 1.6)
+  // Dropped under the stack, the main unit is the new bottom: the shifts are measured from it again.
+  expect(place(moved, 'main', { stack: 0, index: 1, shift: 1 }).map((x) => x.shift)).toEqual([-1, 0])
 })
