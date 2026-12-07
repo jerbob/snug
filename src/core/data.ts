@@ -17,34 +17,60 @@ export function parseSizes(tsv: string, exclude: string[] = []): Game[] {
 
 export const KALLAX = { w: 33.5, h: 33.5, d: 39 }
 
-function kallaxUnit(unit: Unit): Cube[] {
-  const cubes: Cube[] = []
-  for (let row = 0; row < unit.rows; row++)
-    for (let col = 0; col < unit.cols; col++)
-      cubes.push({ id: `${unit.id}-r${row + 1}c${col + 1}`, unitId: unit.id, row, col, ...KALLAX })
-  return cubes
+/** The shelves as the user sets them up. */
+export interface ShelfConfig {
+  units: Unit[]
+  /** Height of the stand under the bottom unit of each stack, in cm. 0: on the floor. */
+  standHeight: number
+  overflowCubeId: string
+  /** Gap between the back of the shelves and the wall, in cm. Boxes may stick out into it. */
+  wallGap: number
 }
 
 /** A 1x2 Kallax on top of a 2x4 Kallax (2 columns, 4 rows), on a 21 cm Kallax stand. The overflow cube is bottom right. */
-export function myShelf(): Shelf {
-  const units: Unit[] = [
-    { id: 'top', name: 'Kallax 1×2', rows: 1, cols: 2 },
-    { id: 'main', name: 'Kallax 2×4', rows: 4, cols: 2 },
-  ]
-  return { units, cubes: units.flatMap(kallaxUnit), overflowCubeId: 'main-r4c2', standHeight: 21 }
+export const DEFAULT_SHELF: ShelfConfig = {
+  units: [
+    { id: 'top', name: 'Kallax 1×2', rows: 1, cols: 2, cube: KALLAX, stack: 0 },
+    { id: 'main', name: 'Kallax 2×4', rows: 4, cols: 2, cube: KALLAX, stack: 0 },
+  ],
+  standHeight: 21,
+  overflowCubeId: 'main-r4c2',
+  wallGap: 2.6, // measured
 }
 
-export const MY_RULES: Rules = {
-  maxBackOverhang: 2.6, // measured gap to the wall
+export const cubeId = (unitId: string, row: number, col: number) => `${unitId}-r${row + 1}c${col + 1}`
+
+/** The cubes of a shelf setup, in fill order: unit by unit, row by row. */
+export function buildShelf(c: ShelfConfig): Shelf {
+  const cubes: Cube[] = c.units.flatMap((unit) =>
+    Array.from({ length: unit.rows * unit.cols }, (_, i) => {
+      const row = Math.floor(i / unit.cols), col = i % unit.cols
+      return { id: cubeId(unit.id, row, col), unitId: unit.id, row, col, ...unit.cube }
+    }))
+  // A removed or resized unit can take the overflow cube with it. Then use the last cube.
+  const overflowCubeId = cubes.some((x) => x.id === c.overflowCubeId) ? c.overflowCubeId : cubes[cubes.length - 1].id
+  return { units: c.units, cubes, overflowCubeId, standHeight: c.standHeight }
+}
+
+export const myShelf = () => buildShelf(DEFAULT_SHELF)
+
+export const rulesFor = (c: ShelfConfig): Rules => ({
+  maxBackOverhang: c.wallGap,
   minSupport: 0.7,
   heightTol: 0.1, // a box rests only on the highest tops below it; 1 mm allows for measurement noise
   minSupportVolume: 0.3,
-}
+})
+
+export const MY_RULES = rulesFor(DEFAULT_SHELF)
 
 /** Owned on BGG, but not planned on the shelves. */
 export const MY_EXCLUDED = [
   'Chess', // not kept in the Kallax
-  'Hive Ultimate', // a soft bag: it goes into any gap
+  // Soft bags: they go into any gap. BGG calls Hive Carbon "Hive Pocket".
+  'Hive Pocket',
+  'Hive Ultimate',
+  'Love Letter', // the tiny bag version
+  'Escape the Dark Sector', // its contents are in the Collector's Box
   // No longer owned.
   'Coup',
   'Coup: Reformation',
@@ -59,3 +85,41 @@ export const MY_EXCLUDED = [
   'Deep Regrets: Lamentable Tentacles Mini-Expansion',
   'Arcs: Leaders & Lore Pack',
 ]
+
+/** A change to one game from the BGG import. Fields left out keep the imported value. */
+export interface GameEdit {
+  name?: string
+  dims?: Dims
+  color?: string
+  /** True: not planned on the shelves. */
+  excluded?: boolean
+}
+
+/** Changes that the user made by hand, by BGG id. */
+export const MY_EDITS: Record<string, GameEdit> = {
+  // Battle Line: Medieval now lives in a Dragon Shield Deck Shell (about 7.2 × 6.4 × 10 cm).
+  '297985': { dims: [7.2, 6.4, 10] },
+}
+
+/** The collection as the user sets it up: edits on top of the BGG import, and games that are not on BGG. */
+export interface CollectionConfig {
+  edits: Record<string, GameEdit>
+  added: (Game & { excluded?: boolean })[]
+}
+
+export interface ConfiguredGame extends Game {
+  excluded: boolean
+  /** True when the user changed the imported game or added it by hand. */
+  edited: boolean
+  custom: boolean
+}
+
+/** Every game with its edits. The planner uses the games with excluded = false. */
+export function applyCollection(imported: Game[], c: CollectionConfig): ConfiguredGame[] {
+  const fromBgg = imported.map((g) => {
+    const e = { ...MY_EDITS[g.id], ...c.edits[g.id] }
+    const { excluded = MY_EXCLUDED.includes(g.name), ...rest } = e
+    return { ...g, ...rest, excluded, edited: !!c.edits[g.id], custom: false }
+  })
+  return [...fromBgg, ...c.added.map((g) => ({ ...g, excluded: !!g.excluded, edited: true, custom: true }))]
+}

@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { algorithms } from '../core/algorithms'
+import { applyCollection, buildShelf, rulesFor } from '../core/data'
 import type { Score } from '../core/rules'
 import type { Layout } from '../core/types'
-import { gameById, games, rules, shelf } from './collection'
+import { type Config, imported, useConfig } from './config'
+import { Games } from './Games'
+import { Shelves } from './Shelves'
 import { View3D } from './View3D'
 import type { RunMessage, RunRequest } from './worker'
 
@@ -25,6 +28,19 @@ export function App() {
   const [result, setResult] = useState<Result | null>(null)
   const [running, setRunning] = useState(false)
   const worker = useRef<Worker | null>(null)
+  const [config, setConfig] = useConfig()
+  const [editing, setEditing] = useState<'games' | 'shelves' | null>(null)
+  const before = useRef<Config | null>(null)
+
+  const all = useMemo(() => applyCollection(imported, config.collection), [config.collection])
+  const games = useMemo(() => all.filter((g) => !g.excluded), [all])
+  const gameById = useMemo(() => new Map(all.map((g) => [g.id, g])), [all])
+  const shelf = useMemo(() => buildShelf(config.shelf), [config.shelf])
+  const rules = useMemo(() => rulesFor(config.shelf), [config.shelf])
+
+  const openEditor = (which: 'games' | 'shelves') => { before.current = config; setEditing(which) }
+  // Plan again when an editor closes with changes.
+  const closeEditor = () => { setEditing(null); if (before.current !== config) setRunId((n) => n + 1) }
 
   const stop = () => { worker.current?.terminate(); worker.current = null; setRunning(false) }
 
@@ -37,7 +53,7 @@ export function App() {
       if (data.type === 'progress') setResult({ layout: data.layout, score: data.score, progress: data.done / data.total })
       else { setResult({ layout: data.layout, score: data.score, ms: data.ms }); stop() }
     }
-    w.postMessage({ algo, seed, iterations, tidy: tidy / 100 } satisfies RunRequest)
+    w.postMessage({ algo, seed, iterations, tidy: tidy / 100, games, shelf, rules } satisfies RunRequest)
   }
 
   // Run again when the algorithm or tidiness changes, or when "Run" is pressed.
@@ -48,12 +64,16 @@ export function App() {
   return (
     <main className="app">
       {running && <progress className="progress" value={result?.progress ?? 0} aria-label="Progress" />}
-      <div className="stage">{result && <View3D shelf={shelf} layout={result.layout} rules={rules} progress={running ? result?.progress ?? 0 : undefined} />}</div>
+      <div className="stage">{result && <View3D shelf={shelf} layout={result.layout} rules={rules} gameById={gameById} progress={running ? result?.progress ?? 0 : undefined} />}</div>
 
       <aside className="side">
         <header className="top">
-          <p>{games.length} games · {shelf.cubes.length} Kallax cubes · {rules.maxBackOverhang} cm gap to the wall</p>
+          <p>{games.length} games · {shelf.cubes.length} cubes · {rules.maxBackOverhang} cm gap to the wall</p>
         </header>
+        <div className="row">
+          <button onClick={() => openEditor('games')}>Games…</button>
+          <button onClick={() => openEditor('shelves')}>Shelves…</button>
+        </div>
 
         <label className="field">Algorithm
           <select value={algo} onChange={(e) => setAlgo(e.target.value)}>
@@ -85,17 +105,24 @@ export function App() {
         {behind.length > 0 && (
           <details className="behind">
             <summary>{behind.length} games in the back row, hidden behind the front</summary>
-            <ul>{behind.map((p) => <li key={p.gameId}>{gameById.get(p.gameId)!.name}: {p.cubeId}</li>)}</ul>
+            <ul>{behind.map((p) => <li key={p.gameId}>{gameById.get(p.gameId)?.name}: {p.cubeId}</li>)}</ul>
           </details>
         )}
 
         {result && result.layout.unplaced.length > 0 && (
           <details className="unplaced" open>
             <summary>{result.layout.unplaced.length} games not placed</summary>
-            <ul>{result.layout.unplaced.map((u) => <li key={u.gameId}>{gameById.get(u.gameId)!.name}: {u.reason}</li>)}</ul>
+            <ul>{result.layout.unplaced.map((u) => <li key={u.gameId}>{gameById.get(u.gameId)?.name}: {u.reason}</li>)}</ul>
           </details>
         )}
       </aside>
+
+      {editing === 'games' && (
+        <Games imported={imported} collection={config.collection} onChange={(collection) => setConfig((c) => ({ ...c, collection }))} onClose={closeEditor} />
+      )}
+      {editing === 'shelves' && (
+        <Shelves shelf={config.shelf} onChange={(shelf) => setConfig((c) => ({ ...c, shelf }))} onClose={closeEditor} />
+      )}
     </main>
   )
 }
