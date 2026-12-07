@@ -2,8 +2,17 @@ import type { Cube, Dims, Game, Layout, Orientation, Placed, Rules, Shelf } from
 
 const EPS = 1e-6
 
-/** The different orientations of a box, largest front face first. */
-export function orientations([a, b, c]: Dims): Orientation[] {
+const orientationCache = new Map<string, readonly Orientation[]>()
+
+/** The different orientations of a box, largest front face first. Cached: the search asks for them on every step. */
+export function orientations(dims: Dims): readonly Orientation[] {
+  const key = dims.join()
+  let os = orientationCache.get(key)
+  if (!os) orientationCache.set(key, (os = allOrientations(dims)))
+  return os
+}
+
+function allOrientations([a, b, c]: Dims): Orientation[] {
   const all: Dims[] = [[a, b, c], [a, c, b], [b, a, c], [b, c, a], [c, a, b], [c, b, a]]
   const seen = new Set<string>()
   return all
