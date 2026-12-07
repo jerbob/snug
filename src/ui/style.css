@@ -170,3 +170,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .dims3 input { width: 100%; }
 .moves { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 @media (max-width: 760px) { .shelf-edit { grid-template-columns: 1fr; } }
+/* A number with a small button after it, such as the stand height and its remove button. */
+.with-button { display: grid; grid-template-columns: 1fr 32px; gap: 6px; }
+.with-button input { width: 100%; }
+.with-button button { padding: 0; }
