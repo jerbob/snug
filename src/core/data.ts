@@ -25,13 +25,13 @@ function kallaxUnit(unit: Unit): Cube[] {
   return cubes
 }
 
-/** A 1x2 Kallax on top of a 2x4 Kallax (2 columns, 4 rows). The overflow cube is bottom right. */
+/** A 1x2 Kallax on top of a 2x4 Kallax (2 columns, 4 rows), on a 21 cm Kallax stand. The overflow cube is bottom right. */
 export function myShelf(): Shelf {
   const units: Unit[] = [
     { id: 'top', name: 'Kallax 1×2', rows: 1, cols: 2 },
     { id: 'main', name: 'Kallax 2×4', rows: 4, cols: 2 },
   ]
-  return { units, cubes: units.flatMap(kallaxUnit), overflowCubeId: 'main-r4c2' }
+  return { units, cubes: units.flatMap(kallaxUnit), overflowCubeId: 'main-r4c2', standHeight: 21 }
 }
 
 export const MY_RULES: Rules = {
