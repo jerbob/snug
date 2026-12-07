@@ -187,3 +187,5 @@ button:disabled { opacity: 0.4; cursor: default; }
 .shelf-edit .handles .nesw { cursor: nesw-resize; }
 .shelf-edit svg.dragging .handles > * { cursor: inherit; }
 .shelf-edit .drop { fill: #e8eef7; }
+.shelf-edit .drop-area { fill: rgb(232 238 247 / 0.25); }
+.shelf-edit .bracket path { fill: #4a5464; }

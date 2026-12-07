@@ -42,7 +42,14 @@ export interface Unit {
   cube: { w: number; h: number; d: number }
   /** Units with the same stack number stand on each other, in list order from the top. Stacks stand side by side, 0 on the left. */
   stack: number
+  /**
+   * The unit hangs on the wall on brackets, beside another unit, instead of standing on the floor.
+   * Only the bottom unit of a stack uses it. rise: cm from the bottom of the unit `to` to the bottom of this unit.
+   */
+  hang?: Hang
 }
+
+export interface Hang { to: string; side: 'left' | 'right'; rise: number }
 
 export interface Shelf {
   /** Units in each stack from top to bottom, as they stand in the room. */
