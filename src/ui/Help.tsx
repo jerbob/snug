@@ -11,7 +11,7 @@ export function Help({ onClose }: { onClose: () => void }) {
           <li><b>Every game fits.</b> A game that is left out costs more than any other gain can make up.</li>
           <li><b>Full cubes.</b> Fill is the part of the front of a cube that boxes cover. The average fill counts, and the emptiest cube counts again at half weight. So no single cube is left bare.</li>
           <li><b>Tidy gaps.</b> The empty space in a cube looks best as one plain rectangle. Each extra corner in the empty space costs some fill. The Tidiness slider sets how much. The side panel has a slider for each weight on this list, for the two stability rules, and a button that resets them all.</li>
-          <li><b>Several games in each cube.</b> A cube that shows fewer than 3 games costs a little.</li>
+          <li><b>Several games in each cube.</b> A cube that shows fewer than 3 games costs a little. Each game that a cube shows also adds a little, so many smaller fronts beat one big lid that covers the cube.</li>
           <li><b>Few hidden games.</b> A game in the back row, behind other boxes, costs a little for the area that you cannot see.</li>
           <li><b>Expansions with their base game.</b> A very small bonus.</li>
         </ul>

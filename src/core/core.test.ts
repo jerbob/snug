@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { applyCollection, buildShelf, DEFAULT_SHELF, KALLAX, MY_RULES, myShelf, parseSizes } from './data'
 import { shortOutside } from './pack'
 import { algorithms } from './algorithms'
-import { checkBox, FEW_COST, gapCorners, HIDDEN_COST, orientations, score, validate } from './rules'
+import { checkBox, EACH_SHOWN, FEW_COST, gapCorners, HIDDEN_COST, orientations, score, validate } from './rules'
 import type { Placed } from './types'
 
 const shelf = myShelf()
@@ -110,7 +110,7 @@ describe('score', () => {
     const one = score({ placed: [big()], unplaced: [] }, shelf, [])
     const three = score({ placed: [at(0), at(1), at(2)], unplaced: [] }, shelf, [])
     expect(one.fills[main.id]).toBeCloseTo(three.fills[main.id])
-    expect(three.quality[main.id] - one.quality[main.id]).toBeCloseTo(2 * FEW_COST)
+    expect(three.quality[main.id] - one.quality[main.id]).toBeCloseTo(2 * FEW_COST + 2 * EACH_SHOWN)
     expect(one.shown[main.id]).toBe(1)
   })
 
