@@ -1,8 +1,10 @@
+import { canonical } from './config'
+
 // Saved data lives in each person's browser, so the server cannot fix it. When a stored shape changes
 // (the keys below, or Config, Tuning, Result or Save), add a step here in the same commit. See AGENTS.md.
 
-type Store = Pick<Storage, 'getItem' | 'setItem'>
-/** One setup: the live one, the unsaved configuration, or one save. Fields are as stored, untyped. */
+type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+/** One setup: the current configuration or one save. Fields are as stored, untyped. */
 type Setup = { config?: any; tuning?: any; result?: any }
 
 /**
@@ -12,14 +14,24 @@ type Setup = { config?: any; tuning?: any; result?: any }
 const steps: ((s: Store) => void)[] = [
   // 0 → 1 (2026-12-07): no change. Version numbers start here.
   () => {},
+  // 1 → 2 (2026-12-07): the page is always the current configuration, and saves never change.
+  // "snug-active" and "snug-unsaved" go. An unsaved configuration that is not on the page becomes a save, so nothing is lost.
+  (s) => {
+    const read = (k: string) => JSON.parse(s.getItem(k) ?? 'null')
+    const unsaved = read('snug-unsaved')
+    if (unsaved && canonical([unsaved.config, unsaved.tuning]) !== canonical([read('snug-config'), read('snug-tuning')]))
+      s.setItem('snug-saves', JSON.stringify([unsaved, ...(read('snug-saves') ?? [])]))
+    s.removeItem('snug-unsaved')
+    s.removeItem('snug-active')
+  },
 ]
 
 export const VERSION = steps.length
-/** Every key that holds the user's data. A backup before a migration copies all of them. */
+/** Every key that holds, or held, the user's data. A backup before a migration copies all of them. */
 export const KEYS = ['snug-config', 'snug-tuning', 'snug-result', 'snug-saves', 'snug-active', 'snug-unsaved']
 
 /**
- * Applies `fn` to every setup: the live one, the unsaved configuration and each save.
+ * Applies `fn` to every setup: the current configuration and each save.
  * Use it in steps, so that a change cannot miss the copies inside saves.
  */
 export function eachSetup(s: Store, fn: (x: Setup) => void) {
@@ -27,8 +39,6 @@ export function eachSetup(s: Store, fn: (x: Setup) => void) {
   const live: Setup = { config: read('snug-config'), tuning: read('snug-tuning'), result: read('snug-result') }
   fn(live)
   s.setItem('snug-config', JSON.stringify(live.config)); s.setItem('snug-tuning', JSON.stringify(live.tuning)); s.setItem('snug-result', JSON.stringify(live.result))
-  const unsaved = read('snug-unsaved')
-  if (unsaved) { fn(unsaved); s.setItem('snug-unsaved', JSON.stringify(unsaved)) }
   const saves = read('snug-saves')
   if (Array.isArray(saves)) { saves.forEach(fn); s.setItem('snug-saves', JSON.stringify(saves)) }
 }
