@@ -137,16 +137,19 @@ export interface Score {
  */
 export function gapCorners(cube: Cube, boxes: Placed[]): number {
   const W = Math.round(cube.w), H = Math.round(cube.h)
-  const full = new Uint8Array(W * H)
-  for (const b of boxes)
-    for (let y = Math.round(b.y); y < Math.round(b.y + b.h); y++)
-      for (let x = Math.round(b.x); x < Math.round(b.x + b.w); x++)
-        if (x < W && y < H) full[y * W + x] = 1
-  const at = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= H ? 1 : full[y * W + x]) // walls count as full
+  // The grid has a border of full cells: the walls count as full.
+  const S = W + 2
+  const full = new Uint8Array(S * (H + 2)).fill(1)
+  for (let y = 1; y <= H; y++) full.fill(0, y * S + 1, y * S + 1 + W)
+  for (const b of boxes) {
+    const x0 = Math.round(b.x), x1 = Math.min(W, Math.round(b.x + b.w))
+    for (let y = Math.round(b.y); y < Math.min(H, Math.round(b.y + b.h)); y++) full.fill(1, (y + 1) * S + 1 + x0, (y + 1) * S + 1 + x1)
+  }
+  // Each grid point looks at its 4 cells: a, b above; c, d below.
   let corners = 0
   for (let y = 0; y <= H; y++)
-    for (let x = 0; x <= W; x++) {
-      const a = at(x - 1, y - 1), b = at(x, y - 1), c = at(x - 1, y), d = at(x, y)
+    for (let x = 0, i = y * S; x <= W; x++, i++) {
+      const a = full[i], b = full[i + 1], c = full[i + S], d = full[i + S + 1]
       const n = a + b + c + d
       if (n === 1 || n === 3) corners++
       else if (n === 2 && a === d) corners += 2 // two gaps touch at one point
