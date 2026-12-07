@@ -31,18 +31,18 @@ export function View3D({ shelf, layout, rules, progress }: Props) {
 
   return (
     <div className="view3d">
-      <Canvas camera={{ position: [width * 0.9 + 40, top * 0.6, top * 1.75], fov: 40 }}>
+      <Canvas camera={{ position: [width * 0.9 + 25, top * 0.6, top * 1.5], fov: 40 }}>
         <ambientLight intensity={1.2} />
         <directionalLight position={[60, 200, 150]} intensity={1.6} />
-        <OrbitControls target={[40, top / 2, -depth / 2]} makeDefault />
+        <OrbitControls target={[25, top / 2, -depth / 2]} makeDefault />
 
         <mesh position={[0, top / 2, wallZ - 0.5]}>
           <boxGeometry args={[width + 30, top + 20, 1]} />
           <meshStandardMaterial color="#1b1f26" />
         </mesh>
 
-        {/* A dancing person for scale, far enough from the shelf that the arms clear it */}
-        <Suspense fallback={null}><Human position={[width / 2 + 75, 0, -depth / 2]} dancing={progress !== undefined} /></Suspense>
+        {/* A person for scale, beside the shelf */}
+        <Suspense fallback={null}><Human position={[width / 2 + 45, 0, -depth / 2]} /></Suspense>
 
         {/* The stand under the bottom unit: a frame and four legs, in the same grey as the person */}
         {stand > 0 && (
@@ -87,7 +87,7 @@ export function View3D({ shelf, layout, rules, progress }: Props) {
       </Canvas>
       <div className="hover">{hover ?? 'Drag to turn. Scroll to zoom. Point at a box for its name.'}</div>
       <div className="credit">
-        Dancer: <a href="https://kevdev.itch.io/human-dance-animations-free">Human Dance Animations</a> by Kevin Iglesias.
+        Person: <a href="https://github.com/BoQsc/Godot-Male-Base-Mesh">3D Male Base Mesh</a> (CC0).
       </div>
     </div>
   )
