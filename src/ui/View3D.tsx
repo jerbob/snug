@@ -22,12 +22,14 @@ interface Props {
   reveal?: string | null
   /** A game under the pointer in a link: shown the same way, on the whole shelf too. It wins over reveal. */
   peek?: string | null
+  /** A cube under the pointer in a link: on the whole shelf, every game outside it turns see-through. */
+  peekCube?: string | null
   /** Open a cube, and show a game in it if one is given. Null goes back to the whole shelf. */
   onPick: (cubeId: string | null, gameId?: string | null) => void
 }
 
 /** The shelves in 3D. The front is at z = 0, and the wall is behind the units. Drag to turn. */
-export function View3D({ shelf, layout, rules, gameById, progress, children, picked, reveal, peek, onPick }: Props) {
+export function View3D({ shelf, layout, rules, gameById, progress, children, picked, reveal, peek, peekCube, onPick }: Props) {
   const origins = cubeOrigins(shelf)
   const all = [...origins.values()]
   const top = Math.max(...all.map((o) => o.y + o.cube.h))
@@ -50,7 +52,9 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
   // The game to show, and the other boxes in view: in the open cube, or on the whole shelf. They turn see-through, so the game stands out.
   const shown = peek ?? reveal
   const target = shown ? layout.placed.find((p) => p.gameId === shown && (!focus || p.cubeId === focus)) : undefined
-  const covers = new Set(target ? layout.placed.filter((p) => (!focus || p.cubeId === focus) && p.gameId !== target.gameId).map((p) => p.gameId) : [])
+  const lit = !target && !focus && peekCube && origins.has(peekCube) ? peekCube : null
+  const covers = new Set(target ? layout.placed.filter((p) => (!focus || p.cubeId === focus) && p.gameId !== target.gameId).map((p) => p.gameId)
+    : lit ? layout.placed.filter((p) => p.cubeId !== lit).map((p) => p.gameId) : [])
   // Opacity of the other boxes: 1, fading to SEE_THROUGH while a game is shown.
   const veil = useRef(1)
   // Hidden things do not react to the pointer.
@@ -137,7 +141,7 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
               {/* The fill is 2 mm inside the cube on each side. At full size its front is in the same plane as the box fronts, and it flickers over them in tiles. */}
               <boxGeometry args={[cube.w - 0.4, cube.h - 0.4, cube.d - 0.4]} />
               <meshBasicMaterial transparent opacity={0.04} depthWrite={false} />
-              <Edges color="#3a4250" />
+              <Edges color={cube.id === lit ? '#d5dbe3' : '#3a4250'} />
             </mesh>
           </Fade>
         ))}
