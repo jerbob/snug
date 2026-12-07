@@ -17,6 +17,8 @@ interface Result {
   progress?: number
   /** The settings that made this plan, once it is done. A plan in progress has none. */
   key?: string
+  /** The seed whose search made this plan. Plans from before this field have none. */
+  seed?: number
 }
 
 /** A slider with its label above it. The track fills up to the thumb. */
@@ -46,6 +48,10 @@ export function App() {
   const [result, setResult] = useStored<Result | null>('snug-result', null)
   const [saves, setSaves] = useStored<Save<Result>[]>('snug-saves', [])
   const [running, setRunning] = useState(false)
+  // What "Try more seeds" found, shown under the buttons until the next run.
+  const [outcome, setOutcome] = useState<string | null>(null)
+  // The next run keeps the plan on the screen unless a new seed beats it.
+  const more = useRef(false)
   const workers = useRef<Worker[]>([])
   const [config, setConfig] = useConfig()
   const [editing, setEditing] = useState<'games' | 'shelves' | 'help' | 'saves' | null>(null)
@@ -88,24 +94,34 @@ export function App() {
 
   const stop = () => { workers.current.forEach((w) => w.terminate()); workers.current = []; setRunning(false) }
 
-  const run = () => {
+  // keep: try the next seeds, and keep the plan on the screen unless one of them scores higher.
+  const run = (keep = false) => {
+    const prev = keep && result?.key === settingsKey ? result : null
+    const first = prev ? seed + PARALLEL : seed
+    if (prev) setSeed(first)
     stop()
     setRunning(true)
+    setOutcome(null)
     const start = performance.now()
     const key = settingsKey
     const done = Array<number>(PARALLEL).fill(0)
-    let best: Result | null = null
+    let best: Result | null = prev
     let left = PARALLEL
     workers.current = done.map((_, i) => {
       const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
       w.onmessage = ({ data }: MessageEvent<RunMessage>) => {
         done[i] = data.type === 'progress' ? data.done / data.total : 1
-        if (!best || data.score.value > best.score.value) best = { layout: data.layout, score: data.score }
+        if (!best || data.score.value > best.score.value) best = { layout: data.layout, score: data.score, seed: first + i }
         const progress = done.reduce((a, b) => a + b) / PARALLEL
-        if (data.type === 'done' && --left === 0) { setResult({ ...best, ms: performance.now() - start, key }); stop() }
+        if (data.type === 'done' && --left === 0) {
+          const better = best !== prev
+          setResult({ ...best, ms: better ? performance.now() - start : prev?.ms, key })
+          if (prev) setOutcome(better ? `Seed ${best.seed} found a better plan: a score of ${best.score.value.toFixed(3)} against ${prev.score.value.toFixed(3)}.` : `Seeds ${first} to ${first + PARALLEL - 1} found no better plan, so the plan stays.`)
+          stop()
+        }
         else setResult({ ...best, progress })
       }
-      w.postMessage({ algo: 'stacks', seed: seed + i, iterations, tidy: tidy / 100, weights: { worst: t.worst, minShown: t.minShown, few: t.few / 100, hidden: t.hidden / 100, together: t.together / 100, each: t.each / 100, steps: t.steps / 100 }, games, shelf, rules } satisfies RunRequest)
+      w.postMessage({ algo: 'stacks', seed: first + i, iterations, tidy: tidy / 100, weights: { worst: t.worst, minShown: t.minShown, few: t.few / 100, hidden: t.hidden / 100, together: t.together / 100, each: t.each / 100, steps: t.steps / 100 }, games, shelf, rules } satisfies RunRequest)
       return w
     })
   }
@@ -113,7 +129,8 @@ export function App() {
   // Plan only when Generate is pressed, and once on the first visit, when there is no plan yet.
   useEffect(() => {
     if (runId === 0 && result) return
-    run()
+    run(more.current)
+    more.current = false
     return stop
   }, [runId])
 
@@ -270,6 +287,10 @@ export function App() {
           ? <button onClick={stop}>Stop</button>
           : <button className={`primary ${stale ? 'stale' : ''}`} onClick={() => setRunId((n) => n + 1)}
               title={stale ? 'The settings changed since this plan was made' : undefined}>{stale ? 'Generate a new plan' : 'Generate'}</button>}
+        {!running && result?.key === settingsKey && (
+          <button onClick={() => { more.current = true; setRunId((n) => n + 1) }} title="Runs the next seeds, and keeps the plan with the higher score">Try {PARALLEL} more seeds</button>
+        )}
+        {outcome && <p className="hint">{outcome}</p>}
         <button onClick={() => setT(DEFAULT_TUNING)}>Reset all settings to the defaults</button>
 
         {behind.length > 0 && (
