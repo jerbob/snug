@@ -1,6 +1,6 @@
 import type { Cube, Shelf } from '../core/types'
 
-/** The translucent grey of things that are not games: the person, the banana and the stand. The cube outline color. */
+/** The translucent grey of things that are not games: the dancer and the stand. The cube outline color. */
 export const GHOST = { color: '#3a4250', transparent: true, opacity: 0.55, depthWrite: false }
 
 /** Thickness of a Kallax panel, for drawing only. */
