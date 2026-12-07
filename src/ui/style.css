@@ -101,9 +101,9 @@ button.primary:hover { background: #8b96a6; color: #fff; box-shadow: 0 0 16px rg
 .behind summary { cursor: pointer; }
 /* The lists under the toggles: no bullets, and room between entries. */
 /* The toggle arrow has a fixed width, so the lists line up with the text after it. */
-.behind summary, .unplaced summary { list-style: none; }
+.behind summary, .unplaced summary { list-style: none; display: flex; align-items: center; }
 .behind summary::-webkit-details-marker, .unplaced summary::-webkit-details-marker { display: none; }
-.behind summary::before, .unplaced summary::before { content: '▸'; display: inline-block; width: 1.4em; font-size: 18px; line-height: 0; vertical-align: -2px; }
+.behind summary::before, .unplaced summary::before { content: '▸'; width: 1.4em; flex: none; font-size: 18px; line-height: 1; margin-top: -2px; }
 /* The arrow is larger than the text: 1.4em of it is about 1.9em of the 13px text, so the list starts after it. */
 .behind[open] summary::before, .unplaced[open] summary::before { content: '▾'; }
 /* A game on the left, its cube on the right. A long name ends in "…". */
