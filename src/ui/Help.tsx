@@ -44,6 +44,8 @@ export function Help({ onClose }: { onClose: () => void }) {
 
         <h3>Source code</h3>
         <p>Snug is open-source software, under the MIT licence. Anyone can read, use and change the code: it is on <a href="https://github.com/jerbob/snug" target="_blank" rel="noreferrer">GitHub</a>.</p>
+        <h3>Support Snug</h3>
+        <p>Snug is free, with no ads. If it helps you, you can pay what you like on <a href="https://ko-fi.com/jerbob" target="_blank" rel="noreferrer">Ko-fi</a>. The money pays for hosting and keeps Snug free.</p>
         <h3>Credits</h3>
         <p>Person: <a href="https://github.com/BoQsc/Godot-Male-Base-Mesh">3D Male Base Mesh</a> (CC0).</p>
         {/* BGG's API terms: a public app shows the "Powered by BGG" logo, linked to BoardGameGeek. */}
