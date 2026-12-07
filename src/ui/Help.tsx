@@ -14,6 +14,7 @@ export function Help({ onClose }: { onClose: () => void }) {
           <li><b>Several games in each cube.</b> A cube that shows fewer than 3 games costs a little. Each game that a cube shows also adds a little, so many smaller fronts beat one big lid that covers the cube.</li>
           <li><b>Few hidden games.</b> A game in the back row, behind other boxes, costs a little for the area that you cannot see.</li>
           <li><b>Expansions with their base game.</b> A very small bonus.</li>
+          <li><b>Straight sides on piles.</b> Off unless you turn it on in More options. A step is a place where the boxes on top of a box stop more than 1 cm short of its left or right side. Each step then costs some fill, so piles of boxes of the same width win.</li>
         </ul>
 
         <h3>What it never does</h3>

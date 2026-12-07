@@ -157,6 +157,25 @@ export function gapCorners(cube: Cube, boxes: Placed[]): number {
   return corners
 }
 
+/** A side of a pile counts as a step when the boxes on top stop more than this short of the box below, in cm. */
+const STEP = 1
+
+/**
+ * Steps in the sides of the piles in a cube front. For each box that carries boxes, its left side and its right side
+ * each count 1 when the boxes on it stop clearly short of that side. A pile of boxes of one width has none.
+ * The top of a pile, and a box that carries nothing, count nothing.
+ */
+export function pileSteps(boxes: Placed[]): number {
+  let steps = 0
+  for (const a of boxes) {
+    const on = boxes.filter((b) => b !== a && Math.abs(a.y + a.h - b.y) < 0.1 && Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1e-6)
+    if (!on.length) continue
+    if (Math.min(...on.map((b) => b.x)) > a.x + STEP) steps++
+    if (Math.max(...on.map((b) => b.x + b.w)) < a.x + a.w - STEP) steps++
+  }
+  return steps
+}
+
 /**
  * One shared score for all algorithms. Higher is better.
  * `tidy` is the fill that one extra corner costs, for example 0.01 for 1%.
@@ -189,8 +208,10 @@ export interface Weights {
   together: number
   /** Fill that each game a cube shows adds to it. */
   each: number
+  /** Fill that each step in the side of a pile costs its cube (pileSteps). 0: off. */
+  steps: number
 }
-export const DEFAULT_WEIGHTS: Weights = { worst: 0.5, minShown: MIN_SHOWN, few: FEW_COST, hidden: HIDDEN_COST, together: 0.001, each: EACH_SHOWN }
+export const DEFAULT_WEIGHTS: Weights = { worst: 0.5, minShown: MIN_SHOWN, few: FEW_COST, hidden: HIDDEN_COST, together: 0.001, each: EACH_SHOWN, steps: 0 }
 
 // The help window (src/ui/Help.tsx) explains this in plain English. When this changes, update it in the same commit.
 export function score(layout: Layout, shelf: Shelf, games: Game[], tidy = 0.01, weights: Partial<Weights> = {}): Score {
@@ -206,6 +227,7 @@ export function score(layout: Layout, shelf: Shelf, games: Game[], tidy = 0.01, 
     shown[cube.id] = boxes.length
     const few = Math.max(0, w.minShown - boxes.length)
     quality[cube.id] = fills[cube.id] - tidy * extraCorners[cube.id] - w.few * few + w.each * boxes.length
+      - (w.steps ? w.steps * pileSteps(boxes) : 0)
   }
   const main = shelf.cubes.map((c) => c.id)
   const min = (r: Record<string, number>) => Math.min(...main.map((id) => r[id]))

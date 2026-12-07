@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { canonical } from './config'
 import { eachSetup, migrate, VERSION } from './migrate'
 
 const store = (init: Record<string, unknown> = {}) => {
@@ -11,7 +12,7 @@ it('upgrades old data to the current version, and keeps a backup first', () => {
   migrate(s)
   expect(s.getItem('snug-version')).toBe(String(VERSION))
   expect(JSON.parse(s.getItem('snug-backup-v0')!)['snug-tuning']).toBe('{"tidy":3}')
-  expect(s.getItem('snug-tuning')).toBe('{"tidy":3}')
+  expect(JSON.parse(s.getItem('snug-tuning')!).tidy).toBe(3)
 })
 
 it('leaves a new browser and newer data alone', () => {
@@ -40,4 +41,20 @@ it('version 2: keeps an unsaved configuration that is not on the page as a save,
   const same = store(old(3))
   migrate(same)
   expect(JSON.parse(same.getItem('snug-saves')!)).toHaveLength(1)
+})
+
+it('version 3: adds steps = 0 to each tuning and to the tuning in each plan key, so plans stay up to date', () => {
+  // Version 2 data: no "steps" anywhere.
+  const key = canonical({ config: { shelf: 1 }, tuning: { tidy: 3, seed: 0, iterations: 0 } })
+  const s = store({
+    'snug-version': 2, 'snug-tuning': { tidy: 3, seed: 1, iterations: 10000 }, 'snug-result': { key, layout: {} },
+    'snug-saves': [{ name: 'A', tuning: { tidy: 1 }, result: { key, layout: {} } }, { name: 'B', tuning: { tidy: 2 }, result: null }],
+  })
+  migrate(s)
+  const tuning = JSON.parse(s.getItem('snug-tuning')!), saves = JSON.parse(s.getItem('snug-saves')!)
+  expect([tuning.steps, tuning.tidy, saves[0].tuning.steps, saves[1].tuning.steps]).toEqual([0, 3, 0, 0])
+  // The key now matches the app's key for the same settings, which includes steps.
+  const now = canonical({ config: { shelf: 1 }, tuning: { tidy: 3, seed: 0, iterations: 0, steps: 0 } })
+  expect([JSON.parse(s.getItem('snug-result')!).key, saves[0].result.key]).toEqual([now, now])
+  expect(saves[1].result).toBe(null)
 })

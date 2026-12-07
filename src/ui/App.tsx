@@ -103,7 +103,7 @@ export function App() {
         if (data.type === 'done' && --left === 0) { setResult({ ...best, ms: performance.now() - start, key }); stop() }
         else setResult({ ...best, progress })
       }
-      w.postMessage({ algo: 'stacks', seed: seed + i, iterations, tidy: tidy / 100, weights: { worst: t.worst, minShown: t.minShown, few: t.few / 100, hidden: t.hidden / 100, together: t.together / 100, each: t.each / 100 }, games, shelf, rules } satisfies RunRequest)
+      w.postMessage({ algo: 'stacks', seed: seed + i, iterations, tidy: tidy / 100, weights: { worst: t.worst, minShown: t.minShown, few: t.few / 100, hidden: t.hidden / 100, together: t.together / 100, each: t.each / 100, steps: t.steps / 100 }, games, shelf, rules } satisfies RunRequest)
       return w
     })
   }
@@ -195,6 +195,7 @@ export function App() {
             <Slider label={`Each game a cube shows below the minimum costs ${t.few}% fill`} value={t.few} max={20} step={1} onChange={set('few')} />
             <Slider label={`Each game a cube shows adds ${t.each}% fill: more games in view against a fuller cube`} value={t.each} max={5} step={0.5} onChange={set('each')} />
             <Slider label={`One cube front of hidden games costs ${t.hidden}% fill`} value={t.hidden} max={20} step={1} onChange={set('hidden')} />
+            <Slider label={t.steps ? `Each step in the side of a pile costs ${t.steps}% fill` : 'Steps in the sides of piles cost nothing'} value={t.steps} max={10} step={0.5} onChange={set('steps')} />
             <h4 className="group">Stability</h4>
             <Slider label={`A box rests on at least ${t.support}% of its bottom`} value={t.support} min={30} max={100} step={5} onChange={set('support')} />
             <Slider label={`The boxes under a box are at least ${t.supportWeight}% of its size`} value={t.supportWeight} max={100} step={5} onChange={set('supportWeight')} />

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { applyCollection, buildShelf, DEFAULT_SHELF, KALLAX, MY_RULES, myShelf, parseSizes } from './data'
 import { shortOutside } from './pack'
 import { algorithms } from './algorithms'
-import { checkBox, EACH_SHOWN, FEW_COST, gapCorners, HIDDEN_COST, orientations, score, validate } from './rules'
+import { checkBox, EACH_SHOWN, pileSteps, FEW_COST, gapCorners, HIDDEN_COST, orientations, score, validate } from './rules'
 import type { Game, Placed } from './types'
 
 const shelf = myShelf()
@@ -318,4 +318,14 @@ it('a collection read from BGG replaces the built-in one and skips its edits', (
   expect(games.map((g) => [g.name, g.dims, g.excluded])).toEqual([['Battle Line: Medieval', [25.4, 25.4, 2.54], false]])
   // Without bgg, the built-in collection and its edits apply.
   expect(applyCollection(builtIn, { edits: {}, added: [] }).find((g) => g.id === '297985')!.dims).toEqual([7.2, 6.4, 10])
+})
+
+it('pileSteps counts the sides of a pile where the boxes on top stop short', () => {
+  const box = (x: number, y: number, w: number, h: number): Placed => ({ gameId: `${x},${y}`, cubeId: 'c', x, y, w, h, d: 20 })
+  // Three boxes of one width: no steps. A tower that narrows on both sides: 2 steps per box that carries.
+  expect(pileSteps([box(0, 0, 30, 5), box(0, 5, 30, 5), box(0, 10, 30, 5)])).toBe(0)
+  expect(pileSteps([box(0, 0, 30, 5), box(2, 5, 26, 5), box(4, 10, 22, 5)])).toBe(4)
+  // Two boxes side by side on one box, flush with both of its sides: no steps. Less than 1 cm short: no step.
+  expect(pileSteps([box(0, 0, 30, 5), box(0, 5, 12, 8), box(12, 5, 18, 3)])).toBe(0)
+  expect(pileSteps([box(0, 0, 30, 5), box(0.5, 5, 29, 5)])).toBe(0)
 })
