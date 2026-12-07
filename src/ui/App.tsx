@@ -89,7 +89,7 @@ export function App() {
       {running && <progress className="progress" value={result?.progress ?? 0} aria-label="Progress" />}
       <div className="stage">
         {result && (
-          <View3D shelf={shelf} layout={result.layout} rules={rules} gameById={gameById} progress={running ? result?.progress ?? 0 : undefined} picked={view.cube} reveal={view.game} onPick={(cube) => setView({ cube, game: null })}>
+          <View3D shelf={shelf} layout={result.layout} rules={rules} gameById={gameById} progress={running ? result?.progress ?? 0 : undefined} picked={view.cube} reveal={view.game} onPick={(cube, game = null) => setView({ cube, game })}>
             {s && (
               <dl className="stats">
                 <dt>{to(worst, 'Worst cube')}</dt><dd>{to(worst, pct(s.minFill))}</dd>

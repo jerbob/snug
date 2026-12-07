@@ -20,8 +20,8 @@ interface Props {
   picked: string | null
   /** A game to show in the open cube: the boxes in front of it turn see-through. */
   reveal?: string | null
-  /** Open a cube (a click on it), or go back to the whole shelf (null). */
-  onPick: (cubeId: string | null) => void
+  /** Open a cube, and show a game in it if one is given. Null goes back to the whole shelf. */
+  onPick: (cubeId: string | null, gameId?: string | null) => void
 }
 
 /** The shelves in 3D. The front is at z = 0, and the wall is behind the units. Drag to turn. */
@@ -131,7 +131,13 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
               userData={{ ownFade: true }}
               onPointerOver={(e) => { if (!live(p.cubeId)) return; e.stopPropagation(); setHover(`${game.name} · ${p.w.toFixed(1)} × ${p.h.toFixed(1)} × ${p.d.toFixed(1)} cm${p.z ? ' · back row' : ''}`) }}
               onPointerOut={() => setHover(null)}
-              onClick={open(p.cubeId)}
+              onClick={(e) => {
+                // On the whole shelf, a click on a game opens its cube. In the open cube, it shows that game, and a second click undoes it.
+                if (e.delta > 4 || !live(p.cubeId)) return
+                e.stopPropagation()
+                if (focus === p.cubeId) onPick(p.cubeId, reveal === p.gameId ? null : p.gameId)
+                else onPick(p.cubeId)
+              }}
             >
               <boxGeometry args={[p.w, p.h, p.d]} />
               <TitledFaces p={p} game={game} gameById={gameById} progress={progress} sharp={p.cubeId === focus} fade={fade} />
