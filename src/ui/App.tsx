@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { algorithms } from '../core/algorithms'
 import { applyCollection, buildShelf, rulesFor } from '../core/data'
 import type { Score } from '../core/rules'
 import type { Layout } from '../core/types'
 import { type Config, imported, useConfig } from './config'
 import { Games } from './Games'
+import { Help } from './Help'
 import { Shelves } from './Shelves'
 import { View3D } from './View3D'
 import type { RunMessage, RunRequest } from './worker'
@@ -23,7 +23,6 @@ const PARALLEL = Math.max(1, Math.min(4, (navigator.hardwareConcurrency ?? 2) - 
 
 /** The shelf on the left. All settings and results on the right. */
 export function App() {
-  const [algo, setAlgo] = useState('stacks')
   const [tidy, setTidy] = useState(3)
   const [seed, setSeed] = useState(1)
   const [iterations, setIterations] = useState(10000)
@@ -32,7 +31,7 @@ export function App() {
   const [running, setRunning] = useState(false)
   const workers = useRef<Worker[]>([])
   const [config, setConfig] = useConfig()
-  const [editing, setEditing] = useState<'games' | 'shelves' | null>(null)
+  const [editing, setEditing] = useState<'games' | 'shelves' | 'help' | null>(null)
   const before = useRef<Config | null>(null)
 
   const all = useMemo(() => applyCollection(imported, config.collection), [config.collection])
@@ -63,35 +62,47 @@ export function App() {
         if (data.type === 'done' && --left === 0) { setResult({ ...best, ms: performance.now() - t }); stop() }
         else setResult({ ...best, progress })
       }
-      w.postMessage({ algo, seed: seed + i, iterations, tidy: tidy / 100, games, shelf, rules } satisfies RunRequest)
+      w.postMessage({ algo: 'stacks', seed: seed + i, iterations, tidy: tidy / 100, games, shelf, rules } satisfies RunRequest)
       return w
     })
   }
 
-  // Run again when the algorithm or tidiness changes, or when "Run" is pressed.
-  useEffect(() => { run(); return stop }, [algo, tidy, runId])
+  // Run again when the tidiness changes, or when "Run" is pressed.
+  useEffect(() => { run(); return stop }, [tidy, runId])
 
   const s = result?.score
   const behind = result?.layout.placed.filter((p) => p.z) ?? []
   return (
     <main className="app">
       {running && <progress className="progress" value={result?.progress ?? 0} aria-label="Progress" />}
-      <div className="stage">{result && <View3D shelf={shelf} layout={result.layout} rules={rules} gameById={gameById} progress={running ? result?.progress ?? 0 : undefined} />}</div>
+      <div className="stage">
+        {result && (
+          <View3D shelf={shelf} layout={result.layout} rules={rules} gameById={gameById} progress={running ? result?.progress ?? 0 : undefined}>
+            {s && (
+              <dl className="stats">
+                <dt>Worst cube</dt><dd>{pct(s.minFill)}</dd>
+                <dt>Average</dt><dd>{pct(s.avgFill)}</dd>
+                <dt>Extra corners</dt><dd>{s.totalExtraCorners}</dd>
+                <dt>Back row</dt><dd>{behind.length}</dd>
+                <dt>Fewest games in a cube</dt><dd>{s.fewestShown}</dd>
+                {result.layout.unplaced.length > 0 && <><dt>Unplaced</dt><dd>{result.layout.unplaced.length}</dd></>}
+                <dt>Time</dt><dd>{running ? `${pct(result.progress ?? 0)} done` : result.ms ? `${(result.ms / 1000).toFixed(1)} s` : '…'}</dd>
+              </dl>
+            )}
+          </View3D>
+        )}
+      </div>
 
       <aside className="side">
         <header className="top">
           <p>{games.length} games · {shelf.cubes.length} cubes · {rules.maxBackOverhang} cm gap to the wall</p>
+          <button className="help" onClick={() => setEditing('help')} aria-label="How Snug plans the shelves" title="How Snug plans the shelves">?</button>
         </header>
         <div className="row">
           <button onClick={() => openEditor('games')}>Games…</button>
           <button onClick={() => openEditor('shelves')}>Shelves…</button>
         </div>
 
-        <label className="field">Algorithm
-          <select value={algo} onChange={(e) => setAlgo(e.target.value)}>
-            {Object.entries(algorithms).map(([key, a]) => <option key={key} value={key}>{a.name}</option>)}
-          </select>
-        </label>
         <label className="field">
           <span>Tidiness: one extra gap corner costs <b>{tidy}%</b> fill</span>
           <input type="range" min={0} max={5} step={0.5} value={tidy} onChange={(e) => setTidy(+e.target.value)} />
@@ -103,16 +114,6 @@ export function App() {
         {running
           ? <button onClick={stop}>Stop</button>
           : <button className="primary" onClick={() => setRunId((n) => n + 1)}>Run</button>}
-
-        <dl className="stats">
-          <div><dt>Worst cube</dt><dd>{s ? pct(s.minFill) : '…'}</dd></div>
-          <div><dt>Average</dt><dd>{s ? pct(s.avgFill) : '…'}</dd></div>
-          <div><dt>Extra corners</dt><dd>{s?.totalExtraCorners ?? '…'}</dd></div>
-          <div><dt>Unplaced</dt><dd>{result?.layout.unplaced.length ?? '…'}</dd></div>
-          <div><dt>Back row</dt><dd>{result ? behind.length : '…'}</dd></div>
-          <div><dt>Fewest games in a cube</dt><dd>{s?.fewestShown ?? '…'}</dd></div>
-          <div><dt>Time</dt><dd>{running ? `${pct(result?.progress ?? 0)} done` : result?.ms ? `${(result.ms / 1000).toFixed(1)} s` : '…'}</dd></div>
-        </dl>
 
         {behind.length > 0 && (
           <details className="behind">
@@ -132,6 +133,7 @@ export function App() {
       {editing === 'games' && (
         <Games imported={imported} collection={config.collection} onChange={(collection) => setConfig((c) => ({ ...c, collection }))} onClose={closeEditor} />
       )}
+      {editing === 'help' && <Help onClose={() => setEditing(null)} />}
       {editing === 'shelves' && (
         <Shelves shelf={config.shelf} onChange={(shelf) => setConfig((c) => ({ ...c, shelf }))} onClose={closeEditor} />
       )}
