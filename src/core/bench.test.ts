@@ -16,7 +16,7 @@ describe.skipIf(!process.env.BENCH)('bench', () => {
       const s = score(layout, shelf, games, Number(process.env.TIDY ?? 0.01))
       const pct = (v: number) => Math.round(v * 100) + '%'
       console.log(key, Math.round(performance.now() - t) + ' ms', 'min', pct(s.minFill), 'avg', pct(s.avgFill), 'quality min', pct(s.minQuality), 'extra corners', s.totalExtraCorners,
-        'unplaced', layout.unplaced.length, Object.keys(s.fills).map((k) => pct(s.fills[k]) + '/' + s.extraCorners[k]).join(' '))
+        'unplaced', layout.unplaced.length, 'back', layout.placed.filter((p) => p.z).length, 'hidden', s.hidden.toFixed(2), 'shown', Object.values(s.shown).join(','), Object.keys(s.fills).map((k) => pct(s.fills[k]) + '/' + s.extraCorners[k]).join(' '))
     }
   }, 600_000)
 })
