@@ -105,7 +105,7 @@ export function App() {
 
         <label className="field">
           <span>Tidiness: one extra gap corner costs <b>{tidy}%</b> fill</span>
-          <input type="range" min={0} max={5} step={0.5} value={tidy} onChange={(e) => setTidy(+e.target.value)} />
+          <input type="range" min={0} max={5} step={0.5} value={tidy} onChange={(e) => setTidy(+e.target.value)} style={{ '--fill': `${(tidy / 5) * 100}%` } as React.CSSProperties} />
         </label>
         <div className="row">
           <label className="field">First seed <input type="number" value={seed} onChange={(e) => setSeed(+e.target.value)} /></label>
