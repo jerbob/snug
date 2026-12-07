@@ -1,13 +1,13 @@
 // Compares the algorithms on the real collection. Run with: BENCH=1 npx vitest run bench
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'vitest'
-import { MY_EXCLUDED, MY_RULES, myShelf, parseSizes } from './data'
+import { applyCollection, MY_RULES, myShelf, parseSizes } from './data'
 import { algorithms } from './algorithms'
 import { score } from './rules'
 
 describe.skipIf(!process.env.BENCH)('bench', () => {
   it('prints scores', () => {
-    const games = parseSizes(readFileSync('data/jerblob-sizes.tsv', 'utf8'), MY_EXCLUDED)
+    const games = applyCollection(parseSizes(readFileSync('data/jerblob-sizes.tsv', 'utf8')), { edits: {}, added: [] }).filter((g) => !g.excluded)
     const shelf = myShelf()
     for (const [key, { pack }] of Object.entries(algorithms)) {
       const t = performance.now()

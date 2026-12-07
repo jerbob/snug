@@ -3,29 +3,26 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { Suspense, useMemo, useRef, useState } from 'react'
 import { CanvasTexture, type MeshStandardMaterial, SRGBColorSpace } from 'three'
 import type { Game, Layout, Placed, Rules, Shelf } from '../core/types'
-import { gameById } from './collection'
-import { cubeOrigins, gameColor, GHOST, isLight, PANEL } from './geometry'
+import { cubeOrigins, gameColor, GHOST, isLight, PANEL, stacks } from './geometry'
 import { Human } from './Human'
 
 interface Props {
   shelf: Shelf
   layout: Layout
   rules: Rules
+  gameById: Map<string, Game>
   /** Share of the run done (0 to 1) while the search runs, or none when it is done. The boxes fade in as it rises. */
   progress?: number
 }
 
 /** The shelves in 3D. The front is at z = 0, and the wall is behind the units. Drag to turn. */
-export function View3D({ shelf, layout, rules, progress }: Props) {
+export function View3D({ shelf, layout, rules, gameById, progress }: Props) {
   const origins = cubeOrigins(shelf)
   const all = [...origins.values()]
   const top = Math.max(...all.map((o) => o.y + o.cube.h))
   const width = Math.max(...all.map((o) => o.x + o.cube.w)) - Math.min(...all.map((o) => o.x))
-  const depth = all[0].cube.d
+  const depth = Math.max(...all.map((o) => o.cube.d))
   const stand = shelf.standHeight ?? 0
-  // The stand is as wide as the bottom unit, with its side panels.
-  const bottom = all.filter((o) => o.cube.unitId === shelf.units[shelf.units.length - 1].id)
-  const standW = Math.max(...bottom.map((o) => o.x + o.cube.w)) - Math.min(...bottom.map((o) => o.x)) + 2 * PANEL
   const wallZ = -(depth + rules.maxBackOverhang)
   const [hover, setHover] = useState<string | null>(null)
 
@@ -45,21 +42,26 @@ export function View3D({ shelf, layout, rules, progress }: Props) {
         {/* A person for scale, beside the shelf */}
         <Suspense fallback={null}><Human position={[width / 2 + 45, 0, -depth / 2]} /></Suspense>
 
-        {/* The stand under the bottom unit: a frame and four legs, in the same grey as the person */}
-        {stand > 0 && (
-          <group>
-            <mesh position={[0, stand - 2.5, -depth / 2]}>
-              <boxGeometry args={[standW, 5, depth]} />
-              <meshStandardMaterial {...GHOST} />
-            </mesh>
-            {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => (
-              <mesh key={`${sx}${sz}`} position={[sx * (standW / 2 - 3), (stand - 5) / 2, -depth / 2 + sz * (depth / 2 - 3)]}>
-                <boxGeometry args={[4, stand - 5, 4]} />
+        {/* A stand under each stack, as wide as its bottom unit: a frame and four legs, in the same grey as the person */}
+        {stand > 0 && stacks(shelf).map((st, i) => {
+          const bottom = st.units[st.units.length - 1]
+          const standW = bottom.cols * bottom.cube.w + (bottom.cols + 1) * PANEL
+          const cx = st.x + st.w / 2, d = bottom.cube.d
+          return (
+            <group key={i} position={[cx, 0, -d / 2]}>
+              <mesh position={[0, stand - 2.5, 0]}>
+                <boxGeometry args={[standW, 5, d]} />
                 <meshStandardMaterial {...GHOST} />
               </mesh>
-            )))}
-          </group>
-        )}
+              {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => (
+                <mesh key={`${sx}${sz}`} position={[sx * (standW / 2 - 3), (stand - 5) / 2, sz * (d / 2 - 3)]}>
+                  <boxGeometry args={[4, stand - 5, 4]} />
+                  <meshStandardMaterial {...GHOST} />
+                </mesh>
+              )))}
+            </group>
+          )
+        })}
 
         {all.map(({ cube, x, y }) => (
           <mesh key={cube.id} position={[x + cube.w / 2, y + cube.h / 2, -cube.d / 2]}>
@@ -69,7 +71,8 @@ export function View3D({ shelf, layout, rules, progress }: Props) {
           </mesh>
         ))}
 
-        {layout.placed.map((p) => {
+        {/* While an editor is open, the last layout can name a removed cube or game: skip those boxes. */}
+        {layout.placed.filter((p) => origins.has(p.cubeId) && gameById.has(p.gameId)).map((p) => {
           const o = origins.get(p.cubeId)!
           const game = gameById.get(p.gameId)!
           return (
@@ -80,7 +83,7 @@ export function View3D({ shelf, layout, rules, progress }: Props) {
               onPointerOut={() => setHover(null)}
             >
               <boxGeometry args={[p.w, p.h, p.d]} />
-              <TitledFaces p={p} game={game} progress={progress} />
+              <TitledFaces p={p} game={game} gameById={gameById} progress={progress} />
               <Edges color="#05070a" />
             </mesh>
           )
@@ -95,7 +98,7 @@ export function View3D({ shelf, layout, rules, progress }: Props) {
 }
 
 /** Six materials, one per face, each with the title in white. BoxGeometry faces: +x, -x, +y, -y, +z, -z. */
-function TitledFaces({ p, game, progress }: { p: Placed; game: Game; progress?: number }) {
+function TitledFaces({ p, game, gameById, progress }: { p: Placed; game: Game; gameById: Map<string, Game>; progress?: number }) {
   const materials = useRef<MeshStandardMaterial[]>([])
   // While the search runs, the faces go from 15% to 85% opacity with its progress. When done, they are solid.
   const loading = progress !== undefined
@@ -110,7 +113,7 @@ function TitledFaces({ p, game, progress }: { p: Placed; game: Game; progress?: 
   const color = gameColor(game.id, game.baseId, game.color)
   const faces: [number, number][] = [[p.d, p.h], [p.d, p.h], [p.w, p.d], [p.w, p.d], [p.w, p.h], [p.w, p.h]]
   const textures = useMemo(
-    () => faces.map(([w, h]) => faceTexture(titleParts(game), color, w, h)),
+    () => faces.map(([w, h]) => faceTexture(titleParts(game, gameById), color, w, h)),
     [game, color, p.w, p.h, p.d],
   )
   return textures.map((map, i) => (
@@ -122,7 +125,7 @@ function TitledFaces({ p, game, progress }: { p: Placed; game: Game; progress?: 
  * Splits a name like a box does: a large title and a small subtitle.
  * An expansion shows its own name large and the base game small, for example "CHILDREN OF BLOOD" over "ARKHAM HORROR: THE CARD GAME".
  */
-function titleParts(game: Game): { main: string; sub: string } {
+function titleParts(game: Game, gameById: Map<string, Game>): { main: string; sub: string } {
   const base = game.baseId ? gameById.get(game.baseId)?.name : undefined
   const trim = (s: string) => s.replace(/^[\s:–—-]+/, '').trim()
   if (base && game.name.startsWith(base) && trim(game.name.slice(base.length))) return { main: trim(game.name.slice(base.length)), sub: base }

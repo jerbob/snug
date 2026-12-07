@@ -1,9 +1,8 @@
 import { algorithms } from '../core/algorithms'
 import { score } from '../core/rules'
-import type { Layout } from '../core/types'
-import { games, rules, shelf } from './collection'
+import type { Game, Layout, Rules, Shelf } from '../core/types'
 
-export interface RunRequest { algo: string; seed: number; iterations: number; tidy: number }
+export interface RunRequest { algo: string; seed: number; iterations: number; tidy: number; games: Game[]; shelf: Shelf; rules: Rules }
 export type RunMessage =
   | { type: 'progress'; done: number; total: number; layout: Layout; score: ReturnType<typeof score> }
   | { type: 'done'; layout: Layout; score: ReturnType<typeof score>; ms: number }
@@ -11,6 +10,7 @@ export type RunMessage =
 const post = (m: RunMessage) => postMessage(m)
 
 onmessage = ({ data }: MessageEvent<RunRequest>) => {
+  const { games, shelf, rules } = data
   const t = performance.now()
   let last = 0
   const layout = algorithms[data.algo].pack({

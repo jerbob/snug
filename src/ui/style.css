@@ -71,3 +71,31 @@ button.primary:hover { background: #a3f0c3; color: #07140d; box-shadow: 0 0 16px
 
 .view3d .credit { position: absolute; right: 12px; bottom: 12px; font-size: 10px; color: var(--muted); }
 .view3d .credit a { color: inherit; }
+
+.dialog {
+  width: min(1100px, 95vw); max-height: 88vh; padding: 0; display: flex; flex-direction: column;
+  background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 6px;
+}
+.dialog:not([open]) { display: none; }
+.dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+.dialog header, .dialog footer { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-color: var(--line); }
+.dialog header { border-bottom: 1px solid var(--line); justify-content: space-between; }
+.dialog header h2 { margin: 0; font-size: 14px; }
+.dialog footer { border-top: 1px solid var(--line); justify-content: flex-end; }
+.dialog .body { overflow: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
+.dialog .hint { margin: 0; color: var(--muted); font-size: 12px; }
+.dialog .filter { width: 100%; }
+.grid { width: 100%; border-collapse: collapse; font-size: 13px; }
+.grid th { text-align: left; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 400; padding: 4px 6px; }
+.grid td { padding: 3px 6px; border-top: 1px solid var(--line); }
+.grid tr.off { opacity: 0.45; }
+.grid .name { width: 100%; min-width: 220px; }
+.grid .dims { white-space: nowrap; }
+.grid .dims input, .grid td > input[type='number'] { width: 76px; margin-right: 4px; }
+.grid input[type='color'] { width: 44px; height: 28px; padding: 2px; }
+.grid .actions { white-space: nowrap; }
+.grid .actions button { margin-right: 4px; }
+.grid a { color: var(--muted); }
+button:disabled { opacity: 0.4; cursor: default; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.grid td:nth-child(2) { width: 100%; }

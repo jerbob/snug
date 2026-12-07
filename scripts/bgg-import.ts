@@ -72,6 +72,9 @@ const owned = blocks(collection, /<item\b/, '</item>').map((x) => ({
   // The version the user marked as theirs on BGG, if any.
   mine: x.includes('<version>') ? size3(x.slice(x.indexOf('<version>'))) : undefined,
 }))
+// Two copies of one game are one row: the shelves plan one box per game.
+// ponytail: add a copies column if you ever keep two boxes of the same game.
+for (let i = owned.length - 1; i >= 0; i--) if (owned.findIndex((g) => g.id === owned[i].id) < i) owned.splice(i, 1)
 const ownedIds = new Set(owned.map((g) => g.id))
 console.log(`${owned.length} owned items`)
 

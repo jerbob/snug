@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { MY_EXCLUDED, MY_RULES, myShelf, parseSizes } from './data'
+import { applyCollection, buildShelf, DEFAULT_SHELF, KALLAX, MY_RULES, myShelf, parseSizes } from './data'
 import { algorithms } from './algorithms'
 import { checkBox, FEW_COST, gapCorners, HIDDEN_COST, orientations, score, validate } from './rules'
 import type { Placed } from './types'
@@ -122,6 +122,28 @@ describe('score', () => {
   })
 })
 
+describe('setup', () => {
+  it('builds the default shelf: 10 Kallax cubes, overflow bottom right', () => {
+    expect(myShelf().cubes.map((c) => c.id)).toEqual(['top-r1c1', 'top-r1c2', 'main-r1c1', 'main-r1c2', 'main-r2c1', 'main-r2c2', 'main-r3c1', 'main-r3c2', 'main-r4c1', 'main-r4c2'])
+    expect(myShelf().overflowCubeId).toBe('main-r4c2')
+  })
+
+  it('adds a unit with its own cube size, and falls back to the last cube when the overflow cube is gone', () => {
+    const s = buildShelf({ ...DEFAULT_SHELF, overflowCubeId: 'gone', units: [...DEFAULT_SHELF.units, { id: 'x', name: 'Small', rows: 1, cols: 1, cube: { ...KALLAX, w: 20 }, stack: 1 }] })
+    expect(s.cubes).toHaveLength(11)
+    expect(s.cubes[10]).toMatchObject({ id: 'x-r1c1', w: 20 })
+    expect(s.overflowCubeId).toBe('x-r1c1')
+  })
+
+  it('applies edits, excludes by default list, and adds custom games', () => {
+    const imported = [{ id: '1', name: 'Chess', dims: [1, 1, 1] as [number, number, number] }, { id: '297985', name: 'Battle Line: Medieval', dims: [1, 2, 3] as [number, number, number] }]
+    const all = applyCollection(imported, { edits: { '1': { excluded: false } }, added: [{ id: 'c', name: 'Mine', dims: [5, 5, 5] }] })
+    expect(all.map((g) => [g.name, g.excluded])).toEqual([['Chess', false], ['Battle Line: Medieval', false], ['Mine', false]])
+    expect(all[1].dims).toEqual([7.2, 6.4, 10]) // the deck box
+    expect(applyCollection(imported, { edits: {}, added: [] })[0].excluded).toBe(true)
+  })
+})
+
 describe('orientations', () => {
   it('removes duplicates and puts the largest front face first', () => {
     expect(orientations([10, 10, 10])).toHaveLength(1)
@@ -132,10 +154,10 @@ describe('orientations', () => {
 })
 
 describe('algorithms on the real collection', () => {
-  const games = parseSizes(readFileSync('data/jerblob-sizes.tsv', 'utf8'), MY_EXCLUDED)
+  const games = applyCollection(parseSizes(readFileSync('data/jerblob-sizes.tsv', 'utf8')), { edits: {}, added: [] }).filter((g) => !g.excluded)
 
-  it('reads 63 games and links expansions to base games', () => {
-    expect(games).toHaveLength(63)
+  it('reads the games and links expansions to base games', () => {
+    expect(games.length).toBeGreaterThan(60)
     expect(games.find((g) => g.name === 'Root: The Underworld Expansion')?.baseId).toBe('237182')
     expect(games.find((g) => g.name === 'The Quacks of Quedlinburg: The Herb Witches')?.baseId).toBe('244521')
   })

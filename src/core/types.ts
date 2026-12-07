@@ -32,15 +32,20 @@ export interface Cube {
   d: number
 }
 
+/** One shelving unit: a grid of equal cubes. */
 export interface Unit {
   id: string
   name: string
   rows: number
   cols: number
+  /** Inside size of one cube. */
+  cube: { w: number; h: number; d: number }
+  /** Units with the same stack number stand on each other, in list order from the top. Stacks stand side by side, 0 on the left. */
+  stack: number
 }
 
 export interface Shelf {
-  /** Units from top to bottom, as they stand in the room. */
+  /** Units in each stack from top to bottom, as they stand in the room. */
   units: Unit[]
   /** Cubes in fill order. */
   cubes: Cube[]
