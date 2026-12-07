@@ -33,18 +33,21 @@ type Drag =
  * Where a moved unit goes: into a stack at a place in its list (0 is the top), into a new stack on the floor
  * before stack k (in stack order), or into a new stack that hangs on the wall beside a unit.
  */
-type Drop = { stack: number; index: number } | { between: number } | { hang: Hang }
+type Drop = { stack: number; index: number; shift: number } | { between: number } | { hang: Hang }
 
 const clamp = (n: number) => Math.min(8, Math.max(1, n))
 
+/** Shifts measured from the bottom unit of each stack: the bottom unit gets 0. */
+const fromBottom = (g: Unit[]) => { const s0 = g[g.length - 1]?.shift ?? 0; return g.map((u) => ({ ...u, shift: (u.shift ?? 0) - s0 })) }
+
 /** Move a unit to a drop place. Stacks are numbered again from 0, left to right, and empty stacks go away. */
 export function place(units: Unit[], id: string, drop: Drop): Unit[] {
-  const { hang: _, ...moved } = units.find((u) => u.id === id)!
+  const { hang: _, ...moved } = { ...units.find((u) => u.id === id)!, shift: 0 }
   const ids = [...new Set(units.map((u) => u.stack))].sort((a, b) => a - b)
-  const groups = ids.map((s) => units.filter((u) => u.stack === s && u.id !== id))
+  const groups = ids.map((s) => fromBottom(units.filter((u) => u.stack === s && u.id !== id)))
   if ('hang' in drop) groups.push([{ ...moved, hang: drop.hang }])
   else if ('between' in drop) groups.splice(drop.between, 0, [moved])
-  else groups[ids.indexOf(drop.stack)].splice(drop.index, 0, moved)
+  else { const k = ids.indexOf(drop.stack); groups[k].splice(drop.index, 0, { ...moved, shift: drop.shift }); groups[k] = fromBottom(groups[k]) }
   // A stack hangs by its bottom unit: if the bottom unit changed, the hang moves to the new bottom unit.
   return groups.filter((g) => g.length).flatMap((g, k) => {
     const hang = g.find((u) => u.hang)?.hang
@@ -120,19 +123,27 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
   const drop = drag?.kind === 'move' && drag.moved ? dropAt(drag.at, drag.from, drag.id) : null
 
   /**
-   * Where a unit lands. Over the middle of a stack: in that stack, above or below its units.
-   * Over the outer fifth of a stack, or past it: beside the stack. There it hangs on the wall beside the unit
-   * nearest the pointer, if its bottom is above the stand. Else it starts a new stack on the floor.
+   * Where a unit lands. If it overlaps a stack by half a cube or more: in that stack, above or below its units,
+   * lined up on the cubes. Else beside the nearest stack. There it hangs on the wall beside the unit nearest
+   * the pointer, if its bottom is above the stand. Else it starts a new stack on the floor.
    */
   function dropAt(p: P, from: P, id: string): Drop {
-    const gap = (st: Stack) => Math.max(st.x - p.x, p.x - st.x - st.w, 0)
-    const near = columns.filter((st) => st.units.some((u) => u.id !== id)).sort((a, b) => gap(a) - gap(b))[0]
-    if (!near) return { between: 0 }
-    const f = (p.x - near.x) / near.w
-    const rest = near.units.filter((u) => u.id !== id)
-    if (f >= 0.2 && f <= 0.8) return { stack: near.units[0].stack, index: rest.filter((u) => { const b = unitBox(u); return b.y + b.h / 2 < p.y }).length }
-    const side = f < 0.2 ? 'left' : 'right'
     const mine = unitBox(units.find((u) => u.id === id)!)
+    const gx = mine.x + p.x - from.x
+    // Overlap with the other units of a stack, without the one that moves.
+    const overlap = (st: Stack) => {
+      const bs = st.units.filter((u) => u.id !== id).map(unitBox)
+      return Math.min(gx + mine.w, Math.max(...bs.map((b) => b.x + b.w))) - Math.max(gx, Math.min(...bs.map((b) => b.x)))
+    }
+    const near = columns.filter((st) => st.units.some((u) => u.id !== id)).sort((a, b) => overlap(b) - overlap(a))[0]
+    if (!near) return { between: 0 }
+    const rest = near.units.filter((u) => u.id !== id)
+    const base = rest[rest.length - 1], pitch = base.cube.w + PANEL
+    if (overlap(near) >= pitch / 2) {
+      const shift = Math.round((gx - unitBox(base).x) / pitch)
+      return { stack: near.units[0].stack, index: rest.filter((u) => { const b = unitBox(u); return b.y + b.h / 2 < p.y }).length, shift }
+    }
+    const side = gx + mine.w / 2 < unitBox(base).x + unitBox(base).w / 2 ? 'left' : 'right'
     const bottom = -(mine.y + mine.h) - (p.y - from.y)
     // The unit beside the pointer, and the rise snapped to its rows, so the two units line up.
     const to = rest.map((u) => ({ u, b: unitBox(u) })).sort((a, b) => Math.abs(a.b.y + a.b.h / 2 - p.y) - Math.abs(b.b.y + b.b.h / 2 - p.y))[0]
@@ -156,8 +167,8 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
       }
       const u = units.find((x) => x.id === drag.id)!
       // A unit stays centered on its stack, so its side edge moves half a cube for each column.
-      // A hanging unit keeps the edge against its neighbour, so its free edge moves a whole cube.
-      const dx = (u.hang?.side === 'left' ? -1 : 1) * (p.x - drag.from.x) * (u.hang ? 1 : 2)
+      // The handle is on the free side: the left side of a unit that hangs to the left of another.
+      const dx = (u.hang?.side === 'left' ? -1 : 1) * (p.x - drag.from.x)
       const cols = drag.sides ? clamp(drag.cols + Math.round(dx / (u.cube.w + PANEL))) : u.cols
       const rows = drag.tops ? clamp(drag.rows + Math.round((drag.from.y - p.y) / (u.cube.h + PANEL))) : u.rows
       if (rows !== u.rows || cols !== u.cols)
@@ -226,9 +237,14 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
       return <rect className="drop" x={x - 0.8} y={-top} width={1.6} height={top - stand} rx={0.8} />
     }
     const st = columns.find((c) => c.units[0].stack === drop.stack)!
-    const rest = st.units.filter((u) => u.id !== drag!.id).map(unitBox)
+    const restUnits = st.units.filter((u) => u.id !== drag!.id)
+    const rest = restUnits.map(unitBox)
     const y = rest.length === 0 ? Y(stand) : drop.index === 0 ? rest[0].y - 1.5 : rest[drop.index - 1].y + rest[drop.index - 1].h + 1.5
-    return <rect className="drop" x={st.x} y={y - 0.8} width={st.w} height={1.6} rx={0.8} />
+    // The bar spans where the unit will go: snapped to the cubes of the bottom unit.
+    const mine = unitBox(units.find((u) => u.id === drag!.id)!)
+    const base = restUnits[restUnits.length - 1]
+    const x = base ? rest[rest.length - 1].x + drop.shift * (base.cube.w + PANEL) : st.x
+    return <rect className="drop" x={x} y={y - 0.8} width={mine.w} height={1.6} rx={0.8} />
   }
 
   return (

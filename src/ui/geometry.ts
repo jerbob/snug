@@ -18,26 +18,31 @@ export interface Stack {
   /** Left edge and width, in cm. */
   x: number
   w: number
+  /** Offset of the leftmost unit from the bottom unit, in cm: 0, or less for a unit that sticks out to the left. */
+  min: number
   /** Height of the bottom of the stack: the stand height, or for a hanging stack, where it hangs. */
   floor: number
   /** Set for a stack that hangs on the wall beside another unit. */
   hang?: Hang
 }
 
-/** Outside box of each unit in a stack: left, bottom, width, height in cm. Each unit is centered on its stack. */
+/** How far a unit sits to the right of the bottom unit of its stack, in cm: whole cubes of the bottom unit. */
+const offset = (u: Unit, bottom: Unit) => (u.shift ?? 0) * (bottom.cube.w + PANEL)
+
+/** Outside box of each unit in a stack: left, bottom, width, height in cm. Units line up on the cubes of the bottom unit. */
 export function unitBoxes(st: Stack): Map<string, { x: number; y: number; w: number; h: number }> {
   const out = new Map<string, { x: number; y: number; w: number; h: number }>()
   let y = st.floor
   for (const u of [...st.units].reverse()) {
     const w = unitWidth(u), h = unitHeight(u)
-    out.set(u.id, { x: st.x + (st.w - w) / 2, y, w, h })
+    out.set(u.id, { x: st.x - st.min + offset(u, st.units[st.units.length - 1]), y, w, h })
     y += h
   }
   return out
 }
 
 /**
- * The stacks of units, in stack number order. Stacks on the floor stand side by side, centered on x = 0.
+ * The stacks of units, in stack number order. Stacks on the floor stand side by side, from x = 0.
  * A hanging stack goes beside the unit that it hangs on, with its bottom unit against that unit.
  * A hang that points to a missing unit, or that goes round in a loop, is ignored: that stack stands on the floor.
  */
@@ -46,7 +51,10 @@ export function stacks(shelf: Shelf): Stack[] {
   const ids = [...new Set(shelf.units.map((u) => u.stack))].sort((a, b) => a - b)
   const out: Stack[] = ids.map((id) => {
     const units = shelf.units.filter((u) => u.stack === id)
-    return { units, x: 0, w: Math.max(...units.map(unitWidth)), floor: stand, hang: units[units.length - 1].hang }
+    const bottom = units[units.length - 1]
+    const min = Math.min(...units.map((u) => offset(u, bottom)))
+    const w = Math.max(...units.map((u) => offset(u, bottom) + unitWidth(u))) - min
+    return { units, x: 0, w, min, floor: stand, hang: bottom.hang }
   })
   const stackOf = new Map(out.flatMap((st) => st.units.map((u) => [u.id, st] as const)))
   const grounded = (st: Stack, seen = new Set<Stack>()): boolean => {
@@ -59,7 +67,8 @@ export function stacks(shelf: Shelf): Stack[] {
   for (const st of out) if (!grounded(st)) st.hang = undefined
 
   const ground = out.filter((st) => !st.hang)
-  let x = -(ground.reduce((s, st) => s + st.w, 0) + STACK_GAP * (ground.length - 1)) / 2
+  // From x = 0, so that a change to one stack does not move the stacks to its left.
+  let x = 0
   for (const st of ground) { st.x = x; x += st.w + STACK_GAP }
 
   // Place each hanging stack once the unit that it hangs on has its place.
@@ -70,8 +79,7 @@ export function stacks(shelf: Shelf): Stack[] {
       if (!done.has(to)) return true
       const b = unitBoxes(to).get(st.hang!.to)!
       const bottom = st.units[st.units.length - 1]
-      const inset = (st.w - unitWidth(bottom)) / 2
-      st.x = st.hang!.side === 'right' ? b.x + b.w - inset : b.x - unitWidth(bottom) - inset
+      st.x = (st.hang!.side === 'right' ? b.x + b.w : b.x - unitWidth(bottom)) + st.min
       st.floor = b.y + st.hang!.rise
       done.add(st)
       return false
@@ -80,7 +88,7 @@ export function stacks(shelf: Shelf): Stack[] {
   return out
 }
 
-/** Bottom-left corner of each cube front, in cm. x is centered on the shelves, y goes up from the floor. */
+/** Bottom-left corner of each cube front, in cm. x goes right from the left end of the shelves, y goes up from the floor. */
 export function cubeOrigins(shelf: Shelf): Map<string, { x: number; y: number; cube: Cube }> {
   const out = new Map<string, { x: number; y: number; cube: Cube }>()
   for (const st of stacks(shelf)) {
