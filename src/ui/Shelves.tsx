@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { buildShelf, KALLAX, type ShelfConfig } from '../core/data'
-import type { Hang, Unit } from '../core/types'
+import type { Hang, Shelf, Unit } from '../core/types'
 import { Dialog, Num } from './Dialog'
-import { cubeOrigins, PANEL, type Stack, stacks } from './geometry'
+import { cubeOrigins, PANEL, type Stack, stacks, unitBoxes } from './geometry'
 
 /** A number with − and + buttons, for whole counts such as rows. */
 function Stepper({ label, value, min = 1, max = 8, onChange }: { label: string; value: number; min?: number; max?: number; onChange: (v: number) => void }) {
@@ -331,5 +331,40 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
         </div>
       </div>
     </Dialog>
+  )
+}
+
+/** A small drawing of the shelf front, as a button that opens the shelf editor. */
+export function ShelfMap({ shelf, onClick }: { shelf: Shelf; onClick: () => void }) {
+  const columns = stacks(shelf)
+  const stand = shelf.standHeight ?? 0
+  const boxes = columns.flatMap((st) => [...unitBoxes(st).values()])
+  const cubes = [...cubeOrigins(shelf).values()]
+  const left = Math.min(...boxes.map((b) => b.x)), right = Math.max(...boxes.map((b) => b.x + b.w))
+  const top = Math.max(...boxes.map((b) => b.y + b.h)), M = 4
+  // Height of the drawing in pixels. The width follows the shape of the shelf.
+  const H = 150
+  return (
+    <button className="shelf-map" onClick={onClick} title="Open the shelf editor">
+      <svg viewBox={`${left - M} ${-top - M} ${right - left + 2 * M} ${top + 2 * M}`} aria-hidden
+        height={H} width={(H * (right - left + 2 * M)) / (top + 2 * M)}>
+        {stand > 0 && columns.filter((st) => !st.hang).map((st, k) => {
+          const b = unitBoxes(st).get(st.units[st.units.length - 1].id)!
+          return (
+            <g key={k} className="stand">
+              <rect x={b.x} y={-stand} width={b.w} height={5} />
+              <rect x={b.x + 1} y={-stand + 5} width={4} height={stand - 5} />
+              <rect x={b.x + b.w - 5} y={-stand + 5} width={4} height={stand - 5} />
+            </g>
+          )
+        })}
+        {boxes.map((b, i) => <rect key={i} className="unit" x={b.x} y={-(b.y + b.h)} width={b.w} height={b.h} rx={1} />)}
+        {cubes.map((o) => (
+          <rect key={o.cube.id} className={`cube ${o.cube.id === shelf.overflowCubeId ? 'spare' : ''}`}
+            x={o.x} y={-(o.y + o.cube.h)} width={o.cube.w} height={o.cube.h} rx={0.8} />
+        ))}
+      </svg>
+      <span>Edit the shelves: drag units, resize them, hang them on the wall</span>
+    </button>
   )
 }
