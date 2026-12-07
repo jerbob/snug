@@ -42,7 +42,7 @@ export function View3D({ shelf, layout, rules, progress }: Props) {
         </mesh>
 
         {/* A dancing person for scale, far enough from the shelf that the arms clear it */}
-        <Suspense fallback={null}><Human position={[width / 2 + 75, 0, -depth / 2]} /></Suspense>
+        <Suspense fallback={null}><Human position={[width / 2 + 75, 0, -depth / 2]} dancing={progress !== undefined} /></Suspense>
 
         {/* The stand under the bottom unit: a frame and four legs, in the same grey as the person */}
         {stand > 0 && (
