@@ -1,9 +1,10 @@
-import { annealCubes, annealing, bestFit, greedy, placeLeftovers } from './pack'
+import { annealCubes, annealing, bestFit, greedy, placeLeftovers, shortOutside } from './pack'
 import { stacks } from './stacks'
 import type { Pack } from './types'
 
-/** Every algorithm ends with placeLeftovers: every game must fit on the shelves. */
-const fitAll = (pack: Pack): Pack => (input) => placeLeftovers(pack(input), input.shelf, input.games, input.rules)
+/** Every algorithm ends with placeLeftovers (every game must fit on the shelves), then shortOutside. */
+const fitAll = (pack: Pack): Pack => (input) =>
+  shortOutside(placeLeftovers(pack(input), input.shelf, input.games, input.rules), input.shelf, input.rules)
 
 export const algorithms: Record<string, { name: string; pack: Pack; slow?: boolean }> = {
   greedy: { name: 'Greedy, largest first', pack: fitAll(greedy) },
