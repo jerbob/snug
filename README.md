@@ -25,7 +25,7 @@
 - **Keeps piles stable.** Each box rests on enough of the box below it, so you can take a game out and put it back.
 - **Shows the result in 3D.** Turn the shelf, look inside a cube, and point at a box to see its name.
 - **Lets you draw your shelves.** Drag units, resize them, stack them, or hang them on the wall.
-- **Keeps your work.** Your games, shelves, settings and plan stay in your browser. Named saves let you try ideas and go back.
+- **Keeps your work.** Your games, shelves, settings and plan stay in your browser.
 
 The "?" button in the app explains how the planner scores a layout and how the search works.
 
