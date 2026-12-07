@@ -140,7 +140,8 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
     const rest = near.units.filter((u) => u.id !== id)
     const base = rest[rest.length - 1], pitch = base.cube.w + PANEL
     if (overlap(near) >= pitch / 2) {
-      const shift = Math.round((gx - unitBox(base).x) / pitch)
+      // Snap to half cubes: whole cubes line up, and half cubes center a unit on an odd one.
+      const shift = Math.round((2 * (gx - unitBox(base).x)) / pitch) / 2
       return { stack: near.units[0].stack, index: rest.filter((u) => { const b = unitBox(u); return b.y + b.h / 2 < p.y }).length, shift }
     }
     const side = gx + mine.w / 2 < unitBox(base).x + unitBox(base).w / 2 ? 'left' : 'right'

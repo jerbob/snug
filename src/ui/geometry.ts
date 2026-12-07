@@ -26,7 +26,7 @@ export interface Stack {
   hang?: Hang
 }
 
-/** How far a unit sits to the right of the bottom unit of its stack, in cm: whole cubes of the bottom unit. */
+/** How far a unit sits to the right of the bottom unit of its stack, in cm: whole or half cubes of the bottom unit. */
 const offset = (u: Unit, bottom: Unit) => (u.shift ?? 0) * (bottom.cube.w + PANEL)
 
 /** Outside box of each unit in a stack: left, bottom, width, height in cm. Units line up on the cubes of the bottom unit. */

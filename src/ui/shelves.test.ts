@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { buildShelf, KALLAX } from '../core/data'
 import type { Unit } from '../core/types'
-import { stacks } from './geometry'
+import { stacks, unitBoxes } from './geometry'
 import { place } from './Shelves'
 
 const u = (id: string, stack: number): Unit => ({ id, name: id, rows: 1, cols: 1, cube: KALLAX, stack })
@@ -50,4 +50,11 @@ test('shift: units line up on the cubes of the bottom unit, and the bottom unit 
   expect(st.w).toBeCloseTo(3 * pitch + 1.6)
   // Dropped under the stack, the main unit is the new bottom: the shifts are measured from it again.
   expect(place(moved, 'main', { stack: 0, index: 1, shift: 1 }).map((x) => x.shift)).toEqual([-1, 0])
+})
+
+test('shift: half a cube centers a 1-wide unit on a 2-wide unit', () => {
+  const units = [u('top', 0), { ...u('main', 0), cols: 2 }]
+  const [st] = stacks(buildShelf({ units: place(units, 'top', { stack: 0, index: 0, shift: 0.5 }), standHeight: 0, overflowCubeId: 'main-r1c1', wallGap: 2 }))
+  const top = unitBoxes(st).get('top')!, main = unitBoxes(st).get('main')!
+  expect(top.x + top.w / 2).toBeCloseTo(main.x + main.w / 2)
 })
