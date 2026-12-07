@@ -78,6 +78,7 @@ button.primary:hover { background: #a3f0c3; color: #07140d; box-shadow: 0 0 16px
 .behind { margin-top: 12px; font-size: 13px; color: var(--muted); }
 .behind summary { cursor: pointer; }
 
+.view3d .back { position: absolute; left: 12px; top: 12px; background: rgb(17 20 25 / 0.92); }
 .view3d .credit { position: absolute; right: 12px; bottom: 12px; font-size: 10px; color: var(--muted); }
 .view3d .credit a { color: inherit; }
 
