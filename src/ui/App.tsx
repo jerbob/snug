@@ -146,8 +146,9 @@ export function App() {
         <Slider label={`Each cube shows at least ${count(t.minShown, 'game')}`} value={t.minShown} min={1} max={6} step={1} onChange={set('minShown')} />
         <Slider label={`An expansion with its base game adds ${t.together}% fill`} value={t.together} max={5} step={0.1} onChange={set('together')} />
         {/* Settings that most people leave alone. New settings go here unless the user says otherwise. */}
-        <details className="more">
-          <summary>More options</summary>
+        <button className="more-open" popoverTarget="more">More options…</button>
+        {/* A popover: no backdrop, so the shelves stay in view. A click outside or Escape closes it. */}
+        <div id="more" popover="auto" className="more-pop">
           <div className="more-body">
             <Slider label={`Each game a cube shows below the minimum costs ${t.few}% fill`} value={t.few} max={20} step={1} onChange={set('few')} />
             <Slider label={`One cube front of hidden games costs ${t.hidden}% fill`} value={t.hidden} max={20} step={1} onChange={set('hidden')} />
@@ -155,7 +156,7 @@ export function App() {
             <Slider label={`A box rests on at least ${t.support}% of its bottom`} value={t.support} min={30} max={100} step={5} onChange={set('support')} />
             <Slider label={`The boxes under a box are at least ${t.supportWeight}% of its size`} value={t.supportWeight} max={100} step={5} onChange={set('supportWeight')} />
           </div>
-        </details>
+        </div>
         <h4 className="group">Search</h4>
         <div className="row">
           <label className="field">First seed <input type="number" value={seed} onChange={(e) => setSeed(+e.target.value)} /></label>
