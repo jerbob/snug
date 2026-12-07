@@ -58,3 +58,7 @@ Snug is live at https://snug.jerbob.me, as a Cloudflare Worker named `snug`. Clo
 ## Saved data
 
 Saved data lives in each person's browser. If a change alters the shape of saved data, add a migration step in `src/ui/migrate.ts`. [AGENTS.md](AGENTS.md) explains the rule.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE). Game data comes from [BoardGameGeek](https://boardgamegeek.com), under its XML API terms of use.
