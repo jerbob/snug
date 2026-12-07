@@ -41,7 +41,7 @@ body {
 
 .top p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 
-.field { display: flex; flex-direction: column; gap: 6px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
 .field b { color: var(--accent); }
 /* Slider: a thin rounded track, filled in the accent up to the value (--fill, set by the page), and a round thumb. */
 .field input[type='range'] {
@@ -86,7 +86,7 @@ button.primary:hover { background: #8b96a6; color: #fff; box-shadow: 0 0 16px rg
 .top .help { width: 26px; height: 26px; padding: 0; border-radius: 50%; flex: none; margin: -8px -6px 0 0; }
 .dialog.narrow { width: min(680px, 95vw); }
 .dialog .prose { font-size: 14px; line-height: 1.6; }
-.dialog .prose h3 { margin: 28px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.dialog .prose h3 { margin: 28px 0 6px; font-size: 14px; color: var(--muted); }
 .dialog .prose p, .dialog .prose ul { margin: 0; }
 
 .view3d { position: relative; height: 100%; border-radius: 6px; overflow: hidden; background: #07090c; }
@@ -130,7 +130,7 @@ a:hover { color: #fff; text-decoration-color: currentColor; }
 .dialog .hint { margin: 0; color: var(--muted); font-size: 12px; }
 .dialog .filter { width: 100%; }
 .grid { width: 100%; border-collapse: collapse; font-size: 13px; }
-.grid th { text-align: left; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 400; padding: 4px 6px; }
+.grid th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 400; padding: 4px 6px; }
 .grid td { padding: 3px 6px; }
 .grid tbody tr:nth-child(odd) td { background: rgb(255 255 255 / 0.025); }
 .grid tr.off { opacity: 0.45; }
@@ -159,7 +159,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .shelf-edit .cube:hover rect { fill: #181c23; }
 .shelf-edit .cube.spare rect { fill: rgb(108 119 135 / 0.35); }
 .shelf-edit .cube.on rect { fill: #2b3240; }
-.shelf-edit .cube text { fill: #d5dbe3; font-size: 3.4px; text-anchor: middle; dominant-baseline: middle; pointer-events: none; letter-spacing: 0.06em; text-transform: uppercase; }
+.shelf-edit .cube text { fill: #d5dbe3; font-size: 3.4px; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
 .shelf-edit .stand rect { fill: #262c36; }
 .shelf-edit .inspector { display: flex; flex-direction: column; gap: 14px; }
 .shelf-edit .inspector .field input { width: 100%; }
