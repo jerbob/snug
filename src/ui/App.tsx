@@ -153,6 +153,9 @@ export function App() {
   // Find a game on the shelves: the search box at the top left of the 3D view. null: closed.
   const [find, setFind] = useState<string | null>(null)
   const findBox = useRef<HTMLInputElement>(null)
+  // The result that Enter opens: the arrow keys move it. It goes back to the top when the text changes.
+  const [active, setActive] = useState(0)
+  useEffect(() => setActive(0), [find])
   // Typing a letter anywhere on the page, outside a field or a window, starts a search with it.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -185,10 +188,17 @@ export function App() {
                   </button>
                 : <>
                     <input ref={findBox} autoFocus value={find} placeholder="Find a game" aria-label="Find a game"
-                      onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setFind(null)} onBlur={(e) => !e.target.value && setFind(null)} />
+                      onChange={(e) => setFind(e.target.value)} onBlur={(e) => !e.target.value && setFind(null)}
+                      onKeyDown={(e) => {
+                        const n = Math.min(found.length, 12)
+                        if (e.key === 'Escape') setFind(null)
+                        else if (e.key === 'ArrowDown' && n) { e.preventDefault(); setActive((a) => (a + 1) % n) }
+                        else if (e.key === 'ArrowUp' && n) { e.preventDefault(); setActive((a) => (a - 1 + n) % n) }
+                        else if (e.key === 'Enter' && n) { const { p } = found[Math.min(active, n - 1)]; showGame(p.gameId, p.cubeId) }
+                      }} />
                     {find.trim() && (
                       <ul>
-                        {found.slice(0, 12).map(({ p, name }) => <li key={p.gameId}>{to(p.cubeId, name, p.gameId)}{p.z ? <span className="muted"> · back row</span> : null}</li>)}
+                        {found.slice(0, 12).map(({ p, name }, i) => <li key={p.gameId} className={i === active ? 'active' : undefined}>{to(p.cubeId, name, p.gameId)}{p.z ? <span className="muted"> · back row</span> : null}</li>)}
                         {found.length === 0 && <li className="muted">No game on the shelves matches</li>}
                         {found.length > 12 && <li className="muted">{found.length - 12} more: type more of the name</li>}
                       </ul>
