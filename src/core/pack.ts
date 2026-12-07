@@ -76,7 +76,7 @@ export function placeLeftovers(layout: Layout, shelf: Shelf, games: Game[], rule
 }
 
 /** Places a game in the back row of the cube with the most room behind its front row. Shallowest orientation first. */
-function placeBehind(g: Game, cubes: Cube[], placed: Placed[], rules: Rules): Placed | null {
+export function placeBehind(g: Game, cubes: Cube[], placed: Placed[], rules: Rules): Placed | null {
   const oris = orientations(g.dims).sort((a, b) => a.d - b.d)
   const room = cubes.map((cube) => {
     const inCube = placed.filter((b) => b.cubeId === cube.id)

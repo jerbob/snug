@@ -1,3 +1,4 @@
+import { arrangeOverflow } from './overflow'
 import { fillOrder, placeInCube, placeLeftovers, rng } from './pack'
 import { checkBox, fitsEmptyCube, orientations, score } from './rules'
 import type { Cube, Game, Layout, Orientation, Pack, Placed, Rules } from './types'
@@ -237,5 +238,6 @@ export const stacks: Pack = ({ games, shelf, rules, seed, iterations, tidy, onPr
     }
     if (onProgress && i % 50 === 0) onProgress(i, best.layout)
   }
-  return best.layout
+  // The main cubes are done. Now tidy the overflow cube on its own.
+  return arrangeOverflow(best.layout, shelf, games, rules, seed, tidy)
 }
