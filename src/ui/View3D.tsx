@@ -1,7 +1,7 @@
 import { Edges, OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { CanvasTexture, type MeshStandardMaterial, type PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three'
+import { type RefObject, type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { CanvasTexture, type Group, type Material, type Mesh, type MeshStandardMaterial, type PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { Game, Layout, Placed, Rules, Shelf } from '../core/types'
 import { cubeOrigins, gameColor, GHOST, isLight, PANEL, stacks } from './geometry'
@@ -32,8 +32,18 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
   const [picked, setPicked] = useState<string | null>(null)
   const focus = picked && origins.has(picked) ? picked : null
   const f = focus ? origins.get(focus)! : null
+  // Opacity of everything outside the open cube: 1 for the whole shelf, fading to 0 when a cube opens.
+  const others = useRef(1)
+  // Hidden things do not react to the pointer.
+  const live = (cubeId: string) => !focus || cubeId === focus
   // A click opens the cube. A drag (to turn the view) is not a click.
-  const open = (cubeId: string) => (e: { delta: number; stopPropagation: () => void }) => { if (e.delta > 4) return; e.stopPropagation(); setPicked(cubeId) }
+  const open = (cubeId: string) => (e: { delta: number; stopPropagation: () => void }) => {
+    if (e.delta > 4 || !live(cubeId)) return
+    e.stopPropagation()
+    setPicked(cubeId)
+  }
+  // The box under the pointer can fade away: forget its name when the view changes.
+  useEffect(() => setHover(null), [focus])
   useEffect(() => {
     if (!focus) return
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPicked(null) }
@@ -47,6 +57,7 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
         <ambientLight intensity={1.2} />
         <directionalLight position={[60, 200, 150]} intensity={1.6} />
         <OrbitControls target={[25, top / 2, -depth / 2]} makeDefault />
+        <FadeDriver amount={others} to={focus ? 0 : 1} />
         <FocusCamera target={f && { x: f.x + f.cube.w / 2, y: f.y + f.cube.h / 2, z: -f.cube.d / 2, w: f.cube.w, h: f.cube.h, d: f.cube.d }} />
 
         <mesh position={[0, top / 2, wallZ - 0.5]}>
@@ -56,10 +67,10 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
         </mesh>
 
         {/* A person for scale, beside the shelf */}
-        {!focus && <Suspense fallback={null}><Human position={[width / 2 + 45, 0, -depth / 2]} /></Suspense>}
+        <Fade amount={others}><Suspense fallback={null}><Human position={[width / 2 + 45, 0, -depth / 2]} /></Suspense></Fade>
 
         {/* A stand under each stack, as wide as its bottom unit: a frame and four legs, in the same grey as the person */}
-        {!focus && stand > 0 && stacks(shelf).map((st, i) => {
+        <Fade amount={others}>{stand > 0 && stacks(shelf).map((st, i) => {
           const bottom = st.units[st.units.length - 1]
           const standW = bottom.cols * bottom.cube.w + (bottom.cols + 1) * PANEL
           const cx = st.x + st.w / 2, d = bottom.cube.d
@@ -77,32 +88,37 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
               )))}
             </group>
           )
-        })}
+        })}</Fade>
 
-        {all.filter(({ cube }) => !focus || cube.id === focus).map(({ cube, x, y }) => (
-          <mesh key={cube.id} position={[x + cube.w / 2, y + cube.h / 2, -cube.d / 2]} onClick={open(cube.id)}>
-            <boxGeometry args={[cube.w, cube.h, cube.d]} />
-            <meshBasicMaterial transparent opacity={0.04} depthWrite={false} />
-            <Edges color="#3a4250" />
-          </mesh>
+        {all.map(({ cube, x, y }) => (
+          <Fade key={cube.id} amount={cube.id === focus ? undefined : others}>
+            <mesh position={[x + cube.w / 2, y + cube.h / 2, -cube.d / 2]} onClick={open(cube.id)}>
+              <boxGeometry args={[cube.w, cube.h, cube.d]} />
+              <meshBasicMaterial transparent opacity={0.04} depthWrite={false} />
+              <Edges color="#3a4250" />
+            </mesh>
+          </Fade>
         ))}
 
         {/* While an editor is open, the last layout can name a removed cube or game: skip those boxes. */}
-        {layout.placed.filter((p) => origins.has(p.cubeId) && gameById.has(p.gameId) && (!focus || p.cubeId === focus)).map((p) => {
+        {layout.placed.filter((p) => origins.has(p.cubeId) && gameById.has(p.gameId)).map((p) => {
           const o = origins.get(p.cubeId)!
           const game = gameById.get(p.gameId)!
+          const fade = p.cubeId === focus ? undefined : others
           return (
+            <Fade key={p.gameId} amount={fade}>
             <mesh
-              key={p.gameId}
               position={[o.x + p.x + p.w / 2, o.y + p.y + p.h / 2, -(p.z ?? 0) - p.d / 2]}
-              onPointerOver={(e) => { e.stopPropagation(); setHover(`${game.name} · ${p.w.toFixed(1)} × ${p.h.toFixed(1)} × ${p.d.toFixed(1)} cm${p.z ? ' · back row' : ''}`) }}
+              userData={{ ownFade: true }}
+              onPointerOver={(e) => { if (!live(p.cubeId)) return; e.stopPropagation(); setHover(`${game.name} · ${p.w.toFixed(1)} × ${p.h.toFixed(1)} × ${p.d.toFixed(1)} cm${p.z ? ' · back row' : ''}`) }}
               onPointerOut={() => setHover(null)}
               onClick={open(p.cubeId)}
             >
               <boxGeometry args={[p.w, p.h, p.d]} />
-              <TitledFaces p={p} game={game} gameById={gameById} progress={progress} sharp={p.cubeId === focus} />
+              <TitledFaces p={p} game={game} gameById={gameById} progress={progress} sharp={p.cubeId === focus} fade={fade} />
               <Edges color="#05070a" />
             </mesh>
+            </Fade>
           )
         })}
       </Canvas>
@@ -156,17 +172,60 @@ function FocusCamera({ target }: { target: { x: number; y: number; z: number; w:
 }
 
 const GLIDE_SECONDS = 0.6
+const FADE_SECONDS = 0.4
+
+/** Moves `amount` toward `to` at a steady rate, so that the things outside the open cube fade out and back in. */
+function FadeDriver({ amount, to }: { amount: RefObject<number>; to: number }) {
+  useFrame((_, dt) => {
+    const a = amount.current
+    if (a !== to) amount.current = to > a ? Math.min(to, a + dt / FADE_SECONDS) : Math.max(to, a - dt / FADE_SECONDS)
+  })
+  return null
+}
+
+/**
+ * Fades everything inside by `amount` (1: as drawn, 0: hidden). With no amount, it changes nothing.
+ * It keeps each material's own opacity and scales it. A mesh marked `ownFade` fades its own faces, but its children still fade here.
+ */
+function Fade({ amount, children }: { amount?: RefObject<number>; children: ReactNode }) {
+  const group = useRef<Group>(null)
+  const last = useRef(1)
+  useFrame(() => {
+    const g = group.current
+    const a = amount?.current ?? 1
+    if (!g || a === last.current) return
+    last.current = a
+    g.visible = a > 0.001
+    g.traverse((o) => {
+      if (o.userData.ownFade) return
+      const m = (o as Mesh).material as Material | Material[] | undefined
+      for (const mat of m ? (Array.isArray(m) ? m : [m]) : []) {
+        mat.userData.base ??= { opacity: mat.opacity, transparent: mat.transparent, depthWrite: mat.depthWrite }
+        const b = mat.userData.base
+        const see = b.transparent || a < 1
+        if (mat.transparent !== see) { mat.transparent = see; mat.needsUpdate = true }
+        mat.depthWrite = a < 1 ? false : b.depthWrite
+        mat.opacity = b.opacity * a
+      }
+    })
+  })
+  return <group ref={group}>{children}</group>
+}
 
 /** Six materials, one per face, each with the title in white. BoxGeometry faces: +x, -x, +y, -y, +z, -z. */
-function TitledFaces({ p, game, gameById, progress, sharp }: { p: Placed; game: Game; gameById: Map<string, Game>; progress?: number; sharp: boolean }) {
+function TitledFaces({ p, game, gameById, progress, sharp, fade }: {
+  p: Placed; game: Game; gameById: Map<string, Game>; progress?: number; sharp: boolean; fade?: RefObject<number>
+}) {
   const materials = useRef<MeshStandardMaterial[]>([])
   // While the search runs, the faces go from 15% to 85% opacity with its progress. When done, they are solid.
+  // Outside the open cube, they also fade with `fade`.
   const loading = progress !== undefined
   useFrame(() => {
-    const opacity = loading ? 0.15 + 0.7 * progress : 1
+    const opacity = (loading ? 0.15 + 0.7 * progress : 1) * (fade?.current ?? 1)
+    const see = opacity < 1
     for (const m of materials.current) {
       if (!m) continue
-      if (m.transparent !== loading) { m.transparent = loading; m.depthWrite = !loading; m.needsUpdate = true }
+      if (m.transparent !== see) { m.transparent = see; m.depthWrite = !see; m.needsUpdate = true }
       m.opacity = opacity
     }
   })
