@@ -49,7 +49,6 @@ export function App() {
   const workers = useRef<Worker[]>([])
   const [config, setConfig] = useConfig()
   const [editing, setEditing] = useState<'games' | 'shelves' | 'help' | 'saves' | null>(null)
-  const before = useRef<Config | null>(null)
   // The cube open in the 3D view, and a game in it to show, from a link.
   const [view, setView] = useState<{ cube: string | null; game: string | null }>({ cube: null, game: null })
   const showCube = (cube: string) => setView({ cube, game: null })
@@ -59,15 +58,21 @@ export function App() {
 
   const all = useMemo(() => applyCollection(imported, config.collection), [config.collection])
   const games = useMemo(() => all.filter((g) => !g.excluded), [all])
-  const gameById = useMemo(() => new Map(all.map((g) => [g.id, g])), [all])
   const shelf = useMemo(() => buildShelf(config.shelf), [config.shelf])
   const rules = useMemo(() => ({ ...rulesFor(config.shelf), minSupport: t.support / 100, minSupportVolume: t.supportWeight / 100 }), [config.shelf, t.support, t.supportWeight])
 
-  const openEditor = (which: 'games' | 'shelves') => { before.current = config; setEditing(which) }
+  const openEditor = (which: 'games' | 'shelves') => setEditing(which)
   const closeEditor = () => setEditing(null)
-  // The settings that the plan follows. While an editor is open, the settings from before it opened:
-  // the plan changes when the editor closes, and only if the contents changed.
-  const settingsKey = canonical({ config: editing === 'games' || editing === 'shelves' ? before.current : config, tuning: { ...t, seed: 0, iterations: 0 } })
+  // The settings that a plan follows. The seed and the steps are left out.
+  const settingsKey = canonical({ config, tuning: { ...t, seed: 0, iterations: 0 } })
+  // The plan on the screen is out of date: the settings changed since it was made. Generate turns green.
+  const stale = !running && !!result?.key && result.key !== settingsKey
+  // The games and shelves that made the plan on the screen, from its key, so an old plan still draws right
+  // after the shelves change. A plan in progress follows the current settings.
+  const shownConfig: Config = useMemo(() => (result?.key ? JSON.parse(result.key).config : config), [result?.key, config])
+  const shownShelf = useMemo(() => buildShelf(shownConfig.shelf), [shownConfig.shelf])
+  const shownRules = useMemo(() => ({ ...rules, ...rulesFor(shownConfig.shelf), minSupport: rules.minSupport, minSupportVolume: rules.minSupportVolume }), [rules, shownConfig.shelf])
+  const shownGameById = useMemo(() => new Map(applyCollection(imported, shownConfig.collection).map((g) => [g.id, g])), [shownConfig.collection])
 
   const stop = () => { workers.current.forEach((w) => w.terminate()); workers.current = []; setRunning(false) }
 
@@ -93,15 +98,12 @@ export function App() {
     })
   }
 
-  // Plan again when a setting changes, or when "Generate" is pressed. The seed and the steps wait for Generate.
-  // No new plan when the plan on the screen already follows these settings: after a reload, or after loading a save.
-  const lastRun = useRef(0)
+  // Plan only when Generate is pressed, and once on the first visit, when there is no plan yet.
   useEffect(() => {
-    if (runId === lastRun.current && result?.key === settingsKey) return
-    lastRun.current = runId
+    if (runId === 0 && result) return
     run()
     return stop
-  }, [settingsKey, runId])
+  }, [runId])
 
   // The page is the current configuration. Saves are copies that never change: loading one copies it into the page.
   const snapshot = (name: string): Save<Result> => ({ name, at: Date.now(), config, tuning: t, result: result?.key ? result : null })
@@ -124,8 +126,8 @@ export function App() {
   const fewest = cubeWith(s?.shown, s?.fewestShown)
   // Short names for cubes: the unit name, then the row and column. The id stays for links.
   const cubeName = (id: string, long = false) => {
-    const c = shelf.cubes.find((x) => x.id === id)
-    const unit = c && shelf.units.find((u) => u.id === c.unitId)
+    const c = shownShelf.cubes.find((x) => x.id === id)
+    const unit = c && shownShelf.units.find((u) => u.id === c.unitId)
     if (!c || !unit) return id
     return long ? `${unit.name}, row ${c.row + 1}, column ${c.col + 1}` : `${unit.name} · ${c.row + 1}, ${c.col + 1}`
   }
@@ -138,7 +140,7 @@ export function App() {
       {running && <progress className="progress" value={result?.progress ?? 0} aria-label="Progress" />}
       <div className="stage">
         {result && (
-          <View3D shelf={shelf} layout={result.layout} rules={rules} gameById={gameById} progress={running ? result?.progress ?? 0 : undefined} picked={view.cube} reveal={view.game} peek={hover} onPick={(cube, game = null) => setView({ cube, game })}>
+          <View3D shelf={shownShelf} layout={result.layout} rules={shownRules} gameById={shownGameById} progress={running ? result?.progress ?? 0 : undefined} picked={view.cube} reveal={view.game} peek={hover} onPick={(cube, game = null) => setView({ cube, game })}>
             {s && (
               <dl className="stats">
                 <dt>{to(worst, 'Worst cube')}</dt><dd>{to(worst, pct(s.minFill))}</dd>
@@ -190,20 +192,21 @@ export function App() {
         </div>
         {running
           ? <button onClick={stop}>Stop</button>
-          : <button className="primary" onClick={() => setRunId((n) => n + 1)}>Generate</button>}
+          : <button className={`primary ${stale ? 'stale' : ''}`} onClick={() => setRunId((n) => n + 1)}
+              title={stale ? 'The settings changed since this plan was made' : undefined}>{stale ? 'Generate a new plan' : 'Generate'}</button>}
         <button onClick={() => setT(DEFAULT_TUNING)}>Reset all settings to the defaults</button>
 
         {behind.length > 0 && (
           <details className="behind">
             <summary>{count(behind.length, 'game')} in the back row, hidden</summary>
-            <ul>{behind.map((p) => <li key={p.gameId} className="pair"><span title={gameById.get(p.gameId)?.name}>{to(p.cubeId, gameById.get(p.gameId)?.name, p.gameId)}</span>{to(p.cubeId, cubeName(p.cubeId))}</li>)}</ul>
+            <ul>{behind.map((p) => <li key={p.gameId} className="pair"><span title={shownGameById.get(p.gameId)?.name}>{to(p.cubeId, shownGameById.get(p.gameId)?.name, p.gameId)}</span>{to(p.cubeId, cubeName(p.cubeId))}</li>)}</ul>
           </details>
         )}
 
         {result && result.layout.unplaced.length > 0 && (
           <details className="unplaced" open>
             <summary>{count(result.layout.unplaced.length, 'game')} not placed</summary>
-            <ul>{result.layout.unplaced.map((u) => <li key={u.gameId}>{gameById.get(u.gameId)?.name}: {u.reason}</li>)}</ul>
+            <ul>{result.layout.unplaced.map((u) => <li key={u.gameId}>{shownGameById.get(u.gameId)?.name}: {u.reason}</li>)}</ul>
           </details>
         )}
         <ShelfMap shelf={shelf} onClick={() => openEditor('shelves')} />
