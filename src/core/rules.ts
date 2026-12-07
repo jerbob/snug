@@ -171,6 +171,11 @@ export const FEW_COST = 0.05
 export const HIDDEN_COST = 0.05
 
 /** The weights of the score that the user can change. The defaults are the constants above. */
+/**
+ * Fill that each game a cube shows adds to it. More, smaller fronts beat one big lid that covers the cube.
+ * The user prefers more games in view to a slightly fuller cube.
+ */
+export const EACH_SHOWN = 0.01
 export interface Weights {
   /** How much the worst main cube counts, next to the average of the main cubes (which counts 1). */
   worst: number
@@ -182,8 +187,10 @@ export interface Weights {
   hidden: number
   /** Average fill that each expansion in the same cube as its base game adds. */
   together: number
+  /** Fill that each game a cube shows adds to it. */
+  each: number
 }
-export const DEFAULT_WEIGHTS: Weights = { worst: 0.5, minShown: MIN_SHOWN, few: FEW_COST, hidden: HIDDEN_COST, together: 0.001 }
+export const DEFAULT_WEIGHTS: Weights = { worst: 0.5, minShown: MIN_SHOWN, few: FEW_COST, hidden: HIDDEN_COST, together: 0.001, each: EACH_SHOWN }
 
 // The help window (src/ui/Help.tsx) explains this in plain English. When this changes, update it in the same commit.
 export function score(layout: Layout, shelf: Shelf, games: Game[], tidy = 0.01, weights: Partial<Weights> = {}): Score {
@@ -198,7 +205,7 @@ export function score(layout: Layout, shelf: Shelf, games: Game[], tidy = 0.01, 
     extraCorners[cube.id] = Math.max(0, gapCorners(cube, boxes) - 4)
     shown[cube.id] = boxes.length
     const few = Math.max(0, w.minShown - boxes.length)
-    quality[cube.id] = fills[cube.id] - tidy * extraCorners[cube.id] - w.few * few
+    quality[cube.id] = fills[cube.id] - tidy * extraCorners[cube.id] - w.few * few + w.each * boxes.length
   }
   const main = shelf.cubes.map((c) => c.id)
   const min = (r: Record<string, number>) => Math.min(...main.map((id) => r[id]))
