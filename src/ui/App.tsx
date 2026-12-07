@@ -122,6 +122,8 @@ export function App() {
   const load = (s: Save<Result>) => { stop(); setConfig(s.config); setT({ ...DEFAULT_TUNING, ...s.tuning }); setResult(s.result); setEditing(null) }
   // A copy goes just below its save.
   const copy = (s: Save<Result>) => setSaves((xs) => { const i = xs.indexOf(s); return [...xs.slice(0, i + 1), { ...s, name: `${s.name} (copy)`, at: Date.now() }, ...xs.slice(i + 1)] })
+  // Only on request: replaces a save's contents with the current configuration. The name stays.
+  const overwrite = (s: Save<Result>) => setSaves((xs) => xs.map((x) => (x === s ? snapshot(s.name) : x)))
   const rename = (s: Save<Result>, name: string) => setSaves((xs) => xs.map((x) => (x === s ? { ...x, name } : x)))
   const remove = (s: Save<Result>) => setSaves((xs) => xs.filter((x) => x !== s))
   // A current configuration that matches no save is kept as a save first, so a reset loses nothing.
@@ -226,7 +228,7 @@ export function App() {
         <Games imported={imported} collection={config.collection} onChange={(collection) => setConfig((c) => ({ ...c, collection }))} onClose={closeEditor} />
       )}
       {editing === 'help' && <Help onClose={() => setEditing(null)} />}
-      {editing === 'saves' && <Saves saves={saves} same={same} onSave={save} onLoad={load} onCopy={copy} onRename={rename} onDelete={remove} onReset={resetAll} onClose={() => setEditing(null)} />}
+      {editing === 'saves' && <Saves saves={saves} same={same} onSave={save} onLoad={load} onCopy={copy} onOverwrite={overwrite} onRename={rename} onDelete={remove} onReset={resetAll} onClose={() => setEditing(null)} />}
       {editing === 'shelves' && (
         <Shelves shelf={config.shelf} onChange={(shelf) => setConfig((c) => ({ ...c, shelf }))} onClose={closeEditor} />
       )}

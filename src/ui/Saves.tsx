@@ -4,12 +4,12 @@ import type { Save } from './config'
 
 /**
  * The current configuration (the page), named saves of it, and a reset of everything.
- * Saves never change: Save adds a new one, and Load copies one into the current configuration.
+ * A save changes only on request: Save adds a new one, "Overwrite" replaces one, and Load copies one into the current configuration.
  * The reset asks for a second click.
  */
-export function Saves<R>({ saves, same, onSave, onLoad, onCopy, onRename, onDelete, onReset, onClose }: {
+export function Saves<R>({ saves, same, onSave, onLoad, onCopy, onOverwrite, onRename, onDelete, onReset, onClose }: {
   saves: Save<R>[]; same: (s: Save<R>) => boolean
-  onSave: (name: string) => void; onLoad: (s: Save<R>) => void; onCopy: (s: Save<R>) => void; onRename: (s: Save<R>, name: string) => void; onDelete: (s: Save<R>) => void
+  onSave: (name: string) => void; onLoad: (s: Save<R>) => void; onCopy: (s: Save<R>) => void; onOverwrite: (s: Save<R>) => void; onRename: (s: Save<R>, name: string) => void; onDelete: (s: Save<R>) => void
   onReset: () => void; onClose: () => void
 }) {
   const [name, setName] = useState('')
@@ -23,7 +23,7 @@ export function Saves<R>({ saves, same, onSave, onLoad, onCopy, onRename, onDele
   const twice = (id: string, act: () => void) => () => { if (armed === id) { setArmed(null); act() } else setArmed(id) }
   return (
     <Dialog title="Saves" className="narrow saves" onClose={onClose}>
-      <p className="hint">The current configuration is what you see: your games, shelves, settings and plan. It keeps every change. A save is a copy of it that never changes. Load copies a save back into the current configuration. Saves stay in this browser.</p>
+      <p className="hint">The current configuration is what you see: your games, shelves, settings and plan. It keeps every change. A save is a copy of it that changes only when you click "Overwrite". Load copies a save back into the current configuration. Saves stay in this browser.</p>
       <form className="save-list current" onSubmit={(e) => { e.preventDefault(); onSave(name.trim() || `Save ${n}`); setName('') }}>
         <span className="name">Current configuration</span>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder={`Save ${n}`} aria-label="Name of the save" />
@@ -40,6 +40,7 @@ export function Saves<R>({ saves, same, onSave, onLoad, onCopy, onRename, onDele
                 : <span className="name" title="Click to rename" onClick={() => setRenaming(s.at)}>{s.name}{same(s) && <span className="when"> · same as current</span>}</span>}
               <span className="when">{new Date(s.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>
               <button onClick={() => onLoad(s)} disabled={same(s)}>Load</button>
+              <button onClick={() => onOverwrite(s)} disabled={same(s)} title="Replace this save with the current configuration">Overwrite</button>
               <button onClick={() => onCopy(s)}>Copy</button>
               <button onClick={() => onDelete(s)}>Delete</button>
             </li>
