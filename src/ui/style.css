@@ -83,7 +83,7 @@ button.primary:hover { background: #8b96a6; color: #fff; box-shadow: 0 0 16px rg
 .view3d .stats dt { color: var(--muted); }
 .view3d .stats dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.top .help { width: 26px; height: 26px; padding: 0; border-radius: 50%; flex: none; }
+.top .help { width: 26px; height: 26px; padding: 0; border-radius: 50%; flex: none; margin: -8px -6px 0 0; }
 .dialog.narrow { width: min(680px, 95vw); }
 .dialog .prose { font-size: 14px; line-height: 1.6; }
 .dialog .prose h3 { margin: 28px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
