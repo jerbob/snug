@@ -12,11 +12,8 @@ export function rng(seed: number) {
   }
 }
 
-/** Main cubes in shelf order, then the overflow cube. */
-export const fillOrder = (shelf: Shelf) => [
-  ...shelf.cubes.filter((c) => c.id !== shelf.overflowCubeId),
-  ...shelf.cubes.filter((c) => c.id === shelf.overflowCubeId),
-]
+/** The cubes in the order they fill: shelf order. */
+export const fillOrder = (shelf: Shelf) => shelf.cubes
 
 /** The lowest valid position of a box in one orientation, then the leftmost, or null. */
 function firstPosition(cube: Cube, inCube: Placed[], game: Game, o: Orientation, rules: Rules): Placed | null {
@@ -221,13 +218,13 @@ function sortedByRule<T extends { top: number }>(piles: T[], side: number): T[] 
 
 /**
  * Every game must fit on the shelves, so this runs after every algorithm. Each unplaced game goes to:
- * 1. the first gap in the front row: the overflow cube first, then the other cubes;
+ * 1. the first gap in the front row of a cube, in shelf order;
  * 2. else the back row of a cube, behind its deepest front box, where it does not show.
  */
 export function placeLeftovers(layout: Layout, shelf: Shelf, games: Game[], rules: Rules): Layout {
   if (!layout.unplaced.length) return layout
   const gameById = new Map(games.map((g) => [g.id, g]))
-  const cubes = [...shelf.cubes].sort((a, b) => Number(b.id === shelf.overflowCubeId) - Number(a.id === shelf.overflowCubeId))
+  const cubes = shelf.cubes
   const placed = [...layout.placed]
   const unplaced: Layout['unplaced'] = []
   for (const u of layout.unplaced) {
@@ -368,13 +365,13 @@ export const annealing: Pack = ({ games, shelf, rules, seed, iterations, tidy, w
 
 /**
  * Simulated annealing over the contents of each cube. Each cube keeps its own list of games.
- * A game that does not fit its cube goes to the overflow cube.
+ * A game that does not fit its cube goes to the last cube.
  */
 export const annealCubes: Pack = (input) => {
   const { games, shelf, rules, seed, iterations, tidy, weights, onProgress } = input
   const rand = rng(seed)
   const cubes = fillOrder(shelf)
-  const overflowId = shelf.overflowCubeId
+  const overflowId = cubes[cubes.length - 1].id
   const gameById = new Map(games.map((g) => [g.id, g]))
   const all = new Map(games.map((g) => [g.id, orientations(g.dims)]))
   const pick = <T,>(xs: T[]) => xs[Math.floor(rand() * xs.length)]

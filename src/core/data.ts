@@ -22,19 +22,17 @@ export interface ShelfConfig {
   units: Unit[]
   /** Height of the stand under the bottom unit of each stack, in cm. 0: on the floor. */
   standHeight: number
-  overflowCubeId: string
   /** Gap between the back of the shelves and the wall, in cm. Boxes may stick out into it. */
   wallGap: number
 }
 
-/** A 1x2 Kallax on top of a 2x4 Kallax (2 columns, 4 rows), on a 21 cm Kallax stand. The overflow cube is bottom right. */
+/** A 1x2 Kallax on top of a 2x4 Kallax (2 columns, 4 rows), on a 21 cm Kallax stand. */
 export const DEFAULT_SHELF: ShelfConfig = {
   units: [
     { id: 'top', name: 'Kallax 1×2', rows: 1, cols: 2, cube: KALLAX, stack: 0 },
     { id: 'main', name: 'Kallax 2×4', rows: 4, cols: 2, cube: KALLAX, stack: 0 },
   ],
   standHeight: 21,
-  overflowCubeId: 'main-r4c2',
   wallGap: 2.6, // measured
 }
 
@@ -47,9 +45,7 @@ export function buildShelf(c: ShelfConfig): Shelf {
       const row = Math.floor(i / unit.cols), col = i % unit.cols
       return { id: cubeId(unit.id, row, col), unitId: unit.id, row, col, ...unit.cube }
     }))
-  // A removed or resized unit can take the overflow cube with it. Then use the last cube.
-  const overflowCubeId = cubes.some((x) => x.id === c.overflowCubeId) ? c.overflowCubeId : cubes[cubes.length - 1].id
-  return { units: c.units, cubes, overflowCubeId, standHeight: c.standHeight }
+  return { units: c.units, cubes, standHeight: c.standHeight }
 }
 
 export const myShelf = () => buildShelf(DEFAULT_SHELF)

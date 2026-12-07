@@ -102,7 +102,7 @@ describe('gap shape', () => {
 })
 
 describe('score', () => {
-  const main = shelf.cubes.find((c) => c.id !== shelf.overflowCubeId)!
+  const main = shelf.cubes[0]
   const big = (z?: number): Placed => ({ gameId: 'big', cubeId: main.id, x: 0, y: 0, w: main.w, h: main.h, d: 7, z })
   const at = (n: number, z?: number): Placed => ({ gameId: `g${n}`, cubeId: main.id, x: n * (main.w / 3), y: 0, w: main.w / 3, h: main.h, d: 7, z })
 
@@ -124,16 +124,14 @@ describe('score', () => {
 })
 
 describe('setup', () => {
-  it('builds the default shelf: 10 Kallax cubes, overflow bottom right', () => {
+  it('builds the default shelf: 10 Kallax cubes', () => {
     expect(myShelf().cubes.map((c) => c.id)).toEqual(['top-r1c1', 'top-r1c2', 'main-r1c1', 'main-r1c2', 'main-r2c1', 'main-r2c2', 'main-r3c1', 'main-r3c2', 'main-r4c1', 'main-r4c2'])
-    expect(myShelf().overflowCubeId).toBe('main-r4c2')
   })
 
-  it('adds a unit with its own cube size, and falls back to the last cube when the overflow cube is gone', () => {
-    const s = buildShelf({ ...DEFAULT_SHELF, overflowCubeId: 'gone', units: [...DEFAULT_SHELF.units, { id: 'x', name: 'Small', rows: 1, cols: 1, cube: { ...KALLAX, w: 20 }, stack: 1 }] })
+  it('adds a unit with its own cube size', () => {
+    const s = buildShelf({ ...DEFAULT_SHELF, units: [...DEFAULT_SHELF.units, { id: 'x', name: 'Small', rows: 1, cols: 1, cube: { ...KALLAX, w: 20 }, stack: 1 }] })
     expect(s.cubes).toHaveLength(11)
     expect(s.cubes[10]).toMatchObject({ id: 'x-r1c1', w: 20 })
-    expect(s.overflowCubeId).toBe('x-r1c1')
   })
 
   it('applies edits, excludes by default list, and adds custom games', () => {

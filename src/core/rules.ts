@@ -197,10 +197,10 @@ export function score(layout: Layout, shelf: Shelf, games: Game[], tidy = 0.01, 
     fills[cube.id] = boxes.reduce((a, b) => a + b.w * b.h, 0) / (cube.w * cube.h)
     extraCorners[cube.id] = Math.max(0, gapCorners(cube, boxes) - 4)
     shown[cube.id] = boxes.length
-    const few = cube.id === shelf.overflowCubeId ? 0 : Math.max(0, w.minShown - boxes.length)
+    const few = Math.max(0, w.minShown - boxes.length)
     quality[cube.id] = fills[cube.id] - tidy * extraCorners[cube.id] - w.few * few
   }
-  const main = shelf.cubes.filter((c) => c.id !== shelf.overflowCubeId).map((c) => c.id)
+  const main = shelf.cubes.map((c) => c.id)
   const min = (r: Record<string, number>) => Math.min(...main.map((id) => r[id]))
   const avg = (r: Record<string, number>) => main.reduce((a, id) => a + r[id], 0) / main.length
 

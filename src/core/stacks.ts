@@ -1,4 +1,3 @@
-import { arrangeOverflow } from './overflow'
 import { fillOrder, placeInCube, placeLeftovers, rng, shortOutside } from './pack'
 import { checkBox, fitsEmptyCube, orientations, score } from './rules'
 import type { Cube, Game, Layout, Orientation, Pack, Placed, Rules } from './types'
@@ -78,7 +77,7 @@ function buildCube(
 /**
  * A good start for the search. Fills each cube from left to right with the denser of two columns:
  * a row of standing boxes of nearly the same height, or a pile of flat boxes that narrows upward.
- * Games that do not fit go into the last main cube, so that they spill into the overflow cube.
+ * Games that do not fit go into the last cube. The search moves them from there.
  */
 function constructiveStart(main: Cube[], games: Game[], rules: Rules) {
   const cubes = new Map(main.map((c) => [c.id, [] as Column[]]))
@@ -145,8 +144,7 @@ export const stacks: Pack = ({ games, shelf, rules, seed, iterations, tidy, weig
   const pickOne = <T,>(xs: T[]) => xs[Math.floor(rand() * xs.length)]
   const gameById = new Map(games.map((g) => [g.id, g]))
   const cubes = fillOrder(shelf)
-  const main = cubes.filter((c) => c.id !== shelf.overflowCubeId)
-  const overflow = cubes.find((c) => c.id === shelf.overflowCubeId)!
+  const main = cubes
 
   interface State { cubes: Map<string, Column[]>; pref: Map<string, number> }
 
@@ -161,14 +159,7 @@ export const stacks: Pack = ({ games, shelf, rules, seed, iterations, tidy, weig
       layout.placed.push(...r.placed)
       spill.push(...r.spill)
     }
-    // The rest goes in the overflow cube, at the lowest free spot.
-    const inOverflow: Placed[] = []
-    for (const id of spill) {
-      const g = gameById.get(id)!
-      const p = placeInCube(overflow, inOverflow, g, orientations(g.dims), rules)
-      if (p) { inOverflow.push(p); layout.placed.push(p) }
-      else layout.unplaced.push({ gameId: id, reason: 'no room left' })
-    }
+    for (const id of spill) layout.unplaced.push({ gameId: id, reason: 'no room left' })
     // Anything still left goes into gaps in the main cubes: every game must fit.
     // Shorter piles to the outer side here too, so that the search scores the layout as it will look.
     return shortOutside(placeLeftovers(layout, shelf, games, rules), shelf, rules)
@@ -240,6 +231,5 @@ export const stacks: Pack = ({ games, shelf, rules, seed, iterations, tidy, weig
     }
     if (onProgress && i % 50 === 0) onProgress(i, best.layout)
   }
-  // The main cubes are done. Now tidy the overflow cube on its own.
-  return arrangeOverflow(best.layout, shelf, games, rules, seed, tidy)
+  return best.layout
 }
