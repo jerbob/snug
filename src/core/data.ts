@@ -101,7 +101,7 @@ export const MY_EDITS: Record<string, GameEdit> = {
 export interface CollectionConfig {
   edits: Record<string, GameEdit>
   added: (Game & { excluded?: boolean })[]
-  /** A collection that the user read from BGG (/api/bgg). Left out: the built-in collection, jerblob's. */
+  /** A collection that the user read from BGG (/api/bgg). Left out: the built-in collection, mine. */
   bgg?: { user: string; tsv: string; missing: string[] }
 }
 
