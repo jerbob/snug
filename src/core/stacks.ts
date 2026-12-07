@@ -138,6 +138,7 @@ function constructiveStart(main: Cube[], games: Game[], rules: Rules) {
   return { cubes, pref }
 }
 
+// The help window (src/ui/Help.tsx) explains this in plain English. When this changes, update it in the same commit.
 /** Annealing over columns of layers. Each layer is flat boxes or standing boxes side by side. */
 export const stacks: Pack = ({ games, shelf, rules, seed, iterations, tidy, onProgress }) => {
   const rand = rng(seed)

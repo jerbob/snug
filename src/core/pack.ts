@@ -59,6 +59,7 @@ const SHORTER = 0.5
 /** A pile within this much of the cube top is full. Between full piles, the one with the taller bottom box goes inside. */
 const FULL = 5
 
+// The help window (src/ui/Help.tsx) explains this in plain English. When this changes, update it in the same commit.
 /**
  * In a cube at the left or right side of its unit, shorter piles go to that outer side.
  * A pile is a box and everything that rests on it. This works on the cube floor, then on top of each box,
