@@ -93,7 +93,7 @@ export function shortOutside(layout: Layout, shelf: Shelf, rules: Rules, games?:
     // Bases: the floor (null), then every box that carries something, from the bottom up.
     for (const baseId of [null, ...[...front].sort((a, b) => a.y - b.y).map((p) => p.gameId)]) {
       if (baseId !== null && !carries(baseId)) continue
-      const next = reorderPiles(baseId, front, on, cube, side, rules)
+      const next = reorderPiles(baseId, front, on, cube, side, rules, family)
       if (next) { front = next; on = restsOn() }
     }
     if (family) front = familiesTogether(front, on, family, cube, rules)
@@ -126,10 +126,12 @@ function settle(front: Placed[], cube: Cube, rules: Rules): Placed[] {
 /**
  * Reorders the piles on one base (a box, or the floor when null). Null when nothing changes.
  * A pile is the boxes that rest on each other above the base: a box that rests on two boxes joins their piles.
- * The order with the fewest clearly-taller piles on the outer side wins. Among those, the fewest gap corners.
+ * The order with the fewest clearly-taller piles on the outer side wins. Among those, the most boxes of one family
+ * (a base game and its expansions) that touch, then the bottom-box rule for full piles, then the fewest slots.
  */
 function reorderPiles(
   baseId: string | null, front: Placed[], on: Map<string, (string | null)[]>, cube: Cube, side: number, rules: Rules,
+  family?: Map<string, string>,
 ): Placed[] | null {
   // Everything above the base.
   const above = new Set<string>()
@@ -151,12 +153,17 @@ function reorderPiles(
     // How tall the pile looks. A full pile counts as taller than any other, then by its bottom box:
     // a tall standing box beside a full pile of flat boxes goes inside.
     const foot = Math.max(...boxes.filter((o) => on.get(o.gameId)!.includes(baseId)).map((o) => o.h))
-    return { boxes, lo: Math.min(...boxes.map((o) => o.x)), hi: Math.max(...boxes.map((o) => o.x + o.w)), top: top >= FULL * cube.h ? cube.h + foot : top }
+    const full = top >= FULL * cube.h
+    return { boxes, lo: Math.min(...boxes.map((o) => o.x)), hi: Math.max(...boxes.map((o) => o.x + o.w)), top: full ? cube.h : top, foot: full ? foot : 0, rank: full ? cube.h + foot : top }
   }).sort((a, b) => a.lo - b.lo)
   if (!piles.length || piles.some((p, i) => i && p.lo < piles[i - 1].hi - 1e-6)) return null // piles that reach over each other
 
   type Pile = (typeof piles)[number]
-  const wrong = (order: Pile[]) => !side ? 0 : order.reduce((n, l, i) => n + order.slice(i + 1).filter((r) => side * (r.top - l.top) > SHORTER).length, 0)
+  const outside = (key: 'top' | 'foot') => (order: Pile[]) =>
+    !side ? 0 : order.reduce((n, l, i) => n + order.slice(i + 1).filter((r) => side * (r[key] - l[key]) > SHORTER).length, 0)
+  // Shorter piles that are not on the outer side. Then, between full piles, a taller bottom box on the outer side:
+  // it counts less than a family that touches.
+  const wrong = outside('top'), wrongFoot = outside('foot')
   // Line the piles up on one side of the base: 1 left, -1 right, 0 centered.
   const base = front.find((o) => o.gameId === baseId)
   const [lo, hi] = base ? [base.x, base.x + base.w] : [0, cube.w]
@@ -173,14 +180,20 @@ function reorderPiles(
   const orders = piles.length <= 5 ? permutations(piles) : [sortedByRule(piles, side)]
   // Best: the fewest clearly-taller piles on the outer side, then the fewest slots between boxes.
   // The current order and the inner side come first, so they win ties.
-  let best: { wrong: number; slots: number; front: Placed[] } | null = null
+  // Families count only when the cube holds two boxes of one family.
+  const fams = family && front.map((o) => family.get(o.gameId) ?? o.gameId)
+  const together = fams && new Set(fams).size < fams.length ? (next: Placed[]) => familyPairs(next, family!) : () => 0
+  // Best: the fewest shorter piles inside, then the most family contacts, then the fewest taller bottom boxes
+  // outside, then the fewest slots. The current order and the inner side come first, so they win ties.
+  let best: { key: number[]; front: Placed[] } | null = null
+  const beats = (a: number[], b: number[]) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false }
   for (const order of orders) {
-    const w = wrong(order)
-    if (best && w > best.wrong) continue
+    const w = wrong(order), wf = wrongFoot(order)
+    if (best && w > best.key[0]) continue
     for (const align of aligns) {
       const next = lay(order, align)
-      const n = slots(next)
-      if ((!best || w < best.wrong || n < best.slots) && !next.some((o) => checkBox(o, next, cube, rules))) best = { wrong: w, slots: n, front: next }
+      const key = [w, -together(next), wf, slots(next)]
+      if ((!best || beats(key, best.key)) && !next.some((o) => checkBox(o, next, cube, rules))) best = { key, front: next }
     }
   }
   return best && best.front.some((o, i) => Math.abs(o.x - front[i].x) > 1e-6) ? best.front : null
@@ -200,9 +213,15 @@ function touch(a: Placed, b: Placed): boolean {
  * The run keeps its height, so the boxes above it stay where they are. Each box keeps its left edge.
  * An order that breaks a rule is skipped. Ties keep the current order.
  */
+/** Pairs of boxes of one family that touch. */
+function familyPairs(boxes: Placed[], family: Map<string, string>): number {
+  const fam = (p: Placed) => family.get(p.gameId) ?? p.gameId
+  return boxes.reduce((n, a, i) => n + boxes.slice(i + 1).filter((b) => fam(a) === fam(b) && touch(a, b)).length, 0)
+}
+
 function familiesTogether(front: Placed[], on: Map<string, (string | null)[]>, family: Map<string, string>, cube: Cube, rules: Rules): Placed[] {
   const fam = (p: Placed) => family.get(p.gameId) ?? p.gameId
-  const pairs = (boxes: Placed[]) => boxes.reduce((n, a, i) => n + boxes.slice(i + 1).filter((b) => fam(a) === fam(b) && touch(a, b)).length, 0)
+  const pairs = (boxes: Placed[]) => familyPairs(boxes, family)
   // A family of one game has nothing to join.
   const counts = new Map<string, number>()
   for (const p of front) counts.set(fam(p), (counts.get(fam(p)) ?? 0) + 1)
@@ -258,12 +277,12 @@ function permutations<T>(xs: T[]): T[][] {
 }
 
 /** Swaps neighbors until no pile is clearly taller than the one on its inner side. */
-function sortedByRule<T extends { top: number }>(piles: T[], side: number): T[] {
+function sortedByRule<T extends { rank: number }>(piles: T[], side: number): T[] {
   const order = [...piles]
   for (let swapped = true; swapped;) {
     swapped = false
     for (let i = 0; i + 1 < order.length; i++)
-      if (side * (order[i + 1].top - order[i].top) > SHORTER) { [order[i], order[i + 1]] = [order[i + 1], order[i]]; swapped = true }
+      if (side * (order[i + 1].rank - order[i].rank) > SHORTER) { [order[i], order[i + 1]] = [order[i + 1], order[i]]; swapped = true }
   }
   return order
 }

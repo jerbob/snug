@@ -231,8 +231,8 @@ button.primary.stale:hover { background: #4ea56b; box-shadow: 0 0 22px rgb(78 16
 /* Find a game: top left of the 3D view. Each result links to its game, like the scores box. */
 .view3d .search { position: absolute; left: 12px; top: 12px; width: min(280px, 40%); display: flex; flex-direction: column; gap: 6px; }
 .view3d .search-open { align-self: flex-start; width: 30px; height: 30px; padding: 0; display: grid; place-items: center; background: var(--panel); }
-.view3d .search input { width: 100%; background: var(--panel); }
-.view3d .search ul { list-style: none; margin: 0; padding: 8px 12px; border-radius: 6px; background: var(--panel); font-size: 12px; display: flex; flex-direction: column; gap: 4px; max-height: 50vh; overflow: auto; }
+.view3d .search input { width: 100%; background: var(--panel); outline: none; }
+.view3d .search ul { list-style: none; margin: 0; padding: 8px 12px; border-radius: 6px; background: var(--panel); font-size: 12px; display: flex; flex-direction: column; gap: 9px; max-height: 50vh; overflow: auto; }
 .view3d .search .muted { color: var(--muted); }
 /* In a cube view, "Whole shelf" takes the top left: the find box goes under it. */
 .view3d:has(.back) .search { top: 56px; }

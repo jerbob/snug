@@ -172,6 +172,28 @@ describe('shortOutside', () => {
     expect(validate({ placed: out, unplaced: [] }, shelf, rules)).toEqual([])
   })
 
+  it('between piles of the same height, puts the order where a family touches first', () => {
+    // The screenshot: Riverfolk (a Root expansion) stands beside Quoridor. On Quoridor: Onitama, then Root with
+    // Tiny Epic Mechs across it. Both piles reach 29 cm, so only the family decides: Root goes next to Riverfolk.
+    const id = 'main-r1c2'
+    const placed: Placed[] = [
+      { gameId: 'riverfolk', cubeId: id, x: 0, y: 0, w: 5, h: 29, d: 22 },
+      { gameId: 'quoridor', cubeId: id, x: 5, y: 0, w: 27, h: 6, d: 27 },
+      { gameId: 'onitama', cubeId: id, x: 5, y: 6, w: 8, h: 23, d: 20 },
+      { gameId: 'root', cubeId: id, x: 13, y: 6, w: 7, h: 20, d: 22 },
+      { gameId: 'mechs', cubeId: id, x: 13, y: 26, w: 7, h: 3, d: 12 },
+    ]
+    const games = [
+      { id: 'root', name: 'Root', dims: [22, 20, 7] }, { id: 'riverfolk', name: 'Riverfolk', dims: [22, 29, 5], baseId: 'root' },
+      { id: 'quoridor', name: 'Quoridor', dims: [27, 27, 6] }, { id: 'onitama', name: 'Onitama', dims: [8, 23, 20] }, { id: 'mechs', name: 'Mechs', dims: [7, 3, 12] },
+    ] as Game[]
+    const out = shortOutside({ placed, unplaced: [] }, shelf, rules, games).placed
+    const at = (g: string) => out.find((p) => p.gameId === g)!
+    const [r, f] = [at('root'), at('riverfolk')]
+    expect(Math.abs(r.x - (f.x + f.w)) < 0.1 || Math.abs(f.x - (r.x + r.w)) < 0.1).toBe(true)
+    expect(validate({ placed: out, unplaced: [] }, shelf, rules)).toEqual([])
+  })
+
   it('puts an expansion next to its base game in a stack of flat boxes', () => {
     // The stack in the screenshot, bottom up: Dunwich (an Arkham expansion), Arcs, Arkham, Children of Blood (Arkham).
     const id = 'main-r1c2'
