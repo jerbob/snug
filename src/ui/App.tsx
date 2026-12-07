@@ -181,6 +181,8 @@ export function App() {
   useEffect(() => { if (find === null) setHover(null) }, [find === null])
   return (
     <main className="app">
+      {/* For search engines and screen readers: the page's main heading. */}
+      <h1 className="sr-only">Snug: board game shelf planner</h1>
       {running && <progress className="progress" value={result?.progress ?? 0} aria-label="Progress" />}
       <div className="stage">
         {result && (
