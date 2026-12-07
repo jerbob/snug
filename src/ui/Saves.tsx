@@ -5,7 +5,7 @@ import type { Save } from './config'
 /**
  * The current configuration (the page), named saves of it, and a reset of everything.
  * Saves never change: Save adds a new one, and Load copies one into the current configuration.
- * Deletes and the reset ask for a second click.
+ * The reset asks for a second click.
  */
 export function Saves<R>({ saves, same, onSave, onLoad, onCopy, onRename, onDelete, onReset, onClose }: {
   saves: Save<R>[]; same: (s: Save<R>) => boolean
@@ -41,7 +41,7 @@ export function Saves<R>({ saves, same, onSave, onLoad, onCopy, onRename, onDele
               <span className="when">{new Date(s.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>
               <button onClick={() => onLoad(s)} disabled={same(s)}>Load</button>
               <button onClick={() => onCopy(s)}>Copy</button>
-              <button onClick={twice(`del-${s.at}`, () => onDelete(s))}>{armed === `del-${s.at}` ? 'Sure?' : 'Delete'}</button>
+              <button onClick={() => onDelete(s)}>Delete</button>
             </li>
           ))}</ul>
         : <p className="hint">No saves yet.</p>}
