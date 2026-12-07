@@ -67,11 +67,21 @@ export function App() {
   const settingsKey = canonical({ config, tuning: { ...t, seed: 0, iterations: 0 } })
   // The plan on the screen is out of date: the settings changed since it was made. Generate turns green.
   const stale = !running && !!result?.key && result.key !== settingsKey
-  // The games and shelves that made the plan on the screen, from its key, so an old plan still draws right
-  // after the shelves change. A plan in progress follows the current settings.
+  // The games and shelves that made the plan on the screen, from its key: they name the games in the plan,
+  // and show which cubes changed since. A plan in progress follows the current settings.
   const shownConfig: Config = useMemo(() => (result?.key ? JSON.parse(result.key).config : config), [result?.key, config])
   const shownShelf = useMemo(() => buildShelf(shownConfig.shelf), [shownConfig.shelf])
-  const shownRules = useMemo(() => ({ ...rules, ...rulesFor(shownConfig.shelf), minSupport: rules.minSupport, minSupportVolume: rules.minSupportVolume }), [rules, shownConfig.shelf])
+  // The 3D view always draws the current shelves. A cube keeps its games from the plan while it still exists
+  // at the same size. New or resized cubes stay empty until Generate.
+  const shownLayout = useMemo(() => {
+    if (!result) return null
+    const now = new Map(shelf.cubes.map((c) => [c.id, c]))
+    const kept = (id: string) => {
+      const a = now.get(id), b = shownShelf.cubes.find((c) => c.id === id)
+      return !!a && !!b && a.w === b.w && a.h === b.h && a.d === b.d
+    }
+    return { ...result.layout, placed: result.layout.placed.filter((p) => kept(p.cubeId)) }
+  }, [result, shelf, shownShelf])
   const shownGameById = useMemo(() => new Map(applyCollection(imported, shownConfig.collection).map((g) => [g.id, g])), [shownConfig.collection])
 
   const stop = () => { workers.current.forEach((w) => w.terminate()); workers.current = []; setRunning(false) }
@@ -140,7 +150,7 @@ export function App() {
       {running && <progress className="progress" value={result?.progress ?? 0} aria-label="Progress" />}
       <div className="stage">
         {result && (
-          <View3D shelf={shownShelf} layout={result.layout} rules={shownRules} gameById={shownGameById} progress={running ? result?.progress ?? 0 : undefined} picked={view.cube} reveal={view.game} peek={hover} onPick={(cube, game = null) => setView({ cube, game })}>
+          <View3D shelf={shelf} layout={shownLayout!} rules={rules} gameById={shownGameById} progress={running ? result?.progress ?? 0 : undefined} picked={view.cube} reveal={view.game} peek={hover} onPick={(cube, game = null) => setView({ cube, game })}>
             {s && (
               <dl className="stats">
                 <dt>{to(worst, 'Worst cube')}</dt><dd>{to(worst, pct(s.minFill))}</dd>
