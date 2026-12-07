@@ -1,4 +1,4 @@
-import { backCube, checkBox, fitsEmptyCube, frontRow, orientations, score, supporters } from './rules'
+import { backCube, checkBox, fitsEmptyCube, frontRow, orientations, gapCorners, score, supporters } from './rules'
 import type { Cube, Game, Layout, Orientation, Pack, PackInput, Placed, Rules, Shelf } from './types'
 
 /** Seeded random numbers (mulberry32), so that runs repeat. */
@@ -63,17 +63,37 @@ const SHORTER = 1
  * so a short box that stands on a flat box also moves outward. Piles move flush to the inner side.
  * Middle cubes, and units one cube wide, keep their order. A move that breaks a rule is undone.
  */
+// ponytail: one cache for all runs, emptied when full; key by shelf and rules too if they change during a run.
+const arranged = new Map<string, Placed[]>()
+
 export function shortOutside(layout: Layout, shelf: Shelf, rules: Rules): Layout {
   const placed = [...layout.placed]
+  const put = (boxes: Placed[]) => { for (const p of boxes) placed[placed.findIndex((q) => q.gameId === p.gameId)] = p }
   for (const cube of shelf.cubes) {
     const cols = shelf.units.find((u) => u.id === cube.unitId)?.cols ?? 1
-    const side = cols < 2 ? 0 : cube.col === 0 ? -1 : cube.col === cols - 1 ? 1 : 0 // -1: the outer side is left
-    if (!side) continue
-    let front = settle(placed.filter((p) => p.cubeId === cube.id && !p.z), cube, rules)
-    // Bases: the floor (null), then every box from the bottom up.
-    for (const baseId of [null, ...[...front].sort((a, b) => a.y - b.y).map((p) => p.gameId)])
-      front = reorderPiles(baseId, front, cube, side, rules) ?? front
-    for (const p of front) placed[placed.findIndex((q) => q.gameId === p.gameId)] = p
+    // -1: the outer side is left. 0: no outer side (a middle cube, or a unit one cube wide): center the piles.
+    const side = cols < 2 ? 0 : cube.col === 0 ? -1 : cube.col === cols - 1 ? 1 : 0
+    let front = placed.filter((p) => p.cubeId === cube.id && !p.z)
+    // One search step changes one or two cubes: reuse the result for a cube whose boxes did not change.
+    const key = `${cube.w},${cube.h},${cube.d},${side},${rules.heightTol}|` + front.map((p) => `${p.gameId},${p.x},${p.y},${p.w},${p.h},${p.d}`).join(';')
+    const hit = arranged.get(key)
+    if (hit) { put(hit); continue }
+
+    front = settle(front, cube, rules)
+    // What each box rests on. Moves keep this, so it is worked out again only after a move.
+    const restsOn = () => new Map(front.map((b) => [b.gameId, b.y <= 1e-6 ? [null as string | null] : supporters(b, front, rules).map((s) => s.gameId)]))
+    let on = restsOn()
+    const carries = (id: string) => [...on.values()].some((ss) => ss.includes(id))
+    // Bases: the floor (null), then every box that carries something, from the bottom up.
+    for (const baseId of [null, ...[...front].sort((a, b) => a.y - b.y).map((p) => p.gameId)]) {
+      if (baseId !== null && !carries(baseId)) continue
+      const next = reorderPiles(baseId, front, on, cube, side, rules)
+      if (next) { front = next; on = restsOn() }
+    }
+    front = slideTops(front, cube, rules)
+    if (arranged.size > 20000) arranged.clear()
+    arranged.set(key, front.map((p) => ({ ...p, cubeId: cube.id })))
+    put(front)
   }
   return { ...layout, placed }
 }
@@ -96,44 +116,99 @@ function settle(front: Placed[], cube: Cube, rules: Rules): Placed[] {
   return front
 }
 
-/** Reorders the piles that rest only on one base (a box, or the floor when null). Null when nothing can move. */
-function reorderPiles(baseId: string | null, front: Placed[], cube: Cube, side: number, rules: Rules): Placed[] | null {
-  const on = new Map(front.map((b) => [b.gameId, b.y <= 1e-6 ? [null] : supporters(b, front, rules).map((s) => s.gameId)]))
-  const piles = front.filter((b) => on.get(b.gameId)!.length === 1 && on.get(b.gameId)![0] === baseId).map((b) => {
-    const pile = new Set([b.gameId])
-    for (let grew = true; grew;) {
-      grew = false
-      for (const o of front)
-        if (!pile.has(o.gameId) && on.get(o.gameId)!.some((s) => s !== null && pile.has(s))) { pile.add(o.gameId); grew = true }
-    }
-    const boxes = front.filter((o) => pile.has(o.gameId))
-    return { boxes, lo: Math.min(...boxes.map((o) => o.x)), hi: Math.max(...boxes.map((o) => o.x + o.w)), top: Math.max(...boxes.map((o) => o.y + o.h)) }
-  }).sort((a, b) => a.lo - b.lo)
-  if (piles.length < 2) return null
-  // A box that also rests outside its pile, or piles that reach over each other, would come apart: leave them.
-  const inPiles = piles.flatMap((p) => p.boxes)
-  if (new Set(inPiles.map((o) => o.gameId)).size !== inPiles.length) return null
-  if (inPiles.some((o) => on.get(o.gameId)!.some((s) => s !== baseId && !inPiles.some((q) => q.gameId === s)))) return null
-  if (piles.some((p, i) => i && p.lo < piles[i - 1].hi - 1e-6)) return null
 
-  // Swap neighbors until no pile is clearly taller than the one on its inner side.
+/**
+ * Reorders the piles on one base (a box, or the floor when null). Null when nothing changes.
+ * A pile is the boxes that rest on each other above the base: a box that rests on two boxes joins their piles.
+ * The order with the fewest clearly-taller piles on the outer side wins. Among those, the fewest gap corners.
+ */
+function reorderPiles(
+  baseId: string | null, front: Placed[], on: Map<string, (string | null)[]>, cube: Cube, side: number, rules: Rules,
+): Placed[] | null {
+  // Everything above the base.
+  const above = new Set<string>()
+  for (let grew = true; grew;) {
+    grew = false
+    for (const o of front)
+      if (!above.has(o.gameId) && on.get(o.gameId)!.some((s) => s === baseId || (s !== null && above.has(s)))) { above.add(o.gameId); grew = true }
+  }
+  // A box that also rests on something outside would come apart: leave this base.
+  if ([...above].some((id) => on.get(id)!.some((s) => s !== baseId && !(s !== null && above.has(s))))) return null
+  // Join boxes that rest on each other into piles.
+  const root = new Map([...above].map((id) => [id, id]))
+  const find = (id: string): string => (root.get(id) === id ? id : find(root.get(id)!))
+  for (const id of above) for (const s of on.get(id)!) if (s !== null && above.has(s)) root.set(find(id), find(s))
+  const groups = new Map<string, Placed[]>()
+  for (const o of front) if (above.has(o.gameId)) groups.set(find(o.gameId), [...(groups.get(find(o.gameId)) ?? []), o])
+  const piles = [...groups.values()].map((boxes) => ({
+    boxes, lo: Math.min(...boxes.map((o) => o.x)), hi: Math.max(...boxes.map((o) => o.x + o.w)), top: Math.max(...boxes.map((o) => o.y + o.h)),
+  })).sort((a, b) => a.lo - b.lo)
+  if (!piles.length || piles.some((p, i) => i && p.lo < piles[i - 1].hi - 1e-6)) return null // piles that reach over each other
+
+  type Pile = (typeof piles)[number]
+  const wrong = (order: Pile[]) => !side ? 0 : order.reduce((n, l, i) => n + order.slice(i + 1).filter((r) => side * (r.top - l.top) > SHORTER).length, 0)
+  // Flush to the inner edge of the base, the side toward the middle of the unit, or centered when there is no outer side.
+  const base = front.find((o) => o.gameId === baseId)
+  const [lo, hi] = base ? [base.x, base.x + base.w] : [0, cube.w]
+  const total = piles.reduce((a, p) => a + p.hi - p.lo, 0)
+  const lay = (order: Pile[]) => {
+    let x = side === 1 ? lo : side === -1 ? hi - total : (lo + hi - total) / 2
+    const shift = new Map<string, number>()
+    for (const p of order) { for (const o of p.boxes) shift.set(o.gameId, x - p.lo); x += p.hi - p.lo }
+    return front.map((o) => (shift.has(o.gameId) ? { ...o, x: o.x + shift.get(o.gameId)! } : o))
+  }
+  // One pile: no order to choose. Move it only when it is not flush yet.
+  if (piles.length === 1) {
+    const next = lay(piles)
+    return next.every((o, i) => Math.abs(o.x - front[i].x) < 1e-6) || next.some((o) => checkBox(o, next, cube, rules)) ? null : next
+  }
+  // ponytail: every order up to 5 piles (120), else only the sorted order; enough for one cube.
+  const orders = piles.length <= 5 ? permutations(piles) : [sortedByRule(piles, side)]
+  // Score each order after its top boxes slide: a swap can pay off only once a top box moves against a neighbor.
+  // The current order comes first, so it wins ties.
+  let best: { wrong: number; corners: number; front: Placed[] } | null = null
+  for (const order of orders) {
+    const w = wrong(order)
+    if (best && w > best.wrong) continue
+    const next = slideTops(lay(order), cube, rules)
+    const c = gapCorners(cube, next)
+    if ((!best || w < best.wrong || c < best.corners) && !next.some((o) => checkBox(o, next, cube, rules))) best = { wrong: w, corners: c, front: next }
+  }
+  return best?.front ?? null
+}
+
+function permutations<T>(xs: T[]): T[][] {
+  if (xs.length < 2) return [xs]
+  return xs.flatMap((x, i) => permutations([...xs.slice(0, i), ...xs.slice(i + 1)]).map((rest) => [x, ...rest]))
+}
+
+/** Swaps neighbors until no pile is clearly taller than the one on its inner side. */
+function sortedByRule<T extends { top: number }>(piles: T[], side: number): T[] {
   const order = [...piles]
-  let moved = false
   for (let swapped = true; swapped;) {
     swapped = false
-    for (let i = 0; i + 1 < order.length; i++) {
-      const [l, r] = [order[i], order[i + 1]]
-      if (side * (r.top - l.top) > SHORTER) { order[i] = r; order[i + 1] = l; swapped = moved = true }
+    for (let i = 0; i + 1 < order.length; i++)
+      if (side * (order[i + 1].top - order[i].top) > SHORTER) { [order[i], order[i + 1]] = [order[i + 1], order[i]]; swapped = true }
+  }
+  return order
+}
+
+/** Slides each box that carries nothing to the end of its support with the fewest gap corners, for example flush against a neighbor. */
+function slideTops(front: Placed[], cube: Cube, rules: Rules): Placed[] {
+  for (const [i, b] of front.entries()) {
+    if (b.y <= 1e-6 || front.some((o) => supporters(o, front, rules).includes(b))) continue
+    const sups = supporters(b, front, rules)
+    const lo = Math.min(...sups.map((s) => s.x)), hi = Math.max(...sups.map((s) => s.x + s.w))
+    if (!sups.length || b.w > hi - lo) continue
+    let best = gapCorners(cube, front)
+    for (const x of [lo, hi - b.w]) {
+      if (Math.abs(x - b.x) < 1e-6) continue
+      const next = front.map((o, j) => (j === i ? { ...o, x } : o))
+      const c = gapCorners(cube, next)
+      if (c < best && !checkBox(next[i], next, cube, rules)) { best = c; front = next }
     }
   }
-  if (!moved) return null
-
-  // Flush to the inner side: from the left edge when the outer side is right, else from the right edge.
-  const shift = new Map<string, number>()
-  if (side === 1) { let x = piles[0].lo; for (const p of order) { for (const o of p.boxes) shift.set(o.gameId, x - p.lo); x += p.hi - p.lo } }
-  else { let x = piles[piles.length - 1].hi; for (const p of [...order].reverse()) { for (const o of p.boxes) shift.set(o.gameId, x - p.hi); x -= p.hi - p.lo } }
-  const next = front.map((o) => (shift.has(o.gameId) ? { ...o, x: o.x + shift.get(o.gameId)! } : o))
-  return next.some((o) => checkBox(o, next, cube, rules)) ? null : next
+  return front
 }
 
 /**

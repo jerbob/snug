@@ -175,6 +175,41 @@ describe('shortOutside', () => {
   })
 })
 
+describe('shortOutside on real cases', () => {
+  const run = (cubeId: string, boxes: [string, number, number, number, number, number][]) => {
+    const placed: Placed[] = boxes.map(([gameId, x, y, w, h, d]) => ({ gameId, cubeId, x, y, w, h, d }))
+    expect(validate({ placed, unplaced: [] }, shelf, rules)).toEqual([])
+    const out = shortOutside({ placed, unplaced: [] }, shelf, rules)
+    expect(validate(out, shelf, rules)).toEqual([])
+    return (g: string) => out.placed.find((p) => p.gameId === g)!.x
+  }
+
+  it('right cube: moves the Dunwich pile inward, joins piles that Focus bridges, and slides Deep Sea Adventure against Startups', () => {
+    const x = run('main-r1c2', [
+      ['drowned', 0, 0, 20, 20, 7.5], ['monikers', 0, 20, 11.1, 6.3, 10.1], ['startups', 0, 26.3, 11, 6.3, 3.4],
+      ['focus', 11.1, 20, 11.7, 4.1, 11.7], ['flip7', 11.1, 24.1, 10.5, 3.8, 10.5], ['courtisans', 11.1, 27.9, 10.5, 4.5, 10.5],
+      ['dunwichExp', 20, 0, 4, 20, 20], ['campaign', 24, 0, 8, 29.4, 25.3], ['deepSea', 24, 29.4, 6, 3.5, 11],
+    ])
+    expect([x('campaign'), x('deepSea'), x('drowned'), x('dunwichExp')]).toEqual([0, 2, 8, 28])
+  })
+
+  it('left cube: moves the short Just One to the left of the Quoridor pile', () => {
+    const x = run('main-r1c1', [
+      ['quoridor', 0, 0, 28, 6, 28], ['tsuro', 0, 6, 5.3, 24, 24], ['onitama', 5.3, 6, 9.5, 27, 9.5],
+      ['deepRegrets', 14.8, 6, 7, 27, 19], ['carcassonne', 21.8, 6, 6, 25, 20], ['justOne', 28, 0, 5, 23, 16],
+    ])
+    // Flush to the inner (right) wall: 0.5 cm free at the left wall. The boxes on Quoridor sit flush to its right edge.
+    ;[[x('justOne'), 0.5], [x('quoridor'), 5.5], [x('tsuro'), 5.7]].forEach(([got, want]) => expect(got).toBeCloseTo(want))
+  })
+
+  it('left cube: a pile of flat boxes lines up on the right, toward the middle of the unit', () => {
+    const x = run('main-r1c1', [
+      ['quacks', 0, 0, 30, 5, 30], ['mysterium', 0, 5, 29, 6, 29], ['terraforming', 0, 11, 28, 5, 28], ['castle', 0, 16, 24, 4, 24],
+    ])
+    for (const [g, w] of [['quacks', 30], ['mysterium', 29], ['terraforming', 28], ['castle', 24]] as const) expect(x(g) + w).toBeCloseTo(33.5)
+  })
+})
+
 describe('orientations', () => {
   it('removes duplicates and puts the largest front face first', () => {
     expect(orientations([10, 10, 10])).toHaveLength(1)
