@@ -37,6 +37,8 @@ export function App() {
   const [view, setView] = useState<{ cube: string | null; game: string | null }>({ cube: null, game: null })
   const showCube = (cube: string) => setView({ cube, game: null })
   const showGame = (game: string, cube: string) => setView({ cube, game })
+  // The game under the pointer in a link: the 3D view shows it while the pointer stays.
+  const [hover, setHover] = useState<string | null>(null)
 
   const all = useMemo(() => applyCollection(imported, config.collection), [config.collection])
   const games = useMemo(() => all.filter((g) => !g.excluded), [all])
@@ -83,13 +85,14 @@ export function App() {
   const fewest = cubeWith(s?.shown, s?.fewestShown)
   /** A link that opens a cube, and shows a game in it if there is one. A function, not a component, so links keep their elements. */
   const to = (cube: string | undefined, text: React.ReactNode, game?: string) =>
-    cube ? <a className="link" href={`#${cube}`} title={cube} onClick={(e) => { e.preventDefault(); if (game) showGame(game, cube); else showCube(cube) }}>{text}</a> : text
+    cube ? <a className="link" href={`#${cube}`} title={cube}
+      onMouseEnter={game ? () => setHover(game) : undefined} onMouseLeave={game ? () => setHover(null) : undefined} onClick={(e) => { e.preventDefault(); if (game) showGame(game, cube); else showCube(cube) }}>{text}</a> : text
   return (
     <main className="app">
       {running && <progress className="progress" value={result?.progress ?? 0} aria-label="Progress" />}
       <div className="stage">
         {result && (
-          <View3D shelf={shelf} layout={result.layout} rules={rules} gameById={gameById} progress={running ? result?.progress ?? 0 : undefined} picked={view.cube} reveal={view.game} onPick={(cube, game = null) => setView({ cube, game })}>
+          <View3D shelf={shelf} layout={result.layout} rules={rules} gameById={gameById} progress={running ? result?.progress ?? 0 : undefined} picked={view.cube} reveal={view.game} peek={hover} onPick={(cube, game = null) => setView({ cube, game })}>
             {s && (
               <dl className="stats">
                 <dt>{to(worst, 'Worst cube')}</dt><dd>{to(worst, pct(s.minFill))}</dd>
