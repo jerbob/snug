@@ -33,3 +33,16 @@ export const canonical = (v: unknown) => JSON.stringify(v, (key, x) =>
   key === 'shift' && !x ? undefined
   : x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b)))
   : x)
+
+/** Score weights, stability rules and search settings, in the units the side panel shows (mostly %). */
+export interface Tuning { tidy: number; worst: number; minShown: number; few: number; hidden: number; together: number; support: number; supportWeight: number; seed: number; iterations: number }
+export const DEFAULT_TUNING: Tuning = { tidy: 3, worst: 0.5, minShown: 3, few: 5, hidden: 5, together: 0.1, support: 70, supportWeight: 30, seed: 1, iterations: 10000 }
+
+/** The side panel settings, saved in this browser. */
+export function useTuning() {
+  const [t, setT] = useState<Tuning>(() => {
+    try { return { ...DEFAULT_TUNING, ...JSON.parse(localStorage.getItem('snug-tuning') ?? '{}') } } catch { return DEFAULT_TUNING }
+  })
+  useEffect(() => { localStorage.setItem('snug-tuning', JSON.stringify(t)) }, [t])
+  return [t, setT] as const
+}

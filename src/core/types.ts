@@ -106,6 +106,8 @@ export interface PackInput {
   iterations: number
   /** Fill that one extra gap corner costs in the score, for example 0.01. */
   tidy: number
+  /** The other weights of the score. Missing ones take their defaults (DEFAULT_WEIGHTS in rules.ts). */
+  weights?: Partial<import('./rules').Weights>
   onProgress?: (done: number, best: Layout) => void
 }
 

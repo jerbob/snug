@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { applyCollection, buildShelf, rulesFor } from '../core/data'
 import type { Score } from '../core/rules'
 import type { Layout } from '../core/types'
-import { canonical, type Config, imported, useConfig } from './config'
+import { canonical, type Config, DEFAULT_TUNING, imported, type Tuning, useConfig, useTuning } from './config'
 import { Games } from './Games'
 import { Help } from './Help'
 import { ShelfMap, Shelves } from './Shelves'
@@ -16,6 +16,17 @@ interface Result {
   progress?: number
 }
 
+/** A slider with its label above it. The track fills up to the thumb. */
+function Slider({ label, value, min = 0, max, step, onChange }: { label: string; value: number; min?: number; max: number; step: number; onChange: (v: number) => void }) {
+  return (
+    <label className="field">
+      <span>{label}</span>
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(+e.target.value)}
+        style={{ '--fill': `${((value - min) / (max - min)) * 100}%` } as React.CSSProperties} />
+    </label>
+  )
+}
+
 const pct = (v: number) => `${Math.round(v * 100)}%`
 
 /** Seeds that run at once, one worker each. The best result wins: seeds differ more than extra steps help. */
@@ -23,9 +34,11 @@ const PARALLEL = Math.max(1, Math.min(4, (navigator.hardwareConcurrency ?? 2) - 
 
 /** The shelf on the left. All settings and results on the right. */
 export function App() {
-  const [tidy, setTidy] = useState(3)
-  const [seed, setSeed] = useState(1)
-  const [iterations, setIterations] = useState(10000)
+  const [t, setT] = useTuning()
+  const set = (k: keyof Tuning) => (v: number) => setT((x) => ({ ...x, [k]: v }))
+  const { tidy, seed, iterations } = t
+  const setSeed = set('seed'), setIterations = set('iterations')
+  const isDefault = canonical(t) === canonical(DEFAULT_TUNING)
   const [runId, setRunId] = useState(0)
   const [result, setResult] = useState<Result | null>(null)
   const [running, setRunning] = useState(false)
@@ -44,7 +57,7 @@ export function App() {
   const games = useMemo(() => all.filter((g) => !g.excluded), [all])
   const gameById = useMemo(() => new Map(all.map((g) => [g.id, g])), [all])
   const shelf = useMemo(() => buildShelf(config.shelf), [config.shelf])
-  const rules = useMemo(() => rulesFor(config.shelf), [config.shelf])
+  const rules = useMemo(() => ({ ...rulesFor(config.shelf), minSupport: t.support / 100, minSupportVolume: t.supportWeight / 100 }), [config.shelf, t.support, t.supportWeight])
 
   const openEditor = (which: 'games' | 'shelves') => { before.current = config; setEditing(which) }
   // Plan again when an editor closes with changes. Changes that were undone do not count: compare the contents.
@@ -55,7 +68,7 @@ export function App() {
   const run = () => {
     stop()
     setRunning(true)
-    const t = performance.now()
+    const start = performance.now()
     const done = Array<number>(PARALLEL).fill(0)
     let best: Result | null = null
     let left = PARALLEL
@@ -65,16 +78,18 @@ export function App() {
         done[i] = data.type === 'progress' ? data.done / data.total : 1
         if (!best || data.score.value > best.score.value) best = { layout: data.layout, score: data.score }
         const progress = done.reduce((a, b) => a + b) / PARALLEL
-        if (data.type === 'done' && --left === 0) { setResult({ ...best, ms: performance.now() - t }); stop() }
+        if (data.type === 'done' && --left === 0) { setResult({ ...best, ms: performance.now() - start }); stop() }
         else setResult({ ...best, progress })
       }
-      w.postMessage({ algo: 'stacks', seed: seed + i, iterations, tidy: tidy / 100, games, shelf, rules } satisfies RunRequest)
+      w.postMessage({ algo: 'stacks', seed: seed + i, iterations, tidy: tidy / 100, weights: { worst: t.worst, minShown: t.minShown, few: t.few / 100, hidden: t.hidden / 100, together: t.together / 100 }, games, shelf, rules } satisfies RunRequest)
       return w
     })
   }
 
   // Run again when the tidiness changes, or when "Run" is pressed.
-  useEffect(() => { run(); return stop }, [tidy, runId])
+  // The seed and the steps wait for Run. Every other setting plans again at once.
+  const planKey = canonical({ ...t, seed: 0, iterations: 0 })
+  useEffect(() => { run(); return stop }, [planKey, runId])
 
   const s = result?.score
   const behind = result?.layout.placed.filter((p) => p.z) ?? []
@@ -125,10 +140,17 @@ export function App() {
           <button onClick={() => openEditor('shelves')}>Shelves…</button>
         </div>
 
-        <label className="field">
-          <span>Tidiness: one extra gap corner costs <b>{tidy}%</b> fill</span>
-          <input type="range" min={0} max={5} step={0.5} value={tidy} onChange={(e) => setTidy(+e.target.value)} style={{ '--fill': `${(tidy / 5) * 100}%` } as React.CSSProperties} />
-        </label>
+        <h4 className="group">Score</h4>
+        <Slider label={`Tidiness: one extra gap corner costs ${tidy}% fill`} value={tidy} max={5} step={0.5} onChange={set('tidy')} />
+        <Slider label={`The emptiest cube counts ×${t.worst} next to the average`} value={t.worst} max={2} step={0.1} onChange={set('worst')} />
+        <Slider label={`Each cube shows at least ${t.minShown} games`} value={t.minShown} min={1} max={6} step={1} onChange={set('minShown')} />
+        <Slider label={`Each game short of that costs ${t.few}% fill`} value={t.few} max={20} step={1} onChange={set('few')} />
+        <Slider label={`One cube front of hidden games costs ${t.hidden}% fill`} value={t.hidden} max={20} step={1} onChange={set('hidden')} />
+        <Slider label={`An expansion with its base game adds ${t.together}% fill`} value={t.together} max={5} step={0.1} onChange={set('together')} />
+        <h4 className="group">Stability</h4>
+        <Slider label={`A box rests on at least ${t.support}% of its bottom`} value={t.support} min={30} max={100} step={5} onChange={set('support')} />
+        <Slider label={`The boxes under a box are at least ${t.supportWeight}% of its size`} value={t.supportWeight} max={100} step={5} onChange={set('supportWeight')} />
+        <h4 className="group">Search</h4>
         <div className="row">
           <label className="field">First seed <input type="number" value={seed} onChange={(e) => setSeed(+e.target.value)} /></label>
           <label className="field">Annealing steps <input type="number" step={500} min={100} value={iterations} onChange={(e) => setIterations(+e.target.value)} /></label>
@@ -136,6 +158,7 @@ export function App() {
         {running
           ? <button onClick={stop}>Stop</button>
           : <button className="primary" onClick={() => setRunId((n) => n + 1)}>Run</button>}
+        <button disabled={isDefault} onClick={() => setT(DEFAULT_TUNING)}>Reset all settings to the defaults</button>
 
         {behind.length > 0 && (
           <details className="behind">
