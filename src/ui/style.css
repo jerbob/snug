@@ -130,7 +130,7 @@ a:hover { color: #fff; text-decoration-color: currentColor; }
 .dialog header h2 { margin: 0; font-size: 14px; }
 .dialog footer { justify-content: flex-end; }
 .dialog .body { overflow: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
-.dialog .hint { margin: 0; color: var(--muted); font-size: 12px; }
+.dialog .hint, .side .hint { margin: 0; color: var(--muted); font-size: 12px; }
 .dialog .filter { width: 100%; }
 .grid { width: 100%; border-collapse: collapse; font-size: 13px; }
 .grid th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 400; padding: 4px 6px; }
