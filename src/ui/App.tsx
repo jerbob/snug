@@ -47,7 +47,8 @@ export function App() {
   const behind = result?.layout.placed.filter((p) => p.z) ?? []
   return (
     <main className="app">
-      <div className="stage">{result && <View3D shelf={shelf} layout={result.layout} rules={rules} />}</div>
+      {running && <progress className="progress" value={result?.progress ?? 0} aria-label="Progress" />}
+      <div className="stage">{result && <View3D shelf={shelf} layout={result.layout} rules={rules} loading={running} />}</div>
 
       <aside className="side">
         <header className="top">
@@ -70,7 +71,6 @@ export function App() {
         {running
           ? <button onClick={stop}>Stop</button>
           : <button className="primary" onClick={() => setRunId((n) => n + 1)}>Run</button>}
-        <progress className="progress" value={running ? result?.progress ?? 0 : result ? 1 : 0} aria-label="Progress" />
 
         <dl className="stats">
           <div><dt>Worst cube</dt><dd>{s ? pct(s.minFill) : '…'}</dd></div>
