@@ -24,6 +24,15 @@ const steps: ((s: Store) => void)[] = [
     s.removeItem('snug-unsaved')
     s.removeItem('snug-active')
   },
+  // 2 → 3 (2026-12-07): the new setting "steps" (cost of a step in the side of a pile), 0 = off. Adding it to each
+  // tuning, and to the tuning in each plan's key, keeps plans up to date and "same as current" right.
+  (s) => eachSetup(s, (x) => {
+    if (x.tuning && typeof x.tuning === 'object') x.tuning = { steps: 0, ...x.tuning }
+    if (typeof x.result?.key === 'string') {
+      const k = JSON.parse(x.result.key)
+      if (k?.tuning) x.result.key = canonical({ ...k, tuning: { steps: 0, ...k.tuning } })
+    }
+  }),
 ]
 
 export const VERSION = steps.length
