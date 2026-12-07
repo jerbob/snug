@@ -8,7 +8,8 @@ export default defineConfig({
     compatibilityDate: '2026-11-23',
     domains: ['snug.jerbob.me'],
     entrypoint: './src/worker.ts',
-    assets: { runWorkerFirst: ['/api/*'] },
+    // The Google file goes through the Worker, because the asset server redirects *.html to the name without .html.
+    assets: { runWorkerFirst: ['/api/*', '/google*.html'] },
     env: {
       BGG_TOKEN: bindings.secret(),
       // BGG lookups per visitor: 5 a minute. Answers from the cache do not count.
