@@ -44,6 +44,8 @@ export function Help({ onClose }: { onClose: () => void }) {
 
         <h3>Credits</h3>
         <p>Person: <a href="https://github.com/BoQsc/Godot-Male-Base-Mesh">3D Male Base Mesh</a> (CC0).</p>
+        {/* BGG's API terms: a public app shows the "Powered by BGG" logo, linked to BoardGameGeek. */}
+        <a className="bgg-logo" href="https://boardgamegeek.com" target="_blank" rel="noreferrer"><img src="/powered-by-bgg.svg" alt="Powered by BGG" width={205} height={46} /></a>
       </div>
     </Dialog>
   )
