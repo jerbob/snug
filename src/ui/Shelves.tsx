@@ -75,19 +75,6 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
   const setUnit = (change: Partial<Unit>) => setUnits(units.map((u, j) => (j === i ? { ...u, ...change } : u)))
   const stackIds = [...new Set(units.map((u) => u.stack))].sort((a, b) => a - b)
 
-  // Up and down: swap with the next unit in the same stack. The list runs from the top of each stack.
-  const sameStack = units.map((u, j) => [u, j] as const).filter(([u]) => u.stack === unit.stack).map(([, j]) => j)
-  const at = sameStack.indexOf(i)
-  const swap = (j: number) => { const next = [...units]; [next[i], next[j]] = [next[j], next[i]]; setUnits(next) }
-  // Left and right: to the bottom of the next stack, or to a new stack at that end.
-  const toStack = (by: -1 | 1) => {
-    const k = stackIds.indexOf(unit.stack) + by
-    const stack = stackIds[k] ?? (by < 0 ? stackIds[0] - 1 : stackIds[stackIds.length - 1] + 1)
-    const rest = units.filter((_, j) => j !== i)
-    const last = rest.map((u) => u.stack).lastIndexOf(stack)
-    rest.splice(last < 0 ? rest.length : last + 1, 0, { ...unit, stack })
-    setUnits(rest)
-  }
   const fresh = (stack: number): Unit => ({ id: `unit-${Date.now()}`, name: 'Kallax 2×2', rows: 2, cols: 2, cube: unit?.cube ?? KALLAX, stack })
   // A new unit stands on the floor at the right end, selected, ready to drag where it goes.
   const add = () => { const u = fresh(stackIds[stackIds.length - 1] + 1); setUnits([...units, u]); setSel({ unit: u.id }) }
@@ -253,6 +240,7 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
       <div className="shelf-edit">
         <div className="drawing">
           <button className="add" onClick={add} aria-label="Add a unit" title="Add a unit">+</button>
+          <button className="remove" disabled={units.length === 1} onClick={remove} aria-label="Remove the selected unit" title="Remove the selected unit">−</button>
           <svg ref={svg} viewBox={drag?.box ?? viewBox} role="img" aria-label="The shelf front" className={drag ? 'dragging' : ''}
             onClickCapture={(e) => { if (justDragged.current) { e.stopPropagation(); justDragged.current = false } }}>
             {columns.filter((st) => st.hang).map((st, k) => {
@@ -281,7 +269,7 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
               <g className="ghost" transform={`translate(${drag.at.x - drag.from.x} ${drag.at.y - drag.from.y})`}>{drawUnit(units.find((u) => u.id === lifted)!)}</g>
             )}
           </svg>
-          <p className="hint">{Math.round(right - left)} cm wide · {Math.round(top)} cm tall. Press + to add a unit. Drag a unit onto, under or beside another to move it. Lift it off the floor beside a unit to hang it on the wall. Drag the handles of the selected unit to resize it. Click a cube to pick it.</p>
+          <p className="hint">{Math.round(right - left)} cm wide · {Math.round(top)} cm tall. Press + to add a unit, or − to remove the selected one. Drag a unit onto, under or beside another to move it. Lift it off the floor beside a unit to hang it on the wall. Drag the handles of the selected unit to resize it. Click a cube to pick it.</p>
         </div>
 
         <div className="inspector">
@@ -297,15 +285,6 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
               <Num label="Depth" min={1} value={unit.cube.d} onChange={(d) => setUnit({ cube: { ...unit.cube, d } })} />
             </div>
           </div>
-          <div className="field">Move
-            <div className="moves">
-              <button disabled={at <= 0} onClick={() => swap(sameStack[at - 1])} aria-label="Move up">↑</button>
-              <button disabled={at >= sameStack.length - 1} onClick={() => swap(sameStack[at + 1])} aria-label="Move down">↓</button>
-              <button disabled={sameStack.length === 1 && stackIds[0] === unit.stack} onClick={() => toStack(-1)} aria-label="Move left">←</button>
-              <button disabled={sameStack.length === 1 && stackIds[stackIds.length - 1] === unit.stack} onClick={() => toStack(1)} aria-label="Move right">→</button>
-            </div>
-          </div>
-          <button disabled={units.length === 1} onClick={remove}>Remove this unit</button>
 
           {cube && (
             <div className="field">Cube: row {cube.row + 1}, column {cube.col + 1}
