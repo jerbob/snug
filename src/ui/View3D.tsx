@@ -1,6 +1,6 @@
 import { Edges, OrbitControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
-import { useMemo, useState } from 'react'
+import { Suspense, useMemo, useState } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import type { Game, Layout, Placed, Rules, Shelf } from '../core/types'
 import { gameById } from './collection'
@@ -36,7 +36,7 @@ export function View3D({ shelf, layout, rules }: Props) {
         </mesh>
 
         {/* A person for scale, beside the shelf */}
-        <Human position={[width / 2 + 45, 0, -depth / 2]} />
+        <Suspense fallback={null}><Human position={[width / 2 + 45, 0, -depth / 2]} /></Suspense>
 
         {all.map(({ cube, x, y }) => (
           <mesh key={cube.id} position={[x + cube.w / 2, y + cube.h / 2, -cube.d / 2]}>
