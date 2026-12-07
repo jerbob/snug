@@ -202,17 +202,20 @@ describe('shortOutside on real cases', () => {
     ;[[x('justOne'), 0.5], [x('quoridor'), 5.5], [x('tsuro'), 5.5]].forEach(([got, want]) => expect(got).toBeCloseTo(want))
   })
 
-  it('left cube: Decrypto against its neighbor, Galaxy Trucker inside', () => {
+  it('left cube: Decrypto against its neighbor, tall standing boxes inside', () => {
     const x = run('main-r1c1', [
       ['tsuro', 0.2, 0, 5.3, 24, 24], ['quoridor', 5.5, 0, 28, 6, 28], ['bombBusters', 6.5, 6, 27, 5, 27],
       ['codenames', 6.5, 11, 5, 16.2, 23.2], ['galaxyTrucker', 11.8, 11, 6.5, 19, 27.5], ['secretHitler', 18.3, 11, 15.2, 5.4, 38.1],
       ['childrenOfBlood', 18.3, 16.4, 9.4, 16, 23], ['decrypto', 28.5, 16.4, 5, 16, 23],
     ])
-    // Bomb Busters closes the gap to Tsuro. Galaxy Trucker, a tall standing box, goes inside the full pile on Secret Hitler.
-    // On Secret Hitler, 0.8 cm is left over between two taller neighbors either way: it goes inside, Decrypto against Galaxy Trucker.
+    // Bomb Busters closes the gap to Tsuro. Codenames and Galaxy Trucker are standing boxes in full piles,
+    // so they go inside the Secret Hitler pile of flat boxes, the taller one innermost.
+    // On Secret Hitler, 0.8 cm is left over between two taller neighbors either way: it goes outside, Decrypto against Codenames.
     expect(x('bombBusters')).toBeCloseTo(0.2 + 5.3)
-    expect(x('galaxyTrucker')).toBeCloseTo(x('secretHitler') + 15.2)
-    expect(x('decrypto') + 5).toBeCloseTo(x('galaxyTrucker'))
+    expect(x('secretHitler')).toBeCloseTo(x('bombBusters'))
+    expect(x('codenames')).toBeCloseTo(x('secretHitler') + 15.2)
+    expect(x('galaxyTrucker')).toBeCloseTo(x('codenames') + 5)
+    expect(x('decrypto') + 5).toBeCloseTo(x('codenames'))
     expect(x('childrenOfBlood') + 9.4).toBeCloseTo(x('decrypto'))
   })
 
@@ -235,6 +238,11 @@ describe('shortOutside on real cases', () => {
     expect(x('clockwork')).toBeCloseTo(33.5 - 5.3)
     expect(x('quoridor') + 28).toBeCloseTo(x('clockwork'))
     expect(x('bombBusters') + 27).toBeCloseTo(x('clockwork'))
+    const b = run('main-r1c1', [
+      ['battleship', 0.1, 0, 6.4, 26.7, 40], ['bombBusters', 6.5, 0, 27, 5, 27], ['sheriff', 6.5, 5, 26, 8.5, 26], ['decrypto', 6.5, 13.5, 23, 5, 16],
+      ['children', 6.5, 18.5, 23, 9.4, 16], ['justOne', 6.5, 27.9, 23, 5, 16],
+    ])
+    expect(b('battleship')).toBeCloseTo(33.5 - 6.4)
     const y = run('main-r1c1', [['collectors', 0.3, 0, 11.7, 33.3, 36.6], ['parks', 12, 0, 21.5, 6, 21.5], ['poetry', 12, 6, 20.2, 8, 13]])
     expect(y('collectors')).toBeCloseTo(33.5 - 11.7)
   })
