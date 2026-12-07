@@ -46,3 +46,6 @@ export function useTuning() {
   useEffect(() => { localStorage.setItem('snug-tuning', JSON.stringify(t)) }, [t])
   return [t, setT] as const
 }
+
+/** A count with its noun, singular for 1: "1 game", "2 games". */
+export const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
