@@ -214,9 +214,9 @@ h4.group { margin: 6px 0 -4px; font-size: 12px; color: #d5dbe3; }
 .save-list .when { color: var(--muted); font-size: 12px; }
 /* One text size in the Saves window, as in the side panel: 13 px, and 12 px for muted text. */
 .dialog.saves .body { font-size: 13px; }
-/* The boxes over the 3D view get out of the way: they fade out under the pointer. Their links still work. */
-.view3d .stats, .view3d .hover { transition: opacity 0.2s; }
-.view3d .stats:hover, .view3d .hover:hover { opacity: 0; }
+/* The hint at the bottom left gets out of the way: it fades out under the pointer. The scores stay, for their links. */
+.view3d .hover { transition: opacity 0.2s; }
+.view3d .hover:hover { opacity: 0; }
 /* The current configuration: a highlighted row with the name field for a new save. */
 .save-list.current { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 6px 6px 6px 12px; border-radius: 4px; background: var(--hover); }
 .save-list .name { cursor: text; }
