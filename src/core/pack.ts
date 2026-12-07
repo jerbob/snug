@@ -1,4 +1,4 @@
-import { backCube, checkBox, fitsEmptyCube, frontRow, orientations, score } from './rules'
+import { backCube, checkBox, fitsEmptyCube, frontRow, orientations, score, standing, supporters } from './rules'
 import type { Cube, Game, Layout, Orientation, Pack, PackInput, Placed, Rules, Shelf } from './types'
 
 /** Seeded random numbers (mulberry32), so that runs repeat. */
@@ -52,6 +52,41 @@ export function placeInCube(cube: Cube, inCube: Placed[], game: Game, oris: read
 function unplacedReason(game: Game, shelf: Shelf, rules: Rules): string {
   const fitsAny = shelf.cubes.some((c) => orientations(game.dims).some((o) => fitsEmptyCube(o, c, rules)))
   return fitsAny ? 'no room left' : 'too large for a cube'
+}
+
+/**
+ * In a cube at the left or right side of its unit, a row of standing boxes gets shorter toward that side.
+ * Only boxes that carry nothing move. A row is boxes side by side at the same height above the floor.
+ * Middle cubes, and units one cube wide, keep their order. A reorder that breaks a rule is undone.
+ */
+export function shortOutside(layout: Layout, shelf: Shelf, rules: Rules): Layout {
+  const placed = [...layout.placed]
+  for (const cube of shelf.cubes) {
+    const cols = shelf.units.find((u) => u.id === cube.unitId)?.cols ?? 1
+    const side = cols < 2 ? 0 : cube.col === 0 ? -1 : cube.col === cols - 1 ? 1 : 0 // -1: outer side is left
+    if (!side) continue
+    const front = placed.filter((p) => p.cubeId === cube.id && !p.z)
+    const free = front.filter((b) => standing(b) && !front.some((o) => supporters(o, front, rules).includes(b)))
+    for (const y of new Set(free.map((b) => b.y))) {
+      const row = free.filter((b) => b.y === y).sort((a, b) => a.x - b.x)
+      // Split the row where boxes do not touch.
+      const runs: Placed[][] = []
+      for (const b of row) {
+        const last = runs[runs.length - 1]
+        if (last && Math.abs(last[last.length - 1].x + last[last.length - 1].w - b.x) < 1e-6) last.push(b)
+        else runs.push([b])
+      }
+      for (const run of runs.filter((r) => r.length > 1)) {
+        let x = run[0].x
+        const moved = [...run].sort((a, b) => side * (b.h - a.h)).map((b) => { const m = { ...b, x }; x += b.w; return m })
+        const others = front.filter((b) => !run.includes(b))
+        const all = [...others, ...moved]
+        if (moved.some((m) => checkBox(m, all, cube, rules)) || others.some((o) => checkBox(o, all, cube, rules))) continue
+        for (const [i, b] of run.entries()) { placed[placed.indexOf(b)] = moved[i]; front[front.indexOf(b)] = moved[i] }
+      }
+    }
+  }
+  return { ...layout, placed }
 }
 
 /**

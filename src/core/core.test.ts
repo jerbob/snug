@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { applyCollection, buildShelf, DEFAULT_SHELF, KALLAX, MY_RULES, myShelf, parseSizes } from './data'
+import { shortOutside } from './pack'
 import { algorithms } from './algorithms'
 import { checkBox, FEW_COST, gapCorners, HIDDEN_COST, orientations, score, validate } from './rules'
 import type { Placed } from './types'
@@ -141,6 +142,27 @@ describe('setup', () => {
     expect(all.map((g) => [g.name, g.excluded])).toEqual([['Chess', false], ['Battle Line: Medieval', false], ['Mine', false]])
     expect(all[1].dims).toEqual([7.2, 6.4, 10]) // the deck box
     expect(applyCollection(imported, { edits: {}, added: [] })[0].excluded).toBe(true)
+  })
+})
+
+describe('shortOutside', () => {
+  const row = (cubeId: string, carry = false): Placed[] => [
+    { gameId: 'short', cubeId, x: 0, y: 0, w: 5, h: 20, d: 20 },
+    { gameId: 'tall', cubeId, x: 5, y: 0, w: 5, h: 25, d: 20 },
+    { gameId: 'mid', cubeId, x: 10, y: 0, w: 5, h: 22, d: 20 },
+    ...(carry ? [{ gameId: 'lid', cubeId, x: 0, y: 20, w: 5, h: 2, d: 15 }] : []),
+  ]
+  const order = (placed: Placed[]) => placed.filter((p) => p.y === 0).sort((a, b) => a.x - b.x).map((p) => p.gameId)
+
+  it('puts the shortest box at the outer side: right in a right cube, left in a left cube', () => {
+    expect(order(shortOutside({ placed: row('main-r1c2'), unplaced: [] }, shelf, rules).placed)).toEqual(['tall', 'mid', 'short'])
+    expect(order(shortOutside({ placed: row('main-r1c1'), unplaced: [] }, shelf, rules).placed)).toEqual(['short', 'mid', 'tall'])
+  })
+
+  it('does not move a box that carries another box', () => {
+    const out = shortOutside({ placed: row('main-r1c2', true), unplaced: [] }, shelf, rules)
+    expect(order(out.placed)).toEqual(['short', 'tall', 'mid'])
+    expect(validate(out, shelf, rules)).toEqual([])
   })
 })
 
