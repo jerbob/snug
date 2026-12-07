@@ -1,7 +1,7 @@
 import { Edges, OrbitControls } from '@react-three/drei'
-import { Canvas } from '@react-three/fiber'
-import { Suspense, useMemo, useState } from 'react'
-import { CanvasTexture, SRGBColorSpace } from 'three'
+import { Canvas, useFrame } from '@react-three/fiber'
+import { Suspense, useMemo, useRef, useState } from 'react'
+import { CanvasTexture, type MeshStandardMaterial, SRGBColorSpace } from 'three'
 import type { Game, Layout, Placed, Rules, Shelf } from '../core/types'
 import { gameById } from './collection'
 import { cubeOrigins, gameColor, GHOST, isLight, PANEL } from './geometry'
@@ -11,10 +11,12 @@ interface Props {
   shelf: Shelf
   layout: Layout
   rules: Rules
+  /** True while the search runs: the boxes pulse to show the layout is not final. */
+  loading?: boolean
 }
 
 /** The shelves in 3D. The front is at z = 0, and the wall is behind the units. Drag to turn. */
-export function View3D({ shelf, layout, rules }: Props) {
+export function View3D({ shelf, layout, rules, loading = false }: Props) {
   const origins = cubeOrigins(shelf)
   const all = [...origins.values()]
   const top = Math.max(...all.map((o) => o.y + o.cube.h))
@@ -77,7 +79,7 @@ export function View3D({ shelf, layout, rules }: Props) {
               onPointerOut={() => setHover(null)}
             >
               <boxGeometry args={[p.w, p.h, p.d]} />
-              <TitledFaces p={p} game={game} />
+              <TitledFaces p={p} game={game} loading={loading} />
               <Edges color="#05070a" />
             </mesh>
           )
@@ -93,14 +95,26 @@ export function View3D({ shelf, layout, rules }: Props) {
 }
 
 /** Six materials, one per face, each with the title in white. BoxGeometry faces: +x, -x, +y, -y, +z, -z. */
-function TitledFaces({ p, game }: { p: Placed; game: Game }) {
+function TitledFaces({ p, game, loading }: { p: Placed; game: Game; loading: boolean }) {
+  const materials = useRef<MeshStandardMaterial[]>([])
+  // While loading, the faces pulse between 35% and 75% opacity. When done, they are solid again.
+  useFrame(({ clock }) => {
+    const opacity = loading ? 0.55 + 0.2 * Math.sin(clock.elapsedTime * 4) : 1
+    for (const m of materials.current) {
+      if (!m) continue
+      if (m.transparent !== loading) { m.transparent = loading; m.depthWrite = !loading; m.needsUpdate = true }
+      m.opacity = opacity
+    }
+  })
   const color = gameColor(game.id, game.baseId, game.color)
   const faces: [number, number][] = [[p.d, p.h], [p.d, p.h], [p.w, p.d], [p.w, p.d], [p.w, p.h], [p.w, p.h]]
   const textures = useMemo(
     () => faces.map(([w, h]) => faceTexture(titleParts(game), color, w, h)),
     [game, color, p.w, p.h, p.d],
   )
-  return textures.map((map, i) => <meshStandardMaterial key={i} attach={`material-${i}`} map={map} />)
+  return textures.map((map, i) => (
+    <meshStandardMaterial key={i} ref={(m) => { materials.current[i] = m! }} attach={`material-${i}`} map={map} />
+  ))
 }
 
 /**

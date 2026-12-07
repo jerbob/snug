@@ -45,6 +45,9 @@ const volume = (p: Placed) => p.w * p.h * p.d
 /** A box stands when its height is not its thinnest side (spine out or lid out). */
 export const standing = (p: Placed) => p.h > Math.min(p.w, p.d) + EPS
 
+/** How far a box may stick out sideways past the boxes under it: measurement noise only. */
+const SIDE_OVERHANG = 0.5
+
 /**
  * Checks one box against the cube and the other boxes in that cube.
  * Returns null when the box is valid, or the reason when it is not.
@@ -57,6 +60,10 @@ export function checkBox(box: Placed, others: Placed[], cube: Cube, rules: Rules
 
   const sups = supporters(box, others, rules)
   if (sups.length === 0) return 'floats'
+  // Never wider on top of narrower: a box must not stick out sideways past what it rests on.
+  // A box across two stacks is fine when the stacks span its width.
+  const left = Math.min(...sups.map((s) => s.x)), right = Math.max(...sups.map((s) => s.x + s.w))
+  if (box.x < left - SIDE_OVERHANG || box.x + box.w > right + SIDE_OVERHANG) return 'sticks out past what it rests on'
   if (sups.some((s) => s.noStackOn)) return 'rests on a "do not stack on" box'
   if (standing(box) && sups.some(standing)) return 'stands on a standing box'
   if (supportShare(box, sups) < rules.minSupport - EPS) return 'not enough support'

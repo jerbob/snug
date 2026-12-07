@@ -37,12 +37,26 @@ describe('stability (3D check on the floor plan)', () => {
     expect(checkBox(flat, [a, b, c, flat], cube, rules)).toBeNull()
   })
 
+  it('rejects a wide flat box on a narrow standing box', () => {
+    const spine = box('spine', 10, 0, 7, 30, 30)
+    const wide = box('wide', 5, 30, 15, 3, 25)
+    expect(checkBox(wide, [spine, wide], cube, rules)).toBe('sticks out past what it rests on')
+  })
+
+  it('accepts a box across two stacks that span its width', () => {
+    const a = box('a', 0, 0, 10, 20, 25)
+    const b = box('b', 10, 0, 10, 20, 25)
+    const across = box('across', 2, 20, 16, 5, 25)
+    expect(checkBox(across, [a, b, across], cube, rules)).toBeNull()
+  })
+
   it('does not count a slightly lower top as support (the box would rest lopsided)', () => {
     // A flat box on a thin, taller box and a wide box that is 4 mm lower.
     const tall = box('tall', 0, 0, 6, 18, 18)
     const lower = box('lower', 6, 0, 12, 17.6, 18)
     const top = box('top', 0, 18, 15, 4, 13) // lying flat
-    expect(checkBox(top, [tall, lower, top], cube, rules)).toBe('not enough support')
+    // Only the thin box carries it, so it also sticks out sideways past its support.
+    expect(checkBox(top, [tall, lower, top], cube, rules)).toBe('sticks out past what it rests on')
     const level = { ...lower, h: 18 }
     expect(checkBox(top, [tall, level, top], cube, rules)).toBeNull()
   })
