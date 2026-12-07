@@ -22,7 +22,9 @@ If a size is wrong, measure the box and type the size into the file. The next im
 
 ## Deploy
 
-The app is live at https://snug.jerbob.me, as a static Cloudflare Worker.
+The app is live at https://snug.jerbob.me, as a static Cloudflare Worker named `snug`.
 
-1. Log in to the Cloudflare CLI (`cf`).
-2. Run `npm run deploy`. It builds the app and uploads `dist/`. `cloudflare.config.ts` sets the Worker name and the domain.
+- **Automatic:** each push to `main` starts a Cloudflare Workers Build. It runs `npm run build`, then `npx cf deploy dist`. See the build in the Cloudflare dashboard, under Workers > snug > Deployments.
+- **By hand:** log in to the Cloudflare CLI (`cf`) and run `npm run deploy`.
+
+`cloudflare.config.ts` sets the Worker name and the domain.
