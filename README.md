@@ -21,9 +21,9 @@
 
 ## What it does
 
-- **Plans every cube.** Snug tries thousands of arrangements and keeps the best one. A good cube is full, has one plain gap, and shows several games.
+- **Plans every cube.** Snug tries thousands of arrangements and keeps the best one.
 - **Keeps piles stable.** Each box rests on enough of the box below it, so you can take a game out and put it back.
-- **Shows the result in 3D.** Turn the shelf, look inside a cube, and point at a box to see its name. A person stands beside the shelf for scale.
+- **Shows the result in 3D.** Turn the shelf, look inside a cube, and point at a box to see its name.
 - **Lets you draw your shelves.** Drag units, resize them, stack them, or hang them on the wall.
 - **Keeps your work.** Your games, shelves, settings and plan stay in your browser. Named saves let you try ideas and go back.
 
