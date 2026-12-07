@@ -89,8 +89,8 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
     setUnits(rest)
   }
   const fresh = (stack: number): Unit => ({ id: `unit-${Date.now()}`, name: 'Kallax 2×2', rows: 2, cols: 2, cube: unit?.cube ?? KALLAX, stack })
-  const addAbove = () => { const u = fresh(unit.stack); setUnits([...units.slice(0, i), u, ...units.slice(i)]); setSel({ unit: u.id }) }
-  const addStack = () => { const u = fresh(stackIds[stackIds.length - 1] + 1); setUnits([...units, u]); setSel({ unit: u.id }) }
+  // A new unit stands on the floor at the right end, selected, ready to drag where it goes.
+  const add = () => { const u = fresh(stackIds[stackIds.length - 1] + 1); setUnits([...units, u]); setSel({ unit: u.id }) }
   const remove = () => { const next = units.filter((_, j) => j !== i); setUnits(next); setSel({ unit: next[Math.max(0, i - 1)].id }) }
 
   // The drawing, in cm: x as in the 3D view. SVG y points down, so y = -height, and the floor is at y = 0.
@@ -249,9 +249,10 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
   }
 
   return (
-    <Dialog title={`Shelves · ${built.cubes.length} cubes`} onClose={onClose} className="shelves" footer={<button onClick={addStack}>Add a stack</button>}>
+    <Dialog title={`Shelves · ${built.cubes.length} cubes`} onClose={onClose} className="shelves">
       <div className="shelf-edit">
         <div className="drawing">
+          <button className="add" onClick={add} aria-label="Add a unit" title="Add a unit">+</button>
           <svg ref={svg} viewBox={drag?.box ?? viewBox} role="img" aria-label="The shelf front" className={drag ? 'dragging' : ''}
             onClickCapture={(e) => { if (justDragged.current) { e.stopPropagation(); justDragged.current = false } }}>
             {columns.filter((st) => st.hang).map((st, k) => {
@@ -280,7 +281,7 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
               <g className="ghost" transform={`translate(${drag.at.x - drag.from.x} ${drag.at.y - drag.from.y})`}>{drawUnit(units.find((u) => u.id === lifted)!)}</g>
             )}
           </svg>
-          <p className="hint">{Math.round(right - left)} cm wide · {Math.round(top)} cm tall. Drag a unit onto, under or beside another to move it. Lift it off the floor beside a unit to hang it on the wall. Drag the handles of the selected unit to resize it. Click a cube to pick it.</p>
+          <p className="hint">{Math.round(right - left)} cm wide · {Math.round(top)} cm tall. Press + to add a unit. Drag a unit onto, under or beside another to move it. Lift it off the floor beside a unit to hang it on the wall. Drag the handles of the selected unit to resize it. Click a cube to pick it.</p>
         </div>
 
         <div className="inspector">
@@ -304,10 +305,7 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
               <button disabled={sameStack.length === 1 && stackIds[stackIds.length - 1] === unit.stack} onClick={() => toStack(1)} aria-label="Move right">→</button>
             </div>
           </div>
-          <div className="row">
-            <button onClick={addAbove}>Add on top</button>
-            <button disabled={units.length === 1} onClick={remove}>Remove unit</button>
-          </div>
+          <button disabled={units.length === 1} onClick={remove}>Remove this unit</button>
 
           {cube && (
             <div className="field">Cube: row {cube.row + 1}, column {cube.col + 1}
