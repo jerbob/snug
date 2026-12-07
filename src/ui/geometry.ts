@@ -6,7 +6,7 @@ export const PANEL = 1.6
 /** Bottom-left corner of each cube front, in cm. x is centered on the shelf, y goes up from the floor. */
 export function cubeOrigins(shelf: Shelf): Map<string, { x: number; y: number; cube: Cube }> {
   const out = new Map<string, { x: number; y: number; cube: Cube }>()
-  let floor = 0
+  let floor = shelf.standHeight ?? 0
   for (const unit of [...shelf.units].reverse()) {
     const cubes = shelf.cubes.filter((c) => c.unitId === unit.id)
     const { w, h } = cubes[0]

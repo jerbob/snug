@@ -45,6 +45,8 @@ export interface Shelf {
   /** Cubes in fill order. */
   cubes: Cube[]
   overflowCubeId: string
+  /** Height of the stand under the bottom unit, in cm. 0 or none: the shelf stands on the floor. */
+  standHeight?: number
 }
 
 export interface Rules {

@@ -4,7 +4,7 @@ import { Suspense, useMemo, useState } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import type { Game, Layout, Placed, Rules, Shelf } from '../core/types'
 import { gameById } from './collection'
-import { cubeOrigins, gameColor, isLight } from './geometry'
+import { cubeOrigins, gameColor, isLight, PANEL } from './geometry'
 import { Human } from './Human'
 
 interface Props {
@@ -20,6 +20,10 @@ export function View3D({ shelf, layout, rules }: Props) {
   const top = Math.max(...all.map((o) => o.y + o.cube.h))
   const width = Math.max(...all.map((o) => o.x + o.cube.w)) - Math.min(...all.map((o) => o.x))
   const depth = all[0].cube.d
+  const stand = shelf.standHeight ?? 0
+  // The stand is as wide as the bottom unit, with its side panels.
+  const bottom = all.filter((o) => o.cube.unitId === shelf.units[shelf.units.length - 1].id)
+  const standW = Math.max(...bottom.map((o) => o.x + o.cube.w)) - Math.min(...bottom.map((o) => o.x)) + 2 * PANEL
   const wallZ = -(depth + rules.maxBackOverhang)
   const [hover, setHover] = useState<string | null>(null)
 
@@ -37,6 +41,24 @@ export function View3D({ shelf, layout, rules }: Props) {
 
         {/* A person for scale, beside the shelf */}
         <Suspense fallback={null}><Human position={[width / 2 + 45, 0, -depth / 2]} /></Suspense>
+
+        {/* The stand under the bottom unit: a frame and four legs */}
+        {stand > 0 && (
+          <group>
+            <mesh position={[0, stand - 2.5, -depth / 2]}>
+              <boxGeometry args={[standW, 5, depth]} />
+              <meshBasicMaterial transparent opacity={0.04} depthWrite={false} />
+              <Edges color="#3a4250" />
+            </mesh>
+            {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => (
+              <mesh key={`${sx}${sz}`} position={[sx * (standW / 2 - 3), (stand - 5) / 2, -depth / 2 + sz * (depth / 2 - 3)]}>
+                <boxGeometry args={[4, stand - 5, 4]} />
+                <meshBasicMaterial transparent opacity={0.04} depthWrite={false} />
+                <Edges color="#3a4250" />
+              </mesh>
+            )))}
+          </group>
+        )}
 
         {all.map(({ cube, x, y }) => (
           <mesh key={cube.id} position={[x + cube.w / 2, y + cube.h / 2, -cube.d / 2]}>

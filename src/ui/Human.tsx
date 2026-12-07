@@ -86,6 +86,8 @@ export function Human({ position }: { position: [number, number, number] }) {
     const grip = pos(hand).lerp(pos(finger), 0.6)
     const axis = mouth.clone().sub(grip).normalize()
     const fruitModel = fruit.clone()
+    // The same translucent grey as the person.
+    fruitModel.traverse((o) => { if ((o as Mesh).isMesh) (o as Mesh).material = material })
     const fruitBox = new Box3().setFromObject(fruitModel)
     const k = BANANA / (fruitBox.max.y - fruitBox.min.y)
     fruitModel.scale.setScalar(k)
