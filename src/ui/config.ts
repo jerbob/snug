@@ -38,14 +38,20 @@ export const canonical = (v: unknown) => JSON.stringify(v, (key, x) =>
 export interface Tuning { tidy: number; worst: number; minShown: number; few: number; hidden: number; together: number; each: number; support: number; supportWeight: number; seed: number; iterations: number }
 export const DEFAULT_TUNING: Tuning = { tidy: 3, worst: 0.5, minShown: 3, few: 5, hidden: 5, together: 0.1, each: 1, support: 70, supportWeight: 30, seed: 1, iterations: 10000 }
 
-/** The side panel settings, saved in this browser. */
-export function useTuning() {
-  const [t, setT] = useState<Tuning>(() => {
-    try { return { ...DEFAULT_TUNING, ...JSON.parse(localStorage.getItem('snug-tuning') ?? '{}') } } catch { return DEFAULT_TUNING }
-  })
-  useEffect(() => { localStorage.setItem('snug-tuning', JSON.stringify(t)) }, [t])
-  return [t, setT] as const
-}
+/** The side panel settings, saved in this browser. Settings added later get their defaults. */
+export const useTuning = () => useStored<Tuning>('snug-tuning', DEFAULT_TUNING, (t) => ({ ...DEFAULT_TUNING, ...t }))
 
 /** A count with its noun, singular for 1: "1 game", "2 games". */
 export const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
+
+/** A value kept in this browser under `key`. A bad or missing value gives `fallback`. */
+export function useStored<T>(key: string, fallback: T, read: (saved: T) => T = (x) => x) {
+  const [v, setV] = useState<T>(() => {
+    try { const s = localStorage.getItem(key); return s ? read(JSON.parse(s)) : fallback } catch { return fallback }
+  })
+  useEffect(() => { localStorage.setItem(key, JSON.stringify(v)) }, [key, v])
+  return [v, setV] as const
+}
+
+/** A named copy of the games, the shelves, the settings and the plan, to come back to later. */
+export interface Save<R> { name: string; at: number; config: Config; tuning: Tuning; result: R | null }

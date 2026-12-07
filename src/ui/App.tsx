@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { applyCollection, buildShelf, rulesFor } from '../core/data'
 import type { Score } from '../core/rules'
 import type { Layout } from '../core/types'
-import { canonical, type Config, count, DEFAULT_TUNING, imported, type Tuning, useConfig, useTuning } from './config'
+import { canonical, type Config, count, DEFAULT_CONFIG, DEFAULT_TUNING, imported, type Save, type Tuning, useConfig, useStored, useTuning } from './config'
 import { Games } from './Games'
 import { Help } from './Help'
+import { Saves } from './Saves'
 import { ShelfMap, Shelves } from './Shelves'
 import { View3D } from './View3D'
 import type { RunMessage, RunRequest } from './worker'
@@ -14,6 +15,8 @@ interface Result {
   score: Score
   ms?: number
   progress?: number
+  /** The settings that made this plan, once it is done. A plan in progress has none. */
+  key?: string
 }
 
 /** A slider with its label above it. The track fills up to the thumb. */
@@ -40,11 +43,13 @@ export function App() {
   const setSeed = set('seed'), setIterations = set('iterations')
   const isDefault = canonical(t) === canonical(DEFAULT_TUNING)
   const [runId, setRunId] = useState(0)
-  const [result, setResult] = useState<Result | null>(null)
+  // The last finished plan stays after a reload, so the page does not plan again.
+  const [result, setResult] = useStored<Result | null>('snug-result', null)
+  const [saves, setSaves] = useStored<Save<Result>[]>('snug-saves', [])
   const [running, setRunning] = useState(false)
   const workers = useRef<Worker[]>([])
   const [config, setConfig] = useConfig()
-  const [editing, setEditing] = useState<'games' | 'shelves' | 'help' | null>(null)
+  const [editing, setEditing] = useState<'games' | 'shelves' | 'help' | 'saves' | null>(null)
   const before = useRef<Config | null>(null)
   // The cube open in the 3D view, and a game in it to show, from a link.
   const [view, setView] = useState<{ cube: string | null; game: string | null }>({ cube: null, game: null })
@@ -60,8 +65,10 @@ export function App() {
   const rules = useMemo(() => ({ ...rulesFor(config.shelf), minSupport: t.support / 100, minSupportVolume: t.supportWeight / 100 }), [config.shelf, t.support, t.supportWeight])
 
   const openEditor = (which: 'games' | 'shelves') => { before.current = config; setEditing(which) }
-  // Plan again when an editor closes with changes. Changes that were undone do not count: compare the contents.
-  const closeEditor = () => { setEditing(null); if (canonical(before.current) !== canonical(config)) setRunId((n) => n + 1) }
+  const closeEditor = () => setEditing(null)
+  // The settings that the plan follows. While an editor is open, the settings from before it opened:
+  // the plan changes when the editor closes, and only if the contents changed.
+  const settingsKey = canonical({ config: editing === 'games' || editing === 'shelves' ? before.current : config, tuning: { ...t, seed: 0, iterations: 0 } })
 
   const stop = () => { workers.current.forEach((w) => w.terminate()); workers.current = []; setRunning(false) }
 
@@ -69,6 +76,7 @@ export function App() {
     stop()
     setRunning(true)
     const start = performance.now()
+    const key = settingsKey
     const done = Array<number>(PARALLEL).fill(0)
     let best: Result | null = null
     let left = PARALLEL
@@ -78,7 +86,7 @@ export function App() {
         done[i] = data.type === 'progress' ? data.done / data.total : 1
         if (!best || data.score.value > best.score.value) best = { layout: data.layout, score: data.score }
         const progress = done.reduce((a, b) => a + b) / PARALLEL
-        if (data.type === 'done' && --left === 0) { setResult({ ...best, ms: performance.now() - start }); stop() }
+        if (data.type === 'done' && --left === 0) { setResult({ ...best, ms: performance.now() - start, key }); stop() }
         else setResult({ ...best, progress })
       }
       w.postMessage({ algo: 'stacks', seed: seed + i, iterations, tidy: tidy / 100, weights: { worst: t.worst, minShown: t.minShown, few: t.few / 100, hidden: t.hidden / 100, together: t.together / 100, each: t.each / 100 }, games, shelf, rules } satisfies RunRequest)
@@ -86,10 +94,19 @@ export function App() {
     })
   }
 
-  // Run again when the tidiness changes, or when "Run" is pressed.
-  // The seed and the steps wait for Run. Every other setting plans again at once.
-  const planKey = canonical({ ...t, seed: 0, iterations: 0 })
-  useEffect(() => { run(); return stop }, [planKey, runId])
+  // Plan again when a setting changes, or when "Generate" is pressed. The seed and the steps wait for Generate.
+  // No new plan when the plan on the screen already follows these settings: after a reload, or after loading a save.
+  const lastRun = useRef(0)
+  useEffect(() => {
+    if (runId === lastRun.current && result?.key === settingsKey) return
+    lastRun.current = runId
+    run()
+    return stop
+  }, [settingsKey, runId])
+
+  const save = (name: string) => setSaves((xs) => [{ name, at: Date.now(), config, tuning: t, result: result?.key ? result : null }, ...xs])
+  const load = (s: Save<Result>) => { stop(); setConfig(s.config); setT({ ...DEFAULT_TUNING, ...s.tuning }); setResult(s.result); setEditing(null) }
+  const resetAll = () => { setConfig(DEFAULT_CONFIG); setT(DEFAULT_TUNING); setEditing(null) }
 
   const s = result?.score
   const behind = result?.layout.placed.filter((p) => p.z) ?? []
@@ -135,9 +152,10 @@ export function App() {
           <p>{count(games.length, 'game')} · {count(shelf.cubes.length, 'cube')} · {rules.maxBackOverhang} cm gap to the wall</p>
           <button className="help" onClick={() => setEditing('help')} aria-label="How Snug plans the shelves" title="How Snug plans the shelves">?</button>
         </header>
-        <div className="row">
+        <div className="row3">
           <button onClick={() => openEditor('games')}>Games…</button>
           <button onClick={() => openEditor('shelves')}>Shelves…</button>
+          <button onClick={() => setEditing('saves')}>Saves…</button>
         </div>
 
         <h4 className="group">Score</h4>
@@ -165,7 +183,7 @@ export function App() {
         </div>
         {running
           ? <button onClick={stop}>Stop</button>
-          : <button className="primary" onClick={() => setRunId((n) => n + 1)}>Run</button>}
+          : <button className="primary" onClick={() => setRunId((n) => n + 1)}>Generate</button>}
         <button disabled={isDefault} onClick={() => setT(DEFAULT_TUNING)}>Reset all settings to the defaults</button>
 
         {behind.length > 0 && (
@@ -188,6 +206,7 @@ export function App() {
         <Games imported={imported} collection={config.collection} onChange={(collection) => setConfig((c) => ({ ...c, collection }))} onClose={closeEditor} />
       )}
       {editing === 'help' && <Help onClose={() => setEditing(null)} />}
+      {editing === 'saves' && <Saves saves={saves} onSave={save} onLoad={load} onDelete={(at) => setSaves((xs) => xs.filter((x) => x.at !== at))} onReset={resetAll} onClose={() => setEditing(null)} />}
       {editing === 'shelves' && (
         <Shelves shelf={config.shelf} onChange={(shelf) => setConfig((c) => ({ ...c, shelf }))} onClose={closeEditor} />
       )}
