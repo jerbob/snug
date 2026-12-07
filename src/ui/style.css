@@ -241,3 +241,5 @@ button.primary.stale:hover { background: #4ea56b; box-shadow: 0 0 22px rgb(78 16
 /* The Powered by BGG logo, at the bottom of the help window. */
 .bgg-logo { display: inline-block; margin-top: 20px; }
 .bgg-logo img { display: block; }
+/* Read by screen readers and search engines, not shown. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
