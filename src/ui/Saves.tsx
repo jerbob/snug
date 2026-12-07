@@ -7,15 +7,17 @@ import type { Save } from './config'
  * Saves never change: Save adds a new one, and Load copies one into the current configuration.
  * Deletes and the reset ask for a second click.
  */
-export function Saves<R>({ saves, same, onSave, onLoad, onCopy, onDelete, onReset, onClose }: {
+export function Saves<R>({ saves, same, onSave, onLoad, onCopy, onRename, onDelete, onReset, onClose }: {
   saves: Save<R>[]; same: (s: Save<R>) => boolean
-  onSave: (name: string) => void; onLoad: (s: Save<R>) => void; onCopy: (s: Save<R>) => void; onDelete: (s: Save<R>) => void
+  onSave: (name: string) => void; onLoad: (s: Save<R>) => void; onCopy: (s: Save<R>) => void; onRename: (s: Save<R>, name: string) => void; onDelete: (s: Save<R>) => void
   onReset: () => void; onClose: () => void
 }) {
   const [name, setName] = useState('')
   // The first "Save N" that no save uses yet.
   let n = saves.length + 1
   while (saves.some((s) => s.name === `Save ${n}`)) n++
+  // The save whose name is being edited. Enter or a click elsewhere keeps the new name, Escape drops it.
+  const [renaming, setRenaming] = useState<number | null>(null)
   // The button that waits for its second click.
   const [armed, setArmed] = useState<string | null>(null)
   const twice = (id: string, act: () => void) => () => { if (armed === id) { setArmed(null); act() } else setArmed(id) }
@@ -30,7 +32,12 @@ export function Saves<R>({ saves, same, onSave, onLoad, onCopy, onDelete, onRese
       {saves.length > 0
         ? <ul className="save-list">{saves.map((s) => (
             <li key={s.at}>
-              <span className="name" title={s.name}>{s.name}{same(s) && <span className="when"> · same as current</span>}</span>
+              {renaming === s.at
+                ? <input className="rename" autoFocus defaultValue={s.name} aria-label="New name of the save"
+                    onFocus={(e) => e.target.select()}
+                    onBlur={(e) => { if (e.target.value.trim()) onRename(s, e.target.value.trim()); setRenaming(null) }}
+                    onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.currentTarget.value = ''; e.currentTarget.blur() } }} />
+                : <span className="name" title="Click to rename" onClick={() => setRenaming(s.at)}>{s.name}{same(s) && <span className="when"> · same as current</span>}</span>}
               <span className="when">{new Date(s.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>
               <button onClick={() => onLoad(s)} disabled={same(s)}>Load</button>
               <button onClick={() => onCopy(s)}>Copy</button>
