@@ -41,16 +41,17 @@ function SearchChart() {
     for (let i = 0; i <= 40; i++) {
       s = (s * 9301 + 49297) % 233280
       const noise = (s / 233280 - 0.5) * 14 * (1 - i / 40) // big jumps early, calm at the end
-      y = Math.max(6 + seed, Math.min(50, y - 0.85 + noise * 0.6))
+      y = Math.max(seed === 1 ? 6 : 10 + seed, Math.min(50, y - (seed === 1 ? 1 : 0.75) + noise * 0.6)) // seed 1 is the best search
       pts.push(`${(i * 5).toFixed(0)},${y.toFixed(1)}`)
     }
     return pts.join(' ')
   }
   return (
-    <svg className="chart" viewBox="0 0 200 56" aria-hidden>
+    // Stretched to the height of the steps beside it: the lines keep their width.
+    <svg className="chart" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden>
       <rect width="200" height="56" rx="3" fill={C.inside} />
-      {[4, 7, 10].map((s) => <polyline key={s} points={line(s)} fill="none" stroke={C.back} strokeWidth="1.2" />)}
-      <polyline points={line(1)} fill="none" stroke="#d5dbe3" strokeWidth="1.6" />
+      {[4, 7, 10].map((s) => <polyline key={s} points={line(s)} fill="none" stroke={C.back} strokeWidth="1.2" vectorEffect="non-scaling-stroke" />)}
+      <polyline points={line(1)} fill="none" stroke="#d5dbe3" strokeWidth="2" vectorEffect="non-scaling-stroke" />
     </svg>
   )
 }
