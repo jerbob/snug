@@ -190,3 +190,13 @@ button:disabled { opacity: 0.4; cursor: default; }
 .shelf-edit .drop { fill: #e8eef7; }
 .shelf-edit .drop-area { fill: rgb(232 238 247 / 0.25); }
 .shelf-edit .bracket path { fill: #4a5464; }
+/* The shelf minimap at the bottom of the side panel: a button that opens the shelf editor. */
+.shelf-map { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 14px 14px; background: var(--tile); border-radius: 6px; text-align: left; flex: none; }
+.shelf-map:hover { background: var(--hover); }
+.shelf-map svg { max-width: 100%; height: auto; flex: none; }
+.shelf-map span { font-size: 12px; line-height: 1.5; color: var(--muted); text-align: center; }
+.shelf-map:hover span { color: #d5dbe3; }
+.shelf-map .unit { fill: #3a4250; }
+.shelf-map .cube { fill: #0f1216; }
+.shelf-map .cube.spare { fill: rgb(108 119 135 / 0.45); }
+.shelf-map .stand rect { fill: #3a4250; }

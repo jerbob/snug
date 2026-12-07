@@ -5,7 +5,7 @@ import type { Layout } from '../core/types'
 import { canonical, type Config, imported, useConfig } from './config'
 import { Games } from './Games'
 import { Help } from './Help'
-import { Shelves } from './Shelves'
+import { ShelfMap, Shelves } from './Shelves'
 import { View3D } from './View3D'
 import type { RunMessage, RunRequest } from './worker'
 
@@ -150,6 +150,7 @@ export function App() {
             <ul>{result.layout.unplaced.map((u) => <li key={u.gameId}>{gameById.get(u.gameId)?.name}: {u.reason}</li>)}</ul>
           </details>
         )}
+        <ShelfMap shelf={shelf} onClick={() => openEditor('shelves')} />
       </aside>
 
       {editing === 'games' && (
