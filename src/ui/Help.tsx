@@ -42,6 +42,8 @@ export function Help({ onClose }: { onClose: () => void }) {
           <li>Every pile must be stable when you take a game out and put it back.</li>
         </ul>
 
+        <h3>Source code</h3>
+        <p>Snug is open-source software, under the MIT licence. Anyone can read, use and change the code: it is on <a href="https://github.com/jerbob/snug" target="_blank" rel="noreferrer">GitHub</a>.</p>
         <h3>Credits</h3>
         <p>Person: <a href="https://github.com/BoQsc/Godot-Male-Base-Mesh">3D Male Base Mesh</a> (CC0).</p>
         {/* BGG's API terms: a public app shows the "Powered by BGG" logo, linked to BoardGameGeek. */}
