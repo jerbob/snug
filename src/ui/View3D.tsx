@@ -100,7 +100,7 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
               onClick={open(p.cubeId)}
             >
               <boxGeometry args={[p.w, p.h, p.d]} />
-              <TitledFaces p={p} game={game} gameById={gameById} progress={progress} />
+              <TitledFaces p={p} game={game} gameById={gameById} progress={progress} sharp={p.cubeId === focus} />
               <Edges color="#05070a" />
             </mesh>
           )
@@ -124,28 +124,41 @@ function FocusCamera({ target }: { target: { x: number; y: number; z: number; w:
   const camera = useThree((s) => s.camera) as PerspectiveCamera
   const controls = useThree((s) => s.controls) as OrbitControlsImpl | null
   const before = useRef<{ position: Vector3; target: Vector3 } | null>(null)
+  // The camera glides from where it is to the goal: [position, target] at the start and at the end, and the time done (0 to 1).
+  const glide = useRef<{ from: [Vector3, Vector3]; to: [Vector3, Vector3]; t: number } | null>(null)
   const key = target && `${target.x},${target.y}`
   useEffect(() => {
     if (!controls) return
+    let to: [Vector3, Vector3]
     if (target) {
       before.current ??= { position: camera.position.clone(), target: controls.target.clone() }
       // Fit the cube front with a margin, in height and in width.
       const half = (Math.max(target.h, target.w / camera.aspect) * 1.3) / 2
       const distance = half / Math.tan((camera.fov * Math.PI) / 360)
-      controls.target.set(target.x, target.y, target.z)
-      camera.position.set(target.x, target.y, target.z + target.d / 2 + distance)
+      to = [new Vector3(target.x, target.y, target.z + target.d / 2 + distance), new Vector3(target.x, target.y, target.z)]
     } else if (before.current) {
-      camera.position.copy(before.current.position)
-      controls.target.copy(before.current.target)
+      to = [before.current.position, before.current.target]
       before.current = null
-    }
-    controls.update()
+    } else return
+    glide.current = { from: [camera.position.clone(), controls.target.clone()], to, t: 0 }
   }, [key, controls])
+  useFrame((_, dt) => {
+    const g = glide.current
+    if (!g || !controls) return
+    g.t = Math.min(1, g.t + dt / GLIDE_SECONDS)
+    const k = g.t < 0.5 ? 4 * g.t ** 3 : 1 - (-2 * g.t + 2) ** 3 / 2 // ease in and out
+    camera.position.lerpVectors(g.from[0], g.to[0], k)
+    controls.target.lerpVectors(g.from[1], g.to[1], k)
+    controls.update()
+    if (g.t === 1) glide.current = null
+  })
   return null
 }
 
+const GLIDE_SECONDS = 0.6
+
 /** Six materials, one per face, each with the title in white. BoxGeometry faces: +x, -x, +y, -y, +z, -z. */
-function TitledFaces({ p, game, gameById, progress }: { p: Placed; game: Game; gameById: Map<string, Game>; progress?: number }) {
+function TitledFaces({ p, game, gameById, progress, sharp }: { p: Placed; game: Game; gameById: Map<string, Game>; progress?: number; sharp: boolean }) {
   const materials = useRef<MeshStandardMaterial[]>([])
   // While the search runs, the faces go from 15% to 85% opacity with its progress. When done, they are solid.
   const loading = progress !== undefined
@@ -160,8 +173,8 @@ function TitledFaces({ p, game, gameById, progress }: { p: Placed; game: Game; g
   const color = gameColor(game.id, game.baseId, game.color)
   const faces: [number, number][] = [[p.d, p.h], [p.d, p.h], [p.w, p.d], [p.w, p.d], [p.w, p.h], [p.w, p.h]]
   const textures = useMemo(
-    () => faces.map(([w, h]) => faceTexture(titleParts(game, gameById), color, w, h)),
-    [game, color, p.w, p.h, p.d],
+    () => faces.map(([w, h]) => faceTexture(titleParts(game, gameById), color, w, h, sharp ? SHARP_PX_PER_CM : PX_PER_CM)),
+    [game, color, p.w, p.h, p.d, sharp],
   )
   return textures.map((map, i) => (
     <meshStandardMaterial key={i} ref={(m) => { materials.current[i] = m! }} attach={`material-${i}`} map={map} />
@@ -181,16 +194,18 @@ function titleParts(game: Game, gameById: Map<string, Game>): { main: string; su
 }
 
 const PX_PER_CM = 16
+/** In the cube view, the boxes fill the screen: draw them 4 times as sharp. Only the open cube, to keep graphics memory low. */
+const SHARP_PX_PER_CM = 64
 const FONT = "'Avenir Next Condensed', 'Futura', 'Arial Narrow', sans-serif"
 const cache = new Map<string, CanvasTexture>()
 
 /** The game color with the title in heavy white capitals. On a face much taller than wide, the title runs down the face like a spine. */
-function faceTexture({ main, sub }: { main: string; sub: string }, color: string, wcm: number, hcm: number): CanvasTexture {
-  const key = `${main}|${sub}|${wcm.toFixed(1)}|${hcm.toFixed(1)}`
+function faceTexture({ main, sub }: { main: string; sub: string }, color: string, wcm: number, hcm: number, pxPerCm: number): CanvasTexture {
+  const key = `${main}|${sub}|${wcm.toFixed(1)}|${hcm.toFixed(1)}|${pxPerCm}`
   const hit = cache.get(key)
   if (hit) return hit
-  const w = Math.max(8, Math.round(wcm * PX_PER_CM))
-  const h = Math.max(8, Math.round(hcm * PX_PER_CM))
+  const w = Math.max(8, Math.round(wcm * pxPerCm))
+  const h = Math.max(8, Math.round(hcm * pxPerCm))
   const canvas = document.createElement('canvas')
   canvas.width = w
   canvas.height = h
@@ -253,7 +268,7 @@ function faceTexture({ main, sub }: { main: string; sub: string }, color: string
 
   const tex = new CanvasTexture(canvas)
   tex.colorSpace = SRGBColorSpace
-  tex.anisotropy = 4
+  tex.anisotropy = 8
   cache.set(key, tex)
   return tex
 }
