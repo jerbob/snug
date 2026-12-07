@@ -39,6 +39,9 @@ export function Help({ onClose }: { onClose: () => void }) {
           <li>The shape of the empty space counts, not only its size.</li>
           <li>Every pile must be stable when you take a game out and put it back.</li>
         </ul>
+
+        <h3>Credits</h3>
+        <p>Person: <a href="https://github.com/BoQsc/Godot-Male-Base-Mesh">3D Male Base Mesh</a> (CC0).</p>
       </div>
     </Dialog>
   )

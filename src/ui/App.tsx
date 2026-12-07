@@ -117,7 +117,7 @@ export function App() {
 
         {behind.length > 0 && (
           <details className="behind">
-            <summary>{behind.length} games in the back row, hidden behind the front</summary>
+            <summary>{behind.length} games in the back row, hidden</summary>
             <ul>{behind.map((p) => <li key={p.gameId}>{gameById.get(p.gameId)?.name}: {p.cubeId}</li>)}</ul>
           </details>
         )}
