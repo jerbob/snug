@@ -39,7 +39,7 @@ BENCH=1 npx vitest run bench   # compare the algorithms in Node
 
 Anyone can read their own collection in the app: open **Games…**, type a BGG username, and click **Read from BGG**. The Worker route `/api/bgg?user=<name>` (`src/worker.ts`) asks BGG with the token and keeps each answer for an hour. Games with no box size on BGG are listed, so that the user can add them by hand. **Use the default** goes back to the built-in collection.
 
-The built-in collection (jerblob's, the default) comes from a file:
+The built-in collection (mine, the default) comes from a file:
 
 1. Put your BGG API token in `.env.local` as `BGG_TOKEN=...`. Git ignores this file.
 2. Run `node scripts/bgg-import.ts <bgg-username>`. It writes `data/<bgg-username>-sizes.tsv`.
