@@ -56,6 +56,8 @@ function unplacedReason(game: Game, shelf: Shelf, rules: Rules): string {
 
 /** A pile counts as shorter only when it is at least this much lower, in cm. Piles of almost the same height keep their order. */
 const SHORTER = 0.5
+/** A pile within this much of the cube top is full. Between full piles, the one with the taller bottom box goes inside. */
+const FULL = 5
 
 /**
  * In a cube at the left or right side of its unit, shorter piles go to that outer side.
@@ -139,9 +141,13 @@ function reorderPiles(
   for (const id of above) for (const s of on.get(id)!) if (s !== null && above.has(s)) root.set(find(id), find(s))
   const groups = new Map<string, Placed[]>()
   for (const o of front) if (above.has(o.gameId)) groups.set(find(o.gameId), [...(groups.get(find(o.gameId)) ?? []), o])
-  const piles = [...groups.values()].map((boxes) => ({
-    boxes, lo: Math.min(...boxes.map((o) => o.x)), hi: Math.max(...boxes.map((o) => o.x + o.w)), top: Math.max(...boxes.map((o) => o.y + o.h)),
-  })).sort((a, b) => a.lo - b.lo)
+  const piles = [...groups.values()].map((boxes) => {
+    const top = Math.max(...boxes.map((o) => o.y + o.h))
+    // How tall the pile looks. A full pile counts as taller than any other, then by its bottom box:
+    // a tall standing box beside a full pile of flat boxes goes inside.
+    const foot = Math.max(...boxes.filter((o) => on.get(o.gameId)!.includes(baseId)).map((o) => o.h))
+    return { boxes, lo: Math.min(...boxes.map((o) => o.x)), hi: Math.max(...boxes.map((o) => o.x + o.w)), top: top >= cube.h - FULL ? cube.h + foot : top }
+  }).sort((a, b) => a.lo - b.lo)
   if (!piles.length || piles.some((p, i) => i && p.lo < piles[i - 1].hi - 1e-6)) return null // piles that reach over each other
 
   type Pile = (typeof piles)[number]
