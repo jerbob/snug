@@ -10,7 +10,6 @@
 
 <p align="center">
   <a href="https://snug.jerbob.me">Open Snug</a> ·
-  <a href="docs/DESIGN.md">Design</a> ·
   <a href="#run-it-on-your-computer">Run it</a>
 </p>
 

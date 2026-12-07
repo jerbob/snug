@@ -13,7 +13,7 @@ If you change any of these, update `Help.tsx` in the same commit:
 - the search: `stacks` in `src/core/stacks.ts`, and the seeds and steps in `src/ui/App.tsx`
 - the final touches: `shortOutside` and the functions that it calls in `src/core/pack.ts`
 
-Write the help text in plain English: short sentences, active voice, and terms defined at first use. Also update `docs/DESIGN.md`.
+Write the help text in plain English: short sentences, active voice, and terms defined at first use.
 
 ## Keep saved data working
 
