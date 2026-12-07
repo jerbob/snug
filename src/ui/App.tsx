@@ -33,6 +33,10 @@ export function App() {
   const [config, setConfig] = useConfig()
   const [editing, setEditing] = useState<'games' | 'shelves' | 'help' | null>(null)
   const before = useRef<Config | null>(null)
+  // The cube open in the 3D view, and a game in it to show, from a link.
+  const [view, setView] = useState<{ cube: string | null; game: string | null }>({ cube: null, game: null })
+  const showCube = (cube: string) => setView({ cube, game: null })
+  const showGame = (game: string, cube: string) => setView({ cube, game })
 
   const all = useMemo(() => applyCollection(imported, config.collection), [config.collection])
   const games = useMemo(() => all.filter((g) => !g.excluded), [all])
@@ -72,19 +76,27 @@ export function App() {
 
   const s = result?.score
   const behind = result?.layout.placed.filter((p) => p.z) ?? []
+  // The cube that a score is about: the first cube with that value.
+  const cubeWith = (values: Record<string, number> | undefined, v: number | undefined) =>
+    Object.entries(values ?? {}).find(([, x]) => x === v)?.[0]
+  const worst = cubeWith(s?.fills, s?.minFill)
+  const fewest = cubeWith(s?.shown, s?.fewestShown)
+  /** A link that opens a cube, and shows a game in it if there is one. A function, not a component, so links keep their elements. */
+  const to = (cube: string | undefined, text: React.ReactNode, game?: string) =>
+    cube ? <a className="link" href={`#${cube}`} title={cube} onClick={(e) => { e.preventDefault(); if (game) showGame(game, cube); else showCube(cube) }}>{text}</a> : text
   return (
     <main className="app">
       {running && <progress className="progress" value={result?.progress ?? 0} aria-label="Progress" />}
       <div className="stage">
         {result && (
-          <View3D shelf={shelf} layout={result.layout} rules={rules} gameById={gameById} progress={running ? result?.progress ?? 0 : undefined}>
+          <View3D shelf={shelf} layout={result.layout} rules={rules} gameById={gameById} progress={running ? result?.progress ?? 0 : undefined} picked={view.cube} reveal={view.game} onPick={(cube) => setView({ cube, game: null })}>
             {s && (
               <dl className="stats">
-                <dt>Worst cube</dt><dd>{pct(s.minFill)}</dd>
+                <dt>{to(worst, 'Worst cube')}</dt><dd>{to(worst, pct(s.minFill))}</dd>
                 <dt>Average</dt><dd>{pct(s.avgFill)}</dd>
                 <dt>Extra corners</dt><dd>{s.totalExtraCorners}</dd>
                 <dt>Back row</dt><dd>{behind.length}</dd>
-                <dt>Fewest games in a cube</dt><dd>{s.fewestShown}</dd>
+                <dt>{to(fewest, 'Fewest games in a cube')}</dt><dd>{to(fewest, s.fewestShown)}</dd>
                 {result.layout.unplaced.length > 0 && <><dt>Unplaced</dt><dd>{result.layout.unplaced.length}</dd></>}
                 <dt>Time</dt><dd>{running ? `${pct(result.progress ?? 0)} done` : result.ms ? `${(result.ms / 1000).toFixed(1)} s` : '…'}</dd>
               </dl>
@@ -118,7 +130,7 @@ export function App() {
         {behind.length > 0 && (
           <details className="behind">
             <summary>{behind.length} games in the back row, hidden</summary>
-            <ul>{behind.map((p) => <li key={p.gameId}>{gameById.get(p.gameId)?.name}: {p.cubeId}</li>)}</ul>
+            <ul>{behind.map((p) => <li key={p.gameId}>{to(p.cubeId, gameById.get(p.gameId)?.name, p.gameId)}: {to(p.cubeId, p.cubeId)}</li>)}</ul>
           </details>
         )}
 

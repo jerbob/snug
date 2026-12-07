@@ -16,10 +16,16 @@ interface Props {
   progress?: number
   /** Shown over the view, top right: the score of the layout. */
   children?: ReactNode
+  /** The cube that is open on its own, or none for the whole shelf. */
+  picked: string | null
+  /** A game to show in the open cube: the boxes in front of it turn see-through. */
+  reveal?: string | null
+  /** Open a cube (a click on it), or go back to the whole shelf (null). */
+  onPick: (cubeId: string | null) => void
 }
 
 /** The shelves in 3D. The front is at z = 0, and the wall is behind the units. Drag to turn. */
-export function View3D({ shelf, layout, rules, gameById, progress, children }: Props) {
+export function View3D({ shelf, layout, rules, gameById, progress, children, picked, reveal, onPick }: Props) {
   const origins = cubeOrigins(shelf)
   const all = [...origins.values()]
   const top = Math.max(...all.map((o) => o.y + o.cube.h))
@@ -28,8 +34,7 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
   const stand = shelf.standHeight ?? 0
   const wallZ = -(depth + rules.maxBackOverhang)
   const [hover, setHover] = useState<string | null>(null)
-  // The cube that is open on its own, or none for the whole shelf. A cube can go away while it is open (a shelf edit).
-  const [picked, setPicked] = useState<string | null>(null)
+  // A cube can go away while it is open (a shelf edit).
   const focus = picked && origins.has(picked) ? picked : null
   const f = focus ? origins.get(focus)! : null
   // Opacity of everything outside the open cube: 1 for the whole shelf, fading to 0 when a cube opens.
@@ -39,19 +44,27 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
   const lastFocus = useRef<string | null>(null)
   if (focus) lastFocus.current = focus
   const kept = focus ?? lastFocus.current
+  // The game to show, and the boxes in its cube that cover it from the front: they turn see-through.
+  const target = focus && reveal ? layout.placed.find((p) => p.gameId === reveal && p.cubeId === focus) : undefined
+  const covers = new Set(target ? layout.placed.filter((p) =>
+    p.cubeId === target.cubeId && p.gameId !== target.gameId && (p.z ?? 0) < (target.z ?? 0) &&
+    p.x < target.x + target.w && target.x < p.x + p.w && p.y < target.y + target.h && target.y < p.y + p.h,
+  ).map((p) => p.gameId) : [])
+  // Opacity of the covering boxes: 1, fading to SEE_THROUGH while a game is shown.
+  const veil = useRef(1)
   // Hidden things do not react to the pointer.
   const live = (cubeId: string) => !focus || cubeId === focus
   // A click opens the cube. A drag (to turn the view) is not a click.
   const open = (cubeId: string) => (e: { delta: number; stopPropagation: () => void }) => {
     if (e.delta > 4 || !live(cubeId)) return
     e.stopPropagation()
-    setPicked(cubeId)
+    onPick(cubeId)
   }
   // The box under the pointer can fade away: forget its name when the view changes.
   useEffect(() => setHover(null), [focus])
   useEffect(() => {
     if (!focus) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPicked(null) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onPick(null) }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [focus])
@@ -65,6 +78,7 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
         <color attach="background" args={['#07090c']} />
         <Dither />
         <FadeDriver amount={others} to={focus ? 0 : 1} />
+        <FadeDriver amount={veil} to={covers.size ? SEE_THROUGH : 1} />
         <FocusCamera target={f && { x: f.x + f.cube.w / 2, y: f.y + f.cube.h / 2, z: -f.cube.d / 2, w: f.cube.w, h: f.cube.h, d: f.cube.d }} />
 
         <mesh position={[0, top / 2, wallZ - 0.5]}>
@@ -112,7 +126,7 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
         {layout.placed.filter((p) => origins.has(p.cubeId) && gameById.has(p.gameId)).map((p) => {
           const o = origins.get(p.cubeId)!
           const game = gameById.get(p.gameId)!
-          const fade = p.cubeId === kept ? undefined : others
+          const fade = covers.has(p.gameId) ? veil : p.cubeId === kept ? undefined : others
           return (
             <Fade key={p.gameId} amount={fade}>
             <mesh
@@ -131,7 +145,7 @@ export function View3D({ shelf, layout, rules, gameById, progress, children }: P
         })}
       </Canvas>
       {children}
-      {focus && <button className="back" onClick={() => setPicked(null)}>← Whole shelf</button>}
+      {focus && <button className="back" onClick={() => onPick(null)}>← Whole shelf</button>}
       <div className="hover">{hover ?? (focus ? 'Drag to turn. Scroll to zoom. Escape goes back to the whole shelf.' : 'Drag to turn. Scroll to zoom. Point at a box for its name. Click a cube to look inside it.')}</div>
     </div>
   )
@@ -243,6 +257,8 @@ function Dither() {
   return null
 }
 const FADE_SECONDS = 0.4
+/** Opacity of the boxes in front of a game that a link shows. */
+const SEE_THROUGH = 0.12
 
 /** Moves `amount` toward `to` at a steady rate, so that the things outside the open cube fade out and back in. */
 function FadeDriver({ amount, to }: { amount: RefObject<number>; to: number }) {
