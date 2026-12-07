@@ -36,7 +36,8 @@ export const canonical = (v: unknown) => JSON.stringify(v, (key, x) =>
 
 /** Score weights, stability rules and search settings, in the units the side panel shows (mostly %). */
 export interface Tuning { tidy: number; worst: number; minShown: number; few: number; hidden: number; together: number; each: number; steps: number; support: number; supportWeight: number; seed: number; iterations: number }
-export const DEFAULT_TUNING: Tuning = { tidy: 3, worst: 0.5, minShown: 3, few: 5, hidden: 5, together: 0.1, each: 1, steps: 0, support: 70, supportWeight: 30, seed: 1, iterations: 10000 }
+// The user's saved setup "My favourite setup" (2026-12-07).
+export const DEFAULT_TUNING: Tuning = { tidy: 3, worst: 0.5, minShown: 4, few: 5, hidden: 8, together: 20, each: 2, steps: 3.5, support: 70, supportWeight: 30, seed: 1, iterations: 10000 }
 
 /** The side panel settings, saved in this browser. Settings added later get their defaults. */
 export const useTuning = () => useStored<Tuning>('snug-tuning', DEFAULT_TUNING, (t) => ({ ...DEFAULT_TUNING, ...t }))
