@@ -33,6 +33,8 @@ export class BggBudget {
   }
 }
 
+const GOOGLE = 'googledf72502e776b8fbe'
+
 /** The site's BGG budget is used up. */
 class Busy extends Error {}
 
@@ -42,6 +44,8 @@ const json = (body: unknown, status = 200, cache = 'no-store') =>
 export default {
   async fetch(req: Request, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }): Promise<Response> {
     const url = new URL(req.url)
+    // Google Search Console checks that this file exists, to prove that the site is ours.
+    if (url.pathname === `/${GOOGLE}.html`) return new Response(`google-site-verification: ${GOOGLE}.html`, { headers: { 'content-type': 'text/html' } })
     if (url.pathname !== '/api/bgg') return json({ error: 'Not found' }, 404)
     const user = url.searchParams.get('user')?.trim() ?? ''
     if (!/^[\w .-]{1,40}$/.test(user)) return json({ error: 'Type a BGG username.' }, 400)
