@@ -4,7 +4,7 @@ import { applyCollection, buildShelf, DEFAULT_SHELF, KALLAX, MY_RULES, myShelf, 
 import { shortOutside } from './pack'
 import { algorithms } from './algorithms'
 import { checkBox, EACH_SHOWN, FEW_COST, gapCorners, HIDDEN_COST, orientations, score, validate } from './rules'
-import type { Placed } from './types'
+import type { Game, Placed } from './types'
 
 const shelf = myShelf()
 const cube = shelf.cubes[0]
@@ -170,6 +170,27 @@ describe('shortOutside', () => {
     const x = (g: string) => out.find((p) => p.gameId === g)!.x
     expect([x('flat'), x('tall'), x('rafter'), x('hitler')]).toEqual([0, 0, 6, 28])
     expect(validate({ placed: out, unplaced: [] }, shelf, rules)).toEqual([])
+  })
+
+  it('puts an expansion next to its base game in a stack of flat boxes', () => {
+    // The stack in the screenshot, bottom up: Dunwich (an Arkham expansion), Arcs, Arkham, Children of Blood (Arkham).
+    const id = 'main-r1c2'
+    const placed: Placed[] = [
+      { gameId: 'dunwich', cubeId: id, x: 0, y: 0, w: 29.4, h: 8, d: 25 },
+      { gameId: 'arcs', cubeId: id, x: 0, y: 8, w: 29, h: 7, d: 22.5 },
+      { gameId: 'arkham', cubeId: id, x: 0, y: 15, w: 29.2, h: 7.6, d: 25 },
+      { gameId: 'children', cubeId: id, x: 0, y: 22.6, w: 23, h: 9.4, d: 16 },
+    ]
+    const games = [
+      { id: 'arkham', name: 'Arkham', dims: [29.2, 25, 7.6] }, { id: 'arcs', name: 'Arcs', dims: [29, 22.5, 7] },
+      { id: 'dunwich', name: 'Dunwich', dims: [29.4, 25, 8], baseId: 'arkham' }, { id: 'children', name: 'Children', dims: [23, 16, 9.4], baseId: 'arkham' },
+    ] as Game[]
+    const out = shortOutside({ placed, unplaced: [] }, shelf, rules, games).placed
+    const fromBottom = [...out].sort((a, b) => a.y - b.y).map((p) => p.gameId)
+    expect(fromBottom).toEqual(['arcs', 'dunwich', 'arkham', 'children'])
+    expect(validate({ placed: out, unplaced: [] }, shelf, rules)).toEqual([])
+    // Without games, nothing moves up or down.
+    expect(shortOutside({ placed, unplaced: [] }, shelf, rules).placed.map((p) => p.y)).toEqual([0, 8, 15, 22.6])
   })
 })
 

@@ -65,11 +65,13 @@ const FULL = 0.75
  * A pile is a box and everything that rests on it. This works on the cube floor, then on top of each box,
  * so a short box that stands on a flat box also moves outward. Piles move flush to the inner side.
  * Middle cubes, and units one cube wide, keep their order. A move that breaks a rule is undone.
+ * With games: then, in each pile, boxes of one family (a base game and its expansions) move next to each other.
  */
 // ponytail: one cache for all runs, emptied when full; key by shelf and rules too if they change during a run.
 const arranged = new Map<string, Placed[]>()
 
-export function shortOutside(layout: Layout, shelf: Shelf, rules: Rules): Layout {
+export function shortOutside(layout: Layout, shelf: Shelf, rules: Rules, games?: Game[]): Layout {
+  const family = games && new Map(games.map((g) => [g.id, g.baseId ?? g.id]))
   const placed = [...layout.placed]
   const put = (boxes: Placed[]) => { for (const p of boxes) placed[placed.findIndex((q) => q.gameId === p.gameId)] = p }
   for (const cube of shelf.cubes) {
@@ -78,7 +80,7 @@ export function shortOutside(layout: Layout, shelf: Shelf, rules: Rules): Layout
     const side = cols < 2 ? 0 : cube.col === 0 ? -1 : cube.col === cols - 1 ? 1 : 0
     let front = placed.filter((p) => p.cubeId === cube.id && !p.z)
     // One search step changes one or two cubes: reuse the result for a cube whose boxes did not change.
-    const key = `${cube.w},${cube.h},${cube.d},${side},${rules.heightTol}|` + front.map((p) => `${p.gameId},${p.x},${p.y},${p.w},${p.h},${p.d}`).join(';')
+    const key = `${cube.w},${cube.h},${cube.d},${side},${rules.heightTol},${!!family}|` + front.map((p) => `${p.gameId},${p.x},${p.y},${p.w},${p.h},${p.d}`).join(';')
     const hit = arranged.get(key)
     // The key holds no cube id, so a result can come from another cube with the same boxes: give them this cube.
     if (hit) { put(hit.map((p) => ({ ...p, cubeId: cube.id }))); continue }
@@ -94,6 +96,7 @@ export function shortOutside(layout: Layout, shelf: Shelf, rules: Rules): Layout
       const next = reorderPiles(baseId, front, on, cube, side, rules)
       if (next) { front = next; on = restsOn() }
     }
+    if (family) front = familiesTogether(front, on, family, cube, rules)
     if (arranged.size > 20000) arranged.clear()
     arranged.set(key, front)
     put(front)
@@ -181,6 +184,55 @@ function reorderPiles(
     }
   }
   return best && best.front.some((o, i) => Math.abs(o.x - front[i].x) > 1e-6) ? best.front : null
+}
+
+/** Boxes that touch: one on the other, or side by side, with some overlap. */
+function touch(a: Placed, b: Placed): boolean {
+  const overlap = (a0: number, a1: number, b0: number, b1: number) => Math.min(a1, b1) - Math.max(a0, b0) > 1e-6
+  const near = (u: number, v: number) => Math.abs(u - v) < 0.1
+  return ((near(a.y + a.h, b.y) || near(b.y + b.h, a.y)) && overlap(a.x, a.x + a.w, b.x, b.x + b.w))
+    || ((near(a.x + a.w, b.x) || near(b.x + b.w, a.x)) && overlap(a.y, a.y + a.h, b.y, b.y + b.h))
+}
+
+/**
+ * Reorders the boxes inside each stack so that boxes of one family touch, for example a base game and its expansion.
+ * A stack is a run of boxes in which each box rests only on the one below, and carries only the one above.
+ * The run keeps its height, so the boxes above it stay where they are. Each box keeps its left edge.
+ * An order that breaks a rule is skipped. Ties keep the current order.
+ */
+function familiesTogether(front: Placed[], on: Map<string, (string | null)[]>, family: Map<string, string>, cube: Cube, rules: Rules): Placed[] {
+  const fam = (p: Placed) => family.get(p.gameId) ?? p.gameId
+  const pairs = (boxes: Placed[]) => boxes.reduce((n, a, i) => n + boxes.slice(i + 1).filter((b) => fam(a) === fam(b) && touch(a, b)).length, 0)
+  // A family of one game has nothing to join.
+  const counts = new Map<string, number>()
+  for (const p of front) counts.set(fam(p), (counts.get(fam(p)) ?? 0) + 1)
+  if (![...counts.values()].some((n) => n > 1)) return front
+
+  const carried = (id: string) => front.filter((o) => on.get(o.gameId)!.includes(id))
+  const done = new Set<string>()
+  for (const start of [...front].sort((a, b) => a.y - b.y)) {
+    if (done.has(start.gameId)) continue
+    // The run upward from this box.
+    const run = [start]
+    for (;;) {
+      const top = run[run.length - 1], up = carried(top.gameId)
+      if (up.length !== 1 || on.get(up[0].gameId)!.length !== 1) break
+      run.push(up[0])
+    }
+    for (const b of run) done.add(b.gameId)
+    // ponytail: every order up to 6 boxes (720); a taller run keeps its order.
+    if (run.length < 2 || run.length > 6 || !run.some((b) => counts.get(fam(b))! > 1)) continue
+    let best = { n: pairs(front), front }
+    for (const order of permutations(run).slice(1)) {
+      let y = run[0].y
+      const moved = new Map(order.map((b) => { const p = { ...b, y }; y += b.h; return [b.gameId, p] }))
+      const next = front.map((o) => moved.get(o.gameId) ?? o)
+      const n = pairs(next)
+      if (n > best.n && !next.some((o) => checkBox(o, next, cube, rules))) best = { n, front: next }
+    }
+    front = best.front
+  }
+  return front
 }
 
 /** A gap wider than this is open space, not a slot. */

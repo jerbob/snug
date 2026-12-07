@@ -4,7 +4,7 @@ import type { Pack } from './types'
 
 /** Every algorithm ends with placeLeftovers (every game must fit on the shelves), then shortOutside. */
 const fitAll = (pack: Pack): Pack => (input) =>
-  shortOutside(placeLeftovers(pack(input), input.shelf, input.games, input.rules), input.shelf, input.rules)
+  shortOutside(placeLeftovers(pack(input), input.shelf, input.games, input.rules), input.shelf, input.rules, input.games)
 
 export const algorithms: Record<string, { name: string; pack: Pack; slow?: boolean }> = {
   greedy: { name: 'Greedy, largest first', pack: fitAll(greedy) },
