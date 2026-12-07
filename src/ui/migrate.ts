@@ -1,0 +1,49 @@
+// Saved data lives in each person's browser, so the server cannot fix it. When a stored shape changes
+// (the keys below, or Config, Tuning, Result or Save), add a step here in the same commit. See AGENTS.md.
+
+type Store = Pick<Storage, 'getItem' | 'setItem'>
+/** One setup: the live one, the unsaved configuration, or one save. Fields are as stored, untyped. */
+type Setup = { config?: any; tuning?: any; result?: any }
+
+/**
+ * Each step upgrades the saved data by one version, in order. Never change or remove a step that has shipped:
+ * a browser can be at any old version. Add a new step at the end.
+ */
+const steps: ((s: Store) => void)[] = [
+  // 0 → 1 (2026-12-07): no change. Version numbers start here.
+  () => {},
+]
+
+export const VERSION = steps.length
+/** Every key that holds the user's data. A backup before a migration copies all of them. */
+export const KEYS = ['snug-config', 'snug-tuning', 'snug-result', 'snug-saves', 'snug-active', 'snug-unsaved']
+
+/**
+ * Applies `fn` to every setup: the live one, the unsaved configuration and each save.
+ * Use it in steps, so that a change cannot miss the copies inside saves.
+ */
+export function eachSetup(s: Store, fn: (x: Setup) => void) {
+  const read = (k: string) => JSON.parse(s.getItem(k) ?? 'null')
+  const live: Setup = { config: read('snug-config'), tuning: read('snug-tuning'), result: read('snug-result') }
+  fn(live)
+  s.setItem('snug-config', JSON.stringify(live.config)); s.setItem('snug-tuning', JSON.stringify(live.tuning)); s.setItem('snug-result', JSON.stringify(live.result))
+  const unsaved = read('snug-unsaved')
+  if (unsaved) { fn(unsaved); s.setItem('snug-unsaved', JSON.stringify(unsaved)) }
+  const saves = read('snug-saves')
+  if (Array.isArray(saves)) { saves.forEach(fn); s.setItem('snug-saves', JSON.stringify(saves)) }
+}
+
+/**
+ * Brings the saved data up to VERSION. Runs once at start, before the app reads anything.
+ * Before it changes data, it keeps a copy under "snug-backup-v<old version>", so a bad step can be undone by hand.
+ * Data from a newer version of the app (a newer tab, then an old cached page) is left alone.
+ */
+export function migrate(s: Store = localStorage) {
+  const from = Number(s.getItem('snug-version') ?? 0)
+  if (!(from < VERSION)) return
+  const has = KEYS.some((k) => s.getItem(k) !== null)
+  if (has) s.setItem(`snug-backup-v${from}`, JSON.stringify(Object.fromEntries(KEYS.map((k) => [k, s.getItem(k)]))))
+  // A new browser has nothing to upgrade.
+  if (has) for (let v = from; v < VERSION; v++) steps[v](s)
+  s.setItem('snug-version', String(VERSION))
+}
