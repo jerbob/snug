@@ -57,6 +57,8 @@ button.primary:hover { background: #a3f0c3; color: #07140d; box-shadow: 0 0 16px
 
 .unplaced { margin-top: 12px; font-size: 13px; }
 .unplaced summary { cursor: pointer; color: var(--warn); font-weight: 700; }
+.behind { margin-top: 12px; font-size: 13px; color: var(--muted); }
+.behind summary { cursor: pointer; }
 
 .tidy { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); margin: -4px 0 12px; }
 .tidy b { color: var(--accent); }

@@ -114,4 +114,10 @@ describe('algorithms on the real collection', () => {
       expect(s.avgFill).toBeGreaterThan(0)
     })
   }
+
+  it('stacks places every game, some in the back row', () => {
+    const layout = algorithms.stacks.pack({ games, shelf, rules, seed: 1, iterations: 1000, tidy: 0.03 })
+    expect(validate(layout, shelf, rules)).toEqual([])
+    expect(layout.unplaced.map((u) => u.gameId)).toEqual([])
+  }, 60000)
 })

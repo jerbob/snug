@@ -68,6 +68,8 @@ export interface Placed {
   h: number
   d: number
   noStackOn?: boolean
+  /** Back row only: distance from the front of the cube to the front of the box. Front-row boxes have none. */
+  z?: number
 }
 
 export interface Unplaced {

@@ -70,13 +70,26 @@ export function validate(layout: Layout, shelf: Shelf, rules: Rules): string[] {
   const errors: string[] = []
   for (const cube of shelf.cubes) {
     const inCube = layout.placed.filter((p) => p.cubeId === cube.id)
-    for (const p of inCube) {
-      const reason = checkBox(p, inCube, cube, rules)
+    const front = inCube.filter((p) => !p.z), back = inCube.filter((p) => p.z)
+    for (const p of front) {
+      const reason = checkBox(p, front, cube, rules)
       if (reason) errors.push(`${p.gameId} in ${cube.id}: ${reason}`)
+    }
+    // The back row stands behind the deepest front box, on the floor or on other back boxes.
+    const frontDepth = Math.max(0, ...front.map((p) => p.d))
+    for (const p of back) {
+      const reason = p.z! < frontDepth - EPS ? 'hits a front box' : checkBox(p, back, backCube(cube, frontDepth), rules)
+      if (reason) errors.push(`${p.gameId} in ${cube.id} (back): ${reason}`)
     }
   }
   return errors
 }
+
+/** The space behind the front row, as a cube of its own. */
+export const backCube = (cube: Cube, frontDepth: number): Cube => ({ ...cube, d: cube.d - frontDepth })
+
+/** The boxes that show from the front. Back-row boxes do not count toward fill or tidiness. */
+export const frontRow = (boxes: Placed[]) => boxes.filter((p) => !p.z)
 
 export interface Score {
   value: number
@@ -123,12 +136,15 @@ export function gapCorners(cube: Cube, boxes: Placed[]): number {
  * One shared score for all algorithms. Higher is better.
  * `tidy` is the fill that one extra corner costs, for example 0.01 for 1%.
  */
+/** Every game must fit: one missing game costs more than any gain in fill or tidiness can make up. */
+export const UNPLACED_COST = 10
+
 export function score(layout: Layout, shelf: Shelf, games: Game[], tidy = 0.01): Score {
   const fills: Record<string, number> = {}
   const extraCorners: Record<string, number> = {}
   const quality: Record<string, number> = {}
   for (const cube of shelf.cubes) {
-    const boxes = layout.placed.filter((p) => p.cubeId === cube.id)
+    const boxes = frontRow(layout.placed.filter((p) => p.cubeId === cube.id))
     fills[cube.id] = boxes.reduce((a, b) => a + b.w * b.h, 0) / (cube.w * cube.h)
     extraCorners[cube.id] = Math.max(0, gapCorners(cube, boxes) - 4)
     quality[cube.id] = fills[cube.id] - tidy * extraCorners[cube.id]
@@ -142,7 +158,7 @@ export function score(layout: Layout, shelf: Shelf, games: Game[], tidy = 0.01):
 
   // Order of importance: the worst-looking main cube, then the average, then small bonuses.
   const minQuality = min(quality), avgQuality = avg(quality)
-  const value = avgQuality + 0.5 * minQuality + 0.001 * together - 0.1 * layout.unplaced.length
+  const value = avgQuality + 0.5 * minQuality + 0.001 * together - UNPLACED_COST * layout.unplaced.length
   return {
     value, fills, extraCorners, quality, minFill: min(fills), avgFill: avg(fills), minQuality, avgQuality,
     totalExtraCorners: main.reduce((a, id) => a + extraCorners[id], 0), together,
