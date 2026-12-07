@@ -56,8 +56,11 @@ function unplacedReason(game: Game, shelf: Shelf, rules: Rules): string {
 
 /** A pile counts as shorter only when it is at least this much lower, in cm. Piles of almost the same height keep their order. */
 const SHORTER = 0.5
-/** A pile within this much of the cube top is full. Between full piles, the one with the taller bottom box goes inside. */
-const FULL = 5
+/**
+ * A pile at least this share of the cube height is full. Between full piles, the one with the taller bottom box goes inside.
+ * Battleship (26.7 of 33.5 cm) goes inside a full pile of flat boxes. Just One (23 cm) goes outside.
+ */
+const FULL = 0.75
 
 // The help window (src/ui/Help.tsx) explains this in plain English. When this changes, update it in the same commit.
 /**
@@ -148,7 +151,7 @@ function reorderPiles(
     // How tall the pile looks. A full pile counts as taller than any other, then by its bottom box:
     // a tall standing box beside a full pile of flat boxes goes inside.
     const foot = Math.max(...boxes.filter((o) => on.get(o.gameId)!.includes(baseId)).map((o) => o.h))
-    return { boxes, lo: Math.min(...boxes.map((o) => o.x)), hi: Math.max(...boxes.map((o) => o.x + o.w)), top: top >= cube.h - FULL ? cube.h + foot : top }
+    return { boxes, lo: Math.min(...boxes.map((o) => o.x)), hi: Math.max(...boxes.map((o) => o.x + o.w)), top: top >= FULL * cube.h ? cube.h + foot : top }
   }).sort((a, b) => a.lo - b.lo)
   if (!piles.length || piles.some((p, i) => i && p.lo < piles[i - 1].hi - 1e-6)) return null // piles that reach over each other
 
