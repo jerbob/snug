@@ -103,26 +103,16 @@ export function App() {
     return stop
   }, [settingsKey, runId])
 
-  // The save that the page shows. Changes after a load do not touch that save: they go to "Unsaved configuration".
-  const [active, setActive] = useStored<number | null>('snug-active', null)
-  const [unsaved, setUnsaved] = useStored<Save<Result> | null>('snug-unsaved', null)
-  const snapshot = (name: string, at = Date.now()): Save<Result> => ({ name, at, config, tuning: t, result: result?.key ? result : null })
-  const same = (s: Save<Result> | null | undefined) => !!s && canonical([s.config, s.tuning]) === canonical([config, t])
-  const current = saves.find((s) => s.at === active && same(s)) ?? null
-  // Keep every change: when the page matches no save, it is the unsaved configuration.
-  useEffect(() => { if (!current) setUnsaved(snapshot('Unsaved configuration')) }, [canonical([config, t]), result?.key, !!current])
-
-  const save = (name: string) => { const s = snapshot(name); setSaves((xs) => [s, ...xs]); setActive(s.at); setUnsaved(null) }
-  const load = (s: Save<Result>) => { stop(); setConfig(s.config); setT({ ...DEFAULT_TUNING, ...s.tuning }); setResult(s.result); setActive(s === unsaved ? null : s.at); setEditing(null) }
-  // A copy of the unsaved configuration becomes a named save. A copy of a save goes just below it.
-  const copy = (s: Save<Result>) => {
-    const named = { ...s, name: s === unsaved ? `Save ${saves.length + 1}` : `${s.name} (copy)`, at: Date.now() }
-    setSaves((xs) => { const i = xs.indexOf(s); return [...xs.slice(0, i + 1), named, ...xs.slice(i + 1)] })
-    if (s === unsaved) { setUnsaved(null); if (same(s)) setActive(named.at) }
-  }
-  const remove = (s: Save<Result>) => { if (s === unsaved) setUnsaved(null); else setSaves((xs) => xs.filter((x) => x !== s)) }
-  // An unsaved setup is kept as a named save first, so a reset loses nothing.
-  const resetAll = () => { if (!current) setSaves((xs) => [snapshot('Before the reset'), ...xs]); setConfig(DEFAULT_CONFIG); setT(DEFAULT_TUNING); setActive(null); setEditing(null) }
+  // The page is the current configuration. Saves are copies that never change: loading one copies it into the page.
+  const snapshot = (name: string): Save<Result> => ({ name, at: Date.now(), config, tuning: t, result: result?.key ? result : null })
+  const same = (s: Save<Result>) => canonical([s.config, s.tuning]) === canonical([config, t])
+  const save = (name: string) => setSaves((xs) => [snapshot(name), ...xs])
+  const load = (s: Save<Result>) => { stop(); setConfig(s.config); setT({ ...DEFAULT_TUNING, ...s.tuning }); setResult(s.result); setEditing(null) }
+  // A copy goes just below its save.
+  const copy = (s: Save<Result>) => setSaves((xs) => { const i = xs.indexOf(s); return [...xs.slice(0, i + 1), { ...s, name: `${s.name} (copy)`, at: Date.now() }, ...xs.slice(i + 1)] })
+  const remove = (s: Save<Result>) => setSaves((xs) => xs.filter((x) => x !== s))
+  // A current configuration that matches no save is kept as a save first, so a reset loses nothing.
+  const resetAll = () => { if (!saves.some(same)) setSaves((xs) => [snapshot('Before the reset'), ...xs]); setConfig(DEFAULT_CONFIG); setT(DEFAULT_TUNING); setEditing(null) }
 
   const s = result?.score
   const behind = result?.layout.placed.filter((p) => p.z) ?? []
@@ -222,7 +212,7 @@ export function App() {
         <Games imported={imported} collection={config.collection} onChange={(collection) => setConfig((c) => ({ ...c, collection }))} onClose={closeEditor} />
       )}
       {editing === 'help' && <Help onClose={() => setEditing(null)} />}
-      {editing === 'saves' && <Saves saves={saves} unsaved={unsaved} current={current ?? (same(unsaved) ? unsaved : null)} onSave={save} onLoad={load} onCopy={copy} onDelete={remove} onReset={resetAll} onClose={() => setEditing(null)} />}
+      {editing === 'saves' && <Saves saves={saves} same={same} onSave={save} onLoad={load} onCopy={copy} onDelete={remove} onReset={resetAll} onClose={() => setEditing(null)} />}
       {editing === 'shelves' && (
         <Shelves shelf={config.shelf} onChange={(shelf) => setConfig((c) => ({ ...c, shelf }))} onClose={closeEditor} />
       )}
