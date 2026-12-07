@@ -44,13 +44,10 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
   const lastFocus = useRef<string | null>(null)
   if (focus) lastFocus.current = focus
   const kept = focus ?? lastFocus.current
-  // The game to show, and the boxes in its cube that cover it from the front: they turn see-through.
+  // The game to show, and every other box in its cube: they turn see-through, so the game stands out.
   const target = focus && reveal ? layout.placed.find((p) => p.gameId === reveal && p.cubeId === focus) : undefined
-  const covers = new Set(target ? layout.placed.filter((p) =>
-    p.cubeId === target.cubeId && p.gameId !== target.gameId && (p.z ?? 0) < (target.z ?? 0) &&
-    p.x < target.x + target.w && target.x < p.x + p.w && p.y < target.y + target.h && target.y < p.y + p.h,
-  ).map((p) => p.gameId) : [])
-  // Opacity of the covering boxes: 1, fading to SEE_THROUGH while a game is shown.
+  const covers = new Set(target ? layout.placed.filter((p) => p.cubeId === target.cubeId && p.gameId !== target.gameId).map((p) => p.gameId) : [])
+  // Opacity of the other boxes: 1, fading to SEE_THROUGH while a game is shown.
   const veil = useRef(1)
   // Hidden things do not react to the pointer.
   const live = (cubeId: string) => !focus || cubeId === focus
@@ -257,7 +254,7 @@ function Dither() {
   return null
 }
 const FADE_SECONDS = 0.4
-/** Opacity of the boxes in front of a game that a link shows. */
+/** Opacity of the other boxes in the cube, while a link shows one game. */
 const SEE_THROUGH = 0.12
 
 /** Moves `amount` toward `to` at a steady rate, so that the things outside the open cube fade out and back in. */
