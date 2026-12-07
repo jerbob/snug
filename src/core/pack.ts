@@ -1,4 +1,4 @@
-import { backCube, checkBox, fitsEmptyCube, frontRow, orientations, gapCorners, score, supporters } from './rules'
+import { backCube, checkBox, fitsEmptyCube, frontRow, orientations, score, supporters } from './rules'
 import type { Cube, Game, Layout, Orientation, Pack, PackInput, Placed, Rules, Shelf } from './types'
 
 /** Seeded random numbers (mulberry32), so that runs repeat. */
@@ -55,7 +55,7 @@ function unplacedReason(game: Game, shelf: Shelf, rules: Rules): string {
 }
 
 /** A pile counts as shorter only when it is at least this much lower, in cm. Piles of almost the same height keep their order. */
-const SHORTER = 1
+const SHORTER = 0.5
 
 /**
  * In a cube at the left or right side of its unit, shorter piles go to that outer side.
@@ -90,7 +90,6 @@ export function shortOutside(layout: Layout, shelf: Shelf, rules: Rules): Layout
       const next = reorderPiles(baseId, front, on, cube, side, rules)
       if (next) { front = next; on = restsOn() }
     }
-    front = slideTops(front, cube, rules)
     if (arranged.size > 20000) arranged.clear()
     arranged.set(key, front.map((p) => ({ ...p, cubeId: cube.id })))
     put(front)
@@ -147,34 +146,50 @@ function reorderPiles(
 
   type Pile = (typeof piles)[number]
   const wrong = (order: Pile[]) => !side ? 0 : order.reduce((n, l, i) => n + order.slice(i + 1).filter((r) => side * (r.top - l.top) > SHORTER).length, 0)
-  // Flush to the inner edge of the base, the side toward the middle of the unit, or centered when there is no outer side.
+  // Line the piles up on one side of the base: 1 left, -1 right, 0 centered.
   const base = front.find((o) => o.gameId === baseId)
   const [lo, hi] = base ? [base.x, base.x + base.w] : [0, cube.w]
   const total = piles.reduce((a, p) => a + p.hi - p.lo, 0)
-  const lay = (order: Pile[]) => {
-    let x = side === 1 ? lo : side === -1 ? hi - total : (lo + hi - total) / 2
+  const lay = (order: Pile[], align: number) => {
+    let x = align === 1 ? lo : align === -1 ? hi - total : (lo + hi - total) / 2
     const shift = new Map<string, number>()
     for (const p of order) { for (const o of p.boxes) shift.set(o.gameId, x - p.lo); x += p.hi - p.lo }
     return front.map((o) => (shift.has(o.gameId) ? { ...o, x: o.x + shift.get(o.gameId)! } : o))
   }
-  // One pile: no order to choose. Move it only when it is not flush yet.
-  if (piles.length === 1) {
-    const next = lay(piles)
-    return next.every((o, i) => Math.abs(o.x - front[i].x) < 1e-6) || next.some((o) => checkBox(o, next, cube, rules)) ? null : next
-  }
+  // The inner side (toward the middle of the unit) first, so that it wins ties. The outer side can close a slot.
+  const aligns = side ? [side, -side] : [0, 1, -1]
   // ponytail: every order up to 5 piles (120), else only the sorted order; enough for one cube.
   const orders = piles.length <= 5 ? permutations(piles) : [sortedByRule(piles, side)]
-  // Score each order after its top boxes slide: a swap can pay off only once a top box moves against a neighbor.
-  // The current order comes first, so it wins ties.
-  let best: { wrong: number; corners: number; front: Placed[] } | null = null
+  // Best: the fewest clearly-taller piles on the outer side, then the fewest slots between boxes.
+  // The current order and the inner side come first, so they win ties.
+  let best: { wrong: number; slots: number; front: Placed[] } | null = null
   for (const order of orders) {
     const w = wrong(order)
     if (best && w > best.wrong) continue
-    const next = slideTops(lay(order), cube, rules)
-    const c = gapCorners(cube, next)
-    if ((!best || w < best.wrong || c < best.corners) && !next.some((o) => checkBox(o, next, cube, rules))) best = { wrong: w, corners: c, front: next }
+    for (const align of aligns) {
+      const next = lay(order, align)
+      const n = slots(next)
+      if ((!best || w < best.wrong || n < best.slots) && !next.some((o) => checkBox(o, next, cube, rules))) best = { wrong: w, slots: n, front: next }
+    }
   }
-  return best?.front ?? null
+  return best && best.front.some((o, i) => Math.abs(o.x - front[i].x) > 1e-6) ? best.front : null
+}
+
+/** A gap wider than this is open space, not a slot. */
+const SLOT = 3
+
+/** Narrow gaps between boxes side by side at the same height, with no box between them. A gap at a wall is fine. */
+function slots(front: Placed[]): number {
+  const ys = (a: Placed, b: Placed) => [Math.max(a.y, b.y), Math.min(a.y + a.h, b.y + b.h)]
+  let n = 0
+  for (const l of front)
+    for (const r of front) {
+      const gap = r.x - (l.x + l.w), [y0, y1] = ys(l, r)
+      if (gap <= 0.05 || gap > SLOT || y1 - y0 < 1e-6) continue
+      // Another box in the gap, at the same height, closes it.
+      if (!front.some((c) => c.x < r.x - 1e-6 && c.x + c.w > l.x + l.w + 1e-6 && c.y < y1 - 1e-6 && c.y + c.h > y0 + 1e-6)) n++
+    }
+  return n
 }
 
 function permutations<T>(xs: T[]): T[][] {
@@ -191,24 +206,6 @@ function sortedByRule<T extends { top: number }>(piles: T[], side: number): T[] 
       if (side * (order[i + 1].top - order[i].top) > SHORTER) { [order[i], order[i + 1]] = [order[i + 1], order[i]]; swapped = true }
   }
   return order
-}
-
-/** Slides each box that carries nothing to the end of its support with the fewest gap corners, for example flush against a neighbor. */
-function slideTops(front: Placed[], cube: Cube, rules: Rules): Placed[] {
-  for (const [i, b] of front.entries()) {
-    if (b.y <= 1e-6 || front.some((o) => supporters(o, front, rules).includes(b))) continue
-    const sups = supporters(b, front, rules)
-    const lo = Math.min(...sups.map((s) => s.x)), hi = Math.max(...sups.map((s) => s.x + s.w))
-    if (!sups.length || b.w > hi - lo) continue
-    let best = gapCorners(cube, front)
-    for (const x of [lo, hi - b.w]) {
-      if (Math.abs(x - b.x) < 1e-6) continue
-      const next = front.map((o, j) => (j === i ? { ...o, x } : o))
-      const c = gapCorners(cube, next)
-      if (c < best && !checkBox(next[i], next, cube, rules)) { best = c; front = next }
-    }
-  }
-  return front
 }
 
 /**

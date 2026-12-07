@@ -198,8 +198,31 @@ describe('shortOutside on real cases', () => {
       ['quoridor', 0, 0, 28, 6, 28], ['tsuro', 0, 6, 5.3, 24, 24], ['onitama', 5.3, 6, 9.5, 27, 9.5],
       ['deepRegrets', 14.8, 6, 7, 27, 19], ['carcassonne', 21.8, 6, 6, 25, 20], ['justOne', 28, 0, 5, 23, 16],
     ])
-    // Flush to the inner (right) wall: 0.5 cm free at the left wall. The boxes on Quoridor sit flush to its right edge.
-    ;[[x('justOne'), 0.5], [x('quoridor'), 5.5], [x('tsuro'), 5.7]].forEach(([got, want]) => expect(got).toBeCloseTo(want))
+    // Flush to the inner (right) wall: 0.5 cm free at the left wall. Tsuro closes the 2 mm gap next to Just One.
+    ;[[x('justOne'), 0.5], [x('quoridor'), 5.5], [x('tsuro'), 5.5]].forEach(([got, want]) => expect(got).toBeCloseTo(want))
+  })
+
+  it('left cube: Decrypto slides against its neighbor, leaving the gap at the wall', () => {
+    const x = run('main-r1c1', [
+      ['tsuro', 0.2, 0, 5.3, 24, 24], ['quoridor', 5.5, 0, 28, 6, 28], ['bombBusters', 6.5, 6, 27, 5, 27],
+      ['codenames', 6.5, 11, 5, 16.2, 23.2], ['galaxyTrucker', 11.8, 11, 6.5, 19, 27.5], ['secretHitler', 18.3, 11, 15.2, 5.4, 38.1],
+      ['childrenOfBlood', 18.3, 16.4, 9.4, 16, 23], ['decrypto', 28.5, 16.4, 5, 16, 23],
+    ])
+    // No narrow gaps left: Bomb Busters against Tsuro, Children of Blood against Galaxy Trucker, Decrypto against Children of Blood.
+    expect(x('bombBusters')).toBeCloseTo(0.2 + 5.3)
+    expect(x('childrenOfBlood')).toBeCloseTo(x('galaxyTrucker') + 6.5)
+    expect(x('decrypto')).toBeCloseTo(x('childrenOfBlood') + 9.4)
+  })
+
+  it('right cube: My Favourite Things closes the gap to Battle Line; left cube: Avalon goes inside, shorter UNO outside', () => {
+    const x = run('main-r1c2', [
+      ['mississippi', 0, 0, 29.7, 7.1, 29.7], ['lotr', 0, 7.1, 21.9, 4, 10.4], ['monikers', 21.9, 7.1, 6.3, 11.1, 10.1],
+      ['favourite', 0, 11.1, 15, 7, 10], ['battleLine', 15.7, 11.1, 6.2, 7, 7.2],
+    ])
+    expect(x('favourite') + 15).toBeCloseTo(x('battleLine'))
+    const y = run('main-r1c1', [['arkham', 0, 0, 29.2, 7.6, 25.4], ['avalon', 0, 7.6, 20, 4.5, 20], ['uno', 20, 7.6, 9.5, 3.8, 11.8]])
+    expect(y('uno')).toBeLessThan(y('avalon'))
+    expect(y('avalon') + 20).toBeCloseTo(y('arkham') + 29.2)
   })
 
   it('left cube: a pile of flat boxes lines up on the right, toward the middle of the unit', () => {
