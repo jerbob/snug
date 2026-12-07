@@ -92,6 +92,8 @@ button.primary:hover { background: #8b96a6; color: #fff; box-shadow: 0 0 16px rg
 .unplaced summary { cursor: pointer; color: var(--warn); }
 .behind { margin-top: 12px; font-size: 13px; color: var(--muted); }
 .behind summary { cursor: pointer; }
+/* The lists under the toggles: no bullets, and room between entries. */
+.behind ul, .unplaced ul { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 10px; line-height: 1.45; }
 /* A link to a cube or a game: text that opens it in the 3D view. */
 a.link { color: inherit; text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.25); text-underline-offset: 3px; cursor: pointer; }
 a.link:hover { color: #fff; text-decoration-color: currentColor; }
