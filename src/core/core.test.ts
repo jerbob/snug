@@ -288,3 +288,13 @@ describe('algorithms on the real collection', () => {
     expect(layout.unplaced.map((u) => u.gameId)).toEqual([])
   }, 60000)
 })
+
+it('a collection read from BGG replaces the built-in one and skips its edits', () => {
+  const builtIn = parseSizes(readFileSync('data/jerblob-sizes.tsv', 'utf8'))
+  const tsv = 'bgg_id\tname\tsize_in\tbase_id\tversions_with_size\tcolor\n297985\tBattle Line: Medieval\t10x10x1\t\t1/1\t'
+  const games = applyCollection(builtIn, { edits: {}, added: [], bgg: { user: 'someone', tsv, missing: [] } })
+  // One game, with its BGG size in cm, not the built-in hand edit (a deck box).
+  expect(games.map((g) => [g.name, g.dims, g.excluded])).toEqual([['Battle Line: Medieval', [25.4, 25.4, 2.54], false]])
+  // Without bgg, the built-in collection and its edits apply.
+  expect(applyCollection(builtIn, { edits: {}, added: [] }).find((g) => g.id === '297985')!.dims).toEqual([7.2, 6.4, 10])
+})

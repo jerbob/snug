@@ -23,6 +23,23 @@ export function Games({ imported, collection, onChange, onClose }: {
     onChange({ ...collection, edits })
   }
   const remove = (id: string) => onChange({ ...collection, added: collection.added.filter((g) => g.id !== id) })
+  // Reads a user's owned games from BGG through the Worker. Edits and added games stay.
+  const [bggUser, setBggUser] = useState(collection.bgg?.user ?? '')
+  const [status, setStatus] = useState('')
+  const readBgg = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setStatus('Reading the collection from BGG. A large collection can take a minute.')
+    try {
+      const res = await fetch(`/api/bgg?user=${encodeURIComponent(bggUser.trim())}`)
+      const body = await res.json().catch(() => ({ error: `The server answered HTTP ${res.status}.` }))
+      if (!res.ok) throw new Error(body.error)
+      onChange({ ...collection, bgg: { user: body.user, tsv: body.tsv, missing: body.missing } })
+      setStatus('')
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : String(err))
+    }
+  }
+  const useDefault = () => { const { bgg: _, ...rest } = collection; onChange(rest); setBggUser(''); setStatus('') }
   const add = () => {
     const id = `custom-${Date.now()}`
     onChange({ ...collection, added: [...collection.added, { id, name: 'New game', dims: [30, 30, 7] }] })
@@ -35,9 +52,19 @@ export function Games({ imported, collection, onChange, onClose }: {
       onClose={onClose}
       footer={<>
         <button onClick={add}>Add a game</button>
-        <button onClick={() => confirm('Undo all your changes to the games?') && onChange({ edits: {}, added: [] })}>Undo all changes</button>
+        <button onClick={() => confirm('Undo all your changes to the games?') && onChange({ ...collection, edits: {}, added: [] })}>Undo all changes</button>
       </>}
     >
+      <form className="bgg-import" onSubmit={readBgg}>
+        <span>{collection.bgg ? `${collection.bgg.user}'s games on BGG` : "jerblob's games (the default)"}</span>
+        <input value={bggUser} onChange={(e) => setBggUser(e.target.value)} placeholder="BGG username" aria-label="BGG username" />
+        <button className="primary" disabled={!bggUser.trim()}>Read from BGG</button>
+        {collection.bgg && <button type="button" onClick={useDefault}>Use the default</button>}
+      </form>
+      {status && <p className="hint">{status}</p>}
+      {collection.bgg && collection.bgg.missing.length > 0 && (
+        <p className="hint">BGG has no box size for {collection.bgg.missing.join(', ')}. To plan them, click "Add a game" and type the size.</p>
+      )}
       <input className="filter" placeholder="Find a game" value={filter} onChange={(e) => setFilter(e.target.value)} />
       <p className="hint">Sizes are the three sides of the box in cm, in any order. Changes here are kept in this browser. A BGG re-import keeps them.</p>
       <table className="grid">

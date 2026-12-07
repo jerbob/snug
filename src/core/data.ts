@@ -101,6 +101,8 @@ export const MY_EDITS: Record<string, GameEdit> = {
 export interface CollectionConfig {
   edits: Record<string, GameEdit>
   added: (Game & { excluded?: boolean })[]
+  /** A collection that the user read from BGG (/api/bgg). Left out: the built-in collection, jerblob's. */
+  bgg?: { user: string; tsv: string; missing: string[] }
 }
 
 export interface ConfiguredGame extends Game {
@@ -112,9 +114,11 @@ export interface ConfiguredGame extends Game {
 
 /** Every game with its edits. The planner uses the games with excluded = false. */
 export function applyCollection(imported: Game[], c: CollectionConfig): ConfiguredGame[] {
-  const fromBgg = imported.map((g) => {
-    const e = { ...MY_EDITS[g.id], ...c.edits[g.id] }
-    const { excluded = MY_EXCLUDED.includes(g.name), ...rest } = e
+  // MY_EDITS and MY_EXCLUDED belong to the built-in collection. Another user's collection starts with no edits.
+  const mine = !c.bgg
+  const fromBgg = (c.bgg ? parseSizes(c.bgg.tsv) : imported).map((g) => {
+    const e = { ...(mine ? MY_EDITS[g.id] : {}), ...c.edits[g.id] }
+    const { excluded = mine && MY_EXCLUDED.includes(g.name), ...rest } = e
     return { ...g, ...rest, excluded, edited: !!c.edits[g.id], custom: false }
   })
   return [...fromBgg, ...c.added.map((g) => ({ ...g, excluded: !!g.excluded, edited: true, custom: true }))]
