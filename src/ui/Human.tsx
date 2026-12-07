@@ -10,12 +10,20 @@ const BASE = import.meta.env.BASE_URL
 const MODEL_URL = `${BASE}models/dancer.fbx`
 // The dance: "Dance02", a strut toward the viewer, chosen by the user on 2026-12-07.
 const DANCE_URL = `${BASE}models/dance.fbx`
+// When the run is done he stands at rest: "Idle01" from the same pack.
+const IDLE_URL = `${BASE}models/idle.fbx`
+const DANCE_SPEED = 0.5 // half the authored tempo, at the user's request
+const BLEND = 0.6 // seconds to blend between dancing and standing
 const HEIGHT = 177.8 // cm: 5 ft 10 in
 
-/** A dancing 5 ft 10 in (177.8 cm) person for scale, in one translucent grey, on the floor at `position`. */
-export function Human({ position }: { position: [number, number, number] }) {
+/**
+ * A 5 ft 10 in (177.8 cm) person for scale, in one translucent grey, on the floor at `position`.
+ * He dances while `dancing` is true (a run is going) and stands at rest when it is false.
+ */
+export function Human({ position, dancing }: { position: [number, number, number]; dancing: boolean }) {
   const model = useFBX(MODEL_URL)
   const dance = useFBX(DANCE_URL)
+  const idle = useFBX(IDLE_URL)
   const { person, scale } = useMemo(() => {
     // A fresh copy: the loaded model is shared and cached.
     const person = clone(model)
@@ -40,9 +48,17 @@ export function Human({ position }: { position: [number, number, number] }) {
     return { person, scale: HEIGHT / (box.max.z - box.min.z) }
   }, [model])
 
-  // Play the dance on a loop. The scale sits on a wrapper group, so the animation cannot undo it.
-  const { actions, names } = useAnimations(dance.animations, person)
-  useEffect(() => { actions[names[0]]?.reset().play() }, [actions, names])
+  // The scale sits on a wrapper group, so the animations cannot undo it.
+  // The clip list must keep its identity between renders: a new list makes the hook stop all actions.
+  const clips = useMemo(() => [dance.animations[0], idle.animations[0]], [dance, idle])
+  const { actions } = useAnimations(clips, person)
+  useEffect(() => {
+    const danceAction = actions[clips[0].name]!, idleAction = actions[clips[1].name]!
+    danceAction.timeScale = DANCE_SPEED
+    const [from, to] = dancing ? [idleAction, danceAction] : [danceAction, idleAction]
+    to.reset().fadeIn(BLEND).play()
+    from.fadeOut(BLEND)
+  }, [dancing, actions, clips])
 
   return (
     // He is Z-up: a quarter turn about x stands him up.
