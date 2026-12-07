@@ -157,9 +157,9 @@ button:disabled { opacity: 0.4; cursor: default; }
 .shelf-edit .drawing .add, .shelf-edit .drawing .remove { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; padding: 0; border-radius: 50%; font-size: 20px; line-height: 1; }
 .shelf-edit .drawing .remove { left: 12px; right: auto; }
 .shelf-edit svg { width: 100%; max-height: 58vh; display: block; }
-.shelf-edit .unit > rect { fill: #262c36; cursor: pointer; transition: fill 0.15s; }
-.shelf-edit .unit:hover > rect { fill: #2e3541; }
-.shelf-edit .unit.on > rect { fill: #4a5464; }
+.shelf-edit .unit > rect:not(.cube) { fill: #262c36; cursor: pointer; transition: fill 0.15s; }
+.shelf-edit .unit:hover > rect:not(.cube) { fill: #2e3541; }
+.shelf-edit .unit.on > rect:not(.cube) { fill: #4a5464; }
 .shelf-edit .cube { fill: #0f1216; transition: fill 0.15s; }
 .shelf-edit .cube:hover { fill: #181c23; }
 .shelf-edit .stand rect { fill: #262c36; }
