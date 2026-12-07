@@ -236,5 +236,5 @@ button.primary.stale:hover { background: #4ea56b; box-shadow: 0 0 22px rgb(78 16
 .view3d .search .muted { color: var(--muted); }
 /* In a cube view, "Whole shelf" takes the top left: the find box goes under it. */
 .view3d:has(.back) .search { top: 56px; }
-/* The result that Enter opens. */
-.view3d .search li.active { margin: -3px -6px; padding: 3px 6px; border-radius: 4px; background: var(--hover); }
+/* The result that Enter opens: it looks like a link under the pointer. */
+.view3d .search li.active a { color: #fff; text-decoration-color: currentColor; }

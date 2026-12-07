@@ -175,6 +175,10 @@ export function App() {
       .filter((x) => x.name.toLowerCase().includes(find.trim().toLowerCase()))
       .sort((a, b) => a.name.localeCompare(b.name))
     : []
+  // The active result looks and acts like a link under the pointer: it lights up its game in the 3D view.
+  const activeGame = found[Math.min(active, Math.min(found.length, 12) - 1)]?.p.gameId ?? null
+  useEffect(() => { if (find !== null) setHover(activeGame) }, [activeGame, find !== null])
+  useEffect(() => { if (find === null) setHover(null) }, [find === null])
   return (
     <main className="app">
       {running && <progress className="progress" value={result?.progress ?? 0} aria-label="Progress" />}
@@ -198,7 +202,8 @@ export function App() {
                       }} />
                     {find.trim() && (
                       <ul>
-                        {found.slice(0, 12).map(({ p, name }, i) => <li key={p.gameId} className={i === active ? 'active' : undefined}>{to(p.cubeId, name, p.gameId)}{p.z ? <span className="muted"> · back row</span> : null}</li>)}
+                        {found.slice(0, 12).map(({ p, name }, i) => <li key={p.gameId} className={i === active ? 'active' : undefined} onMouseEnter={() => setActive(i)}>
+                          <a className="link" href={`#${p.cubeId}`} title={cubeName(p.cubeId, true)} onClick={(e) => { e.preventDefault(); showGame(p.gameId, p.cubeId) }}>{name}</a>{p.z ? <span className="muted"> · back row</span> : null}</li>)}
                         {found.length === 0 && <li className="muted">No game on the shelves matches</li>}
                         {found.length > 12 && <li className="muted">{found.length - 12} more: type more of the name</li>}
                       </ul>
