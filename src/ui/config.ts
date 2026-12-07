@@ -27,3 +27,9 @@ export function useConfig() {
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(config)) }, [config])
   return [config, setConfig] as const
 }
+
+/** Settings as text with sorted keys, and without values that mean the same as none (a shift of 0), to compare two settings. */
+export const canonical = (v: unknown) => JSON.stringify(v, (key, x) =>
+  key === 'shift' && !x ? undefined
+  : x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b)))
+  : x)
