@@ -4,7 +4,7 @@ import { Suspense, useMemo, useState } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import type { Game, Layout, Placed, Rules, Shelf } from '../core/types'
 import { gameById } from './collection'
-import { cubeOrigins, gameColor, isLight, PANEL } from './geometry'
+import { cubeOrigins, gameColor, GHOST, isLight, PANEL } from './geometry'
 import { Human } from './Human'
 
 interface Props {
@@ -42,19 +42,17 @@ export function View3D({ shelf, layout, rules }: Props) {
         {/* A person for scale, beside the shelf */}
         <Suspense fallback={null}><Human position={[width / 2 + 45, 0, -depth / 2]} /></Suspense>
 
-        {/* The stand under the bottom unit: a frame and four legs */}
+        {/* The stand under the bottom unit: a frame and four legs, in the same grey as the person */}
         {stand > 0 && (
           <group>
             <mesh position={[0, stand - 2.5, -depth / 2]}>
               <boxGeometry args={[standW, 5, depth]} />
-              <meshBasicMaterial transparent opacity={0.04} depthWrite={false} />
-              <Edges color="#3a4250" />
+              <meshStandardMaterial {...GHOST} />
             </mesh>
             {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => (
               <mesh key={`${sx}${sz}`} position={[sx * (standW / 2 - 3), (stand - 5) / 2, -depth / 2 + sz * (depth / 2 - 3)]}>
                 <boxGeometry args={[4, stand - 5, 4]} />
-                <meshBasicMaterial transparent opacity={0.04} depthWrite={false} />
-                <Edges color="#3a4250" />
+                <meshStandardMaterial {...GHOST} />
               </mesh>
             )))}
           </group>
