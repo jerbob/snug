@@ -65,12 +65,11 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
   const built = buildShelf(shelf)
   const origins = cubeOrigins(built)
   const columns = stacks(built)
-  const [sel, setSel] = useState<{ unit: string; cube?: string }>({ unit: units[units.length - 1].id })
+  const [sel, setSel] = useState<{ unit: string }>({ unit: units[units.length - 1].id })
   // The stand height to put back when you add the stand again. 0: no stand.
   const [lastStand, setLastStand] = useState(shelf.standHeight || 21)
   const i = Math.max(0, units.findIndex((u) => u.id === sel.unit))
   const unit = units[i]
-  const cube = sel.cube && origins.has(sel.cube) ? origins.get(sel.cube)!.cube : undefined
 
   const setUnits = (next: Unit[]) => onChange({ ...shelf, units: next })
   const setUnit = (change: Partial<Unit>) => setUnits(units.map((u, j) => (j === i ? { ...u, ...change } : u)))
@@ -183,16 +182,9 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
       <g key={u.id} className={`unit ${u.id === unit.id ? 'on' : ''} ${u.id === lifted ? 'lifted' : ''}`}
         onPointerDown={(e) => { if (e.button === 0) { const p = toSvg(e); setSel({ unit: u.id }); setDrag({ kind: 'move', id: u.id, from: p, at: p, moved: false, box: viewBox }) } }}>
         <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={0.8} />
-        {all.filter((o) => o.cube.unitId === u.id).map((o) => {
-          const spare = o.cube.id === built.overflowCubeId
-          return (
-            <g key={o.cube.id} className={`cube ${o.cube.id === sel.cube ? 'on' : ''} ${spare ? 'spare' : ''}`}
-              onClick={(e) => { e.stopPropagation(); setSel({ unit: u.id, cube: o.cube.id }) }}>
-              <rect x={o.x} y={Y(o.y + o.cube.h)} width={o.cube.w} height={o.cube.h} rx={0.6} />
-              {spare && <text x={o.x + o.cube.w / 2} y={Y(o.y + o.cube.h / 2)}>spare</text>}
-            </g>
-          )
-        })}
+        {all.filter((o) => o.cube.unitId === u.id).map((o) => (
+          <rect key={o.cube.id} className="cube" x={o.x} y={Y(o.y + o.cube.h)} width={o.cube.w} height={o.cube.h} rx={0.6} />
+        ))}
       </g>
     )
   }
@@ -270,7 +262,7 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
               <g className="ghost" transform={`translate(${drag.at.x - drag.from.x} ${drag.at.y - drag.from.y})`}>{drawUnit(units.find((u) => u.id === lifted)!)}</g>
             )}
           </svg>
-          <p className="hint">{Math.round(right - left)} cm wide · {Math.round(top)} cm tall. Press + to add a unit, or − to remove the selected one. Drag a unit onto, under or beside another to move it. Lift it off the floor beside a unit to hang it on the wall. Drag the handles of the selected unit to resize it. Click a cube to pick it.</p>
+          <p className="hint">{Math.round(right - left)} cm wide · {Math.round(top)} cm tall. Press + to add a unit, or − to remove the selected one. Drag a unit onto, under or beside another to move it. Lift it off the floor beside a unit to hang it on the wall. Drag the handles of the selected unit to resize it.</p>
         </div>
 
         <div className="inspector">
@@ -286,14 +278,6 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
               <Num label="Depth" min={1} value={unit.cube.d} onChange={(d) => setUnit({ cube: { ...unit.cube, d } })} />
             </div>
           </div>
-
-          {cube && (
-            <div className="field">Cube: row {cube.row + 1}, column {cube.col + 1}
-              {cube.id === built.overflowCubeId
-                ? <p className="hint">Spare parts and boxes that do not fit go here.</p>
-                : <button onClick={() => onChange({ ...shelf, overflowCubeId: cube.id })}>Put spare parts here</button>}
-            </div>
-          )}
 
           <div className="row">
             <div className="field">Stand
@@ -338,7 +322,7 @@ export function ShelfMap({ shelf, onClick }: { shelf: Shelf; onClick: () => void
         })}
         {boxes.map((b, i) => <rect key={i} className="unit" x={b.x} y={-(b.y + b.h)} width={b.w} height={b.h} rx={1} />)}
         {cubes.map((o) => (
-          <rect key={o.cube.id} className={`cube ${o.cube.id === shelf.overflowCubeId ? 'spare' : ''}`}
+          <rect key={o.cube.id} className="cube"
             x={o.x} y={-(o.y + o.cube.h)} width={o.cube.w} height={o.cube.h} rx={0.8} />
         ))}
       </svg>

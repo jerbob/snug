@@ -29,11 +29,11 @@ test('place: a hanging unit starts its own stack, and a stack hangs by its botto
 
 test('stacks: a hanging unit sits against its neighbour at its rise; a loop is broken', () => {
   const units = [u('a', 0), { ...u('b', 1), hang: { to: 'a', side: 'right' as const, rise: 20 } }]
-  const shelf = buildShelf({ units, standHeight: 21, overflowCubeId: 'a-r1c1', wallGap: 2 })
+  const shelf = buildShelf({ units, standHeight: 21, wallGap: 2 })
   const [a, b] = stacks(shelf)
   expect(b.x).toBeCloseTo(a.x + a.w)
   expect(b.floor).toBe(41)
-  const loop = buildShelf({ units: [{ ...u('a', 0), hang: { to: 'b', side: 'left', rise: 0 } }, { ...u('b', 1), hang: { to: 'a', side: 'right', rise: 0 } }], standHeight: 21, overflowCubeId: 'a-r1c1', wallGap: 2 })
+  const loop = buildShelf({ units: [{ ...u('a', 0), hang: { to: 'b', side: 'left', rise: 0 } }, { ...u('b', 1), hang: { to: 'a', side: 'right', rise: 0 } }], standHeight: 21, wallGap: 2 })
   // The loop breaks at the first stack: it stands on the floor, and the other one hangs on it.
   const [la, lb] = stacks(loop)
   expect([la.hang, la.floor, lb.hang?.to, lb.floor]).toEqual([undefined, 21, 'a', 21])
@@ -45,7 +45,7 @@ test('shift: units line up on the cubes of the bottom unit, and the bottom unit 
   // The top unit, one cube to the left of the main unit.
   const moved = place(units, 'top', { stack: 0, index: 0, shift: -1 })
   expect(moved.map((x) => x.shift)).toEqual([-1, 0])
-  const [st] = stacks(buildShelf({ units: moved, standHeight: 0, overflowCubeId: 'main-r1c1', wallGap: 2 }))
+  const [st] = stacks(buildShelf({ units: moved, standHeight: 0, wallGap: 2 }))
   const pitch = KALLAX.w + 1.6
   expect(st.w).toBeCloseTo(3 * pitch + 1.6)
   // Dropped under the stack, the main unit is the new bottom: the shifts are measured from it again.
@@ -54,7 +54,7 @@ test('shift: units line up on the cubes of the bottom unit, and the bottom unit 
 
 test('shift: half a cube centers a 1-wide unit on a 2-wide unit', () => {
   const units = [u('top', 0), { ...u('main', 0), cols: 2 }]
-  const [st] = stacks(buildShelf({ units: place(units, 'top', { stack: 0, index: 0, shift: 0.5 }), standHeight: 0, overflowCubeId: 'main-r1c1', wallGap: 2 }))
+  const [st] = stacks(buildShelf({ units: place(units, 'top', { stack: 0, index: 0, shift: 0.5 }), standHeight: 0, wallGap: 2 }))
   const top = unitBoxes(st).get('top')!, main = unitBoxes(st).get('main')!
   expect(top.x + top.w / 2).toBeCloseTo(main.x + main.w / 2)
 })

@@ -160,11 +160,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 .shelf-edit .unit > rect { fill: #262c36; cursor: pointer; transition: fill 0.15s; }
 .shelf-edit .unit:hover > rect { fill: #2e3541; }
 .shelf-edit .unit.on > rect { fill: #4a5464; }
-.shelf-edit .cube rect { fill: #0f1216; cursor: pointer; transition: fill 0.15s; }
-.shelf-edit .cube:hover rect { fill: #181c23; }
-.shelf-edit .cube.spare rect { fill: rgb(108 119 135 / 0.35); }
-.shelf-edit .cube.on rect { fill: #2b3240; }
-.shelf-edit .cube text { fill: #d5dbe3; font-size: 3.4px; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.shelf-edit .cube { fill: #0f1216; transition: fill 0.15s; }
+.shelf-edit .cube:hover { fill: #181c23; }
 .shelf-edit .stand rect { fill: #262c36; }
 .shelf-edit .inspector { display: flex; flex-direction: column; gap: 14px; }
 .shelf-edit .inspector .field input { width: 100%; }
@@ -201,7 +198,6 @@ button:disabled { opacity: 0.4; cursor: default; }
 .shelf-map:hover span { color: #d5dbe3; }
 .shelf-map .unit { fill: #3a4250; }
 .shelf-map .cube { fill: #0f1216; }
-.shelf-map .cube.spare { fill: rgb(108 119 135 / 0.45); }
 .shelf-map .stand rect { fill: #3a4250; }
 .side h4.group { margin: 6px 0 -4px; font-size: 12px; color: #d5dbe3; }
 .more { font-size: 13px; color: var(--muted); }
