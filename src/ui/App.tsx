@@ -150,12 +150,37 @@ export function App() {
   const to = (cube: string | undefined, text: React.ReactNode, game?: string) =>
     cube ? <a className="link" href={`#${cube}`} title={cubeName(cube, true)}
       onMouseEnter={game ? () => setHover(game) : undefined} onMouseLeave={game ? () => setHover(null) : undefined} onClick={(e) => { e.preventDefault(); if (game) showGame(game, cube); else showCube(cube) }}>{text}</a> : text
+  // Find a game on the shelves: the search box at the top left of the 3D view. null: closed.
+  const [find, setFind] = useState<string | null>(null)
+  const found = find?.trim() && shownLayout
+    ? shownLayout.placed
+      .map((p) => ({ p, name: shownGameById.get(p.gameId)?.name ?? p.gameId }))
+      .filter((x) => x.name.toLowerCase().includes(find.trim().toLowerCase()))
+      .sort((a, b) => a.name.localeCompare(b.name))
+    : []
   return (
     <main className="app">
       {running && <progress className="progress" value={result?.progress ?? 0} aria-label="Progress" />}
       <div className="stage">
         {result && (
           <View3D shelf={shelf} layout={shownLayout!} rules={rules} gameById={shownGameById} progress={running ? result?.progress ?? 0 : undefined} picked={view.cube} reveal={view.game} peek={hover} onPick={(cube, game = null) => setView({ cube, game })}>
+            <div className="search">
+              {find === null
+                ? <button className="search-open" onClick={() => setFind('')} aria-label="Find a game" title="Find a game">
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M10 10l4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+                  </button>
+                : <>
+                    <input autoFocus value={find} placeholder="Find a game" aria-label="Find a game"
+                      onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setFind(null)} onBlur={(e) => !e.target.value && setFind(null)} />
+                    {find.trim() && (
+                      <ul>
+                        {found.slice(0, 12).map(({ p, name }) => <li key={p.gameId}>{to(p.cubeId, name, p.gameId)}{p.z ? <span className="muted"> · back row</span> : null}</li>)}
+                        {found.length === 0 && <li className="muted">No game on the shelves matches</li>}
+                        {found.length > 12 && <li className="muted">{found.length - 12} more: type more of the name</li>}
+                      </ul>
+                    )}
+                  </>}
+            </div>
             {s && (
               <dl className="stats">
                 <dt>{to(worst, 'Worst cube')}</dt><dd>{to(worst, pct(s.minFill))}</dd>
