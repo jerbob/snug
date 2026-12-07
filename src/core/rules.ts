@@ -170,6 +170,7 @@ export const FEW_COST = 0.05
 /** Average fill that hiding one whole cube front of game faces in the back row costs. */
 export const HIDDEN_COST = 0.05
 
+// The help window (src/ui/Help.tsx) explains this in plain English. When this changes, update it in the same commit.
 export function score(layout: Layout, shelf: Shelf, games: Game[], tidy = 0.01): Score {
   const fills: Record<string, number> = {}
   const extraCorners: Record<string, number> = {}
