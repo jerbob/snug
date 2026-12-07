@@ -79,7 +79,8 @@ export function shortOutside(layout: Layout, shelf: Shelf, rules: Rules): Layout
     // One search step changes one or two cubes: reuse the result for a cube whose boxes did not change.
     const key = `${cube.w},${cube.h},${cube.d},${side},${rules.heightTol}|` + front.map((p) => `${p.gameId},${p.x},${p.y},${p.w},${p.h},${p.d}`).join(';')
     const hit = arranged.get(key)
-    if (hit) { put(hit); continue }
+    // The key holds no cube id, so a result can come from another cube with the same boxes: give them this cube.
+    if (hit) { put(hit.map((p) => ({ ...p, cubeId: cube.id }))); continue }
 
     front = settle(front, cube, rules)
     // What each box rests on. Moves keep this, so it is worked out again only after a move.
@@ -93,7 +94,7 @@ export function shortOutside(layout: Layout, shelf: Shelf, rules: Rules): Layout
       if (next) { front = next; on = restsOn() }
     }
     if (arranged.size > 20000) arranged.clear()
-    arranged.set(key, front.map((p) => ({ ...p, cubeId: cube.id })))
+    arranged.set(key, front)
     put(front)
   }
   return { ...layout, placed }
