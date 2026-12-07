@@ -238,3 +238,6 @@ button.primary.stale:hover { background: #4ea56b; box-shadow: 0 0 22px rgb(78 16
 .view3d:has(.back) .search { top: 56px; }
 /* The result that Enter opens: it looks like a link under the pointer. */
 .view3d .search li.active a { color: #fff; text-decoration-color: currentColor; }
+/* The Powered by BGG logo, at the bottom of the help window. */
+.bgg-logo { display: inline-block; margin-top: 20px; }
+.bgg-logo img { display: block; }
