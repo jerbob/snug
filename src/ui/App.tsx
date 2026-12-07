@@ -152,6 +152,20 @@ export function App() {
       onMouseEnter={game ? () => setHover(game) : undefined} onMouseLeave={game ? () => setHover(null) : undefined} onClick={(e) => { e.preventDefault(); if (game) showGame(game, cube); else showCube(cube) }}>{text}</a> : text
   // Find a game on the shelves: the search box at the top left of the 3D view. null: closed.
   const [find, setFind] = useState<string | null>(null)
+  const findBox = useRef<HTMLInputElement>(null)
+  // Typing a letter anywhere on the page, outside a field or a window, starts a search with it.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement
+      if (e.key.length !== 1 || e.key === ' ' || e.ctrlKey || e.metaKey || e.altKey || !result) return
+      if (el.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open], :popover-open')) return
+      e.preventDefault()
+      setFind((f) => (f ?? '') + e.key)
+      findBox.current?.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [result])
   const found = find?.trim() && shownLayout
     ? shownLayout.placed
       .map((p) => ({ p, name: shownGameById.get(p.gameId)?.name ?? p.gameId }))
@@ -170,7 +184,7 @@ export function App() {
                     <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M10 10l4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
                   </button>
                 : <>
-                    <input autoFocus value={find} placeholder="Find a game" aria-label="Find a game"
+                    <input ref={findBox} autoFocus value={find} placeholder="Find a game" aria-label="Find a game"
                       onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setFind(null)} onBlur={(e) => !e.target.value && setFind(null)} />
                     {find.trim() && (
                       <ul>

@@ -29,7 +29,7 @@ export function Help({ onClose }: { onClose: () => void }) {
           <li>Shorter piles go to the outer side of each unit, and taller piles go toward the middle.</li>
           <li>A pile that reaches three quarters of the cube height counts as full. Between two full piles, the one with the taller bottom box goes toward the middle. So a tall standing box goes toward the middle, and a full pile of flat boxes goes outside.</li>
           <li>Boxes go flush against their neighbors. Free space goes to the wall, not into narrow gaps between boxes.</li>
-          <li>In a stack of boxes, an expansion moves next to its base game or another expansion of the same game, when the stack stays stable.</li>
+          <li>An expansion moves next to its base game or another expansion of the same game, when the shelf stays stable. Inside a stack, boxes change order. Side by side, piles swap places, unless a shorter pile would end up toward the middle.</li>
         </ul>
         <p>The search scores each layout after these touches, so it plans for how the shelf will look.</p>
 
