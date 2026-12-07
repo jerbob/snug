@@ -37,7 +37,7 @@ BENCH=1 npx vitest run bench   # compare the algorithms in Node
 
 ## Import a BGG collection
 
-Anyone can read their own collection in the app: open **Games…**, type a BGG username, and click **Read from BGG**. The Worker route `/api/bgg?user=<name>` (`src/worker.ts`) asks BGG with the token and keeps each answer for an hour. Games with no box size on BGG are listed, so that the user can add them by hand. **Use the default** goes back to the built-in collection.
+Anyone can read their own collection in the app: open **Games…**, type a BGG username, and click **Read from BGG**. The Worker route `/api/bgg?user=<name>` (`src/worker.ts`) asks BGG with the token and keeps each answer for an hour. Two limits protect the token: each visitor gets 5 lookups a minute, and the whole site gets 60 requests to BGG an hour and 500 a day (`BUDGET` in `src/worker.ts`). Games with no box size on BGG are listed, so that the user can add them by hand. **Use the default** goes back to the built-in collection.
 
 The built-in collection (mine, the default) comes from a file:
 

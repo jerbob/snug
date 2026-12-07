@@ -19,10 +19,14 @@ export interface BggGame {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-/** A BGG API request with the token. Waits and asks again while BGG queues the request (202) or limits the rate (429). */
-export function bggGet(token: string) {
+/**
+ * A BGG API request with the token. Waits and asks again while BGG queues the request (202) or limits the rate (429).
+ * `before` runs before each request to BGG, retries included: it throws to stop, for example when a budget is used up.
+ */
+export function bggGet(token: string, before?: () => Promise<void>) {
   return async (path: string): Promise<string> => {
     for (let attempt = 0; attempt < 6; attempt++) {
+      await before?.()
       const res = await fetch(BGG_API + path, { headers: { Authorization: `Bearer ${token}` } })
       if (res.status === 202 || res.status === 429) { await sleep(2000 * (attempt + 1)); continue }
       if (!res.ok) throw new Error(`BGG answered HTTP ${res.status}`)
