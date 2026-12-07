@@ -38,7 +38,8 @@ export function View3D({ shelf, layout, rules, progress }: Props) {
 
         <mesh position={[0, top / 2, wallZ - 0.5]}>
           <boxGeometry args={[width + 30, top + 20, 1]} />
-          <meshStandardMaterial color="#1b1f26" />
+          {/* Translucent, so the shelf shows through it from behind */}
+          <meshStandardMaterial color="#1b1f26" transparent opacity={0.6} depthWrite={false} />
         </mesh>
 
         {/* A person for scale, beside the shelf */}
