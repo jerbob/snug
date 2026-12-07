@@ -1,6 +1,6 @@
 // Deploy: npm run deploy
 // Cloudflare serves the static site at snug.jerbob.me. The Worker in src/worker.ts answers /api/* only.
-import { bindings, defineConfig } from 'cf/config'
+import { bindings, defineConfig, exports } from 'cf/config'
 
 export default defineConfig({
   worker: {
@@ -9,6 +9,13 @@ export default defineConfig({
     domains: ['snug.jerbob.me'],
     entrypoint: './src/worker.ts',
     assets: { runWorkerFirst: ['/api/*'] },
-    env: { BGG_TOKEN: bindings.secret() },
+    env: {
+      BGG_TOKEN: bindings.secret(),
+      // BGG lookups per visitor: 5 a minute. Answers from the cache do not count.
+      VISITOR_LIMIT: bindings.rateLimit({ namespace: '1001', simple: { limit: 5, period: 60 } }),
+      // Requests to BGG for the whole site: see BUDGET in src/worker.ts.
+      BGG_BUDGET: bindings.durableObject({ worker: 'snug', exportName: 'BggBudget' }),
+    },
+    exports: { BggBudget: exports.durableObject({ storage: 'sqlite' }) },
   },
 })
