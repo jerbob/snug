@@ -285,15 +285,27 @@ export function App() {
                   </>}
             </div>
             {s && (
+              <div className="corner">
               <dl className="stats">
                 <dt>{to(worst, 'Worst cube')}</dt><dd>{to(worst, pct(s.minFill))}</dd>
                 <dt>Average</dt><dd>{pct(s.avgFill)}</dd>
                 <dt>Extra corners</dt><dd>{s.totalExtraCorners}</dd>
                 <dt>Back row</dt><dd>{behind.length}</dd>
                 <dt>{to(fewest, 'Fewest games in a cube')}</dt><dd>{to(fewest, s.fewestShown)}</dd>
-                {result.layout.unplaced.length > 0 && <><dt>Unplaced</dt><dd>{result.layout.unplaced.length}</dd></>}
                 <dt>Time</dt><dd>{running ? `${pct(result.progress ?? 0)} done` : result.ms ? `${(result.ms / 1000).toFixed(1)} s` : '…'}</dd>
               </dl>
+              {/* Games that did not fit: a warning under the numbers. Its list is a popover, so nothing moves. */}
+              {result.layout.unplaced.length > 0 && <>
+                <button className="unplaced-open" popoverTarget="unplaced">
+                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1.8 15 14H1z" fill="currentColor" /><path d="M8 6v3.6" stroke="var(--panel)" strokeWidth="1.6" strokeLinecap="round" /><circle cx="8" cy="11.8" r="0.9" fill="var(--panel)" /></svg>
+                  {count(result.layout.unplaced.length, 'game')} not placed
+                </button>
+                <div id="unplaced" popover="auto" className="unplaced-pop">
+                  <h4>{count(result.layout.unplaced.length, 'game')} did not fit</h4>
+                  <ul>{result.layout.unplaced.map((u) => <li key={u.gameId}><span className="name">{shownGameById.get(u.gameId)?.name}</span><span className="why">{u.reason}</span></li>)}</ul>
+                </div>
+              </>}
+              </div>
             )}
           </View3D>
         )}
@@ -351,12 +363,6 @@ export function App() {
           </details>
         )}
 
-        {result && result.layout.unplaced.length > 0 && (
-          <details className="unplaced" open>
-            <summary>{count(result.layout.unplaced.length, 'game')} not placed</summary>
-            <ul>{result.layout.unplaced.map((u) => <li key={u.gameId}>{shownGameById.get(u.gameId)?.name}: {u.reason}</li>)}</ul>
-          </details>
-        )}
         {/* The MCP connector, in plain words: the Agent window shows the setup. */}
         <button className="agent" onClick={() => setEditing('agent')}>
           <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
