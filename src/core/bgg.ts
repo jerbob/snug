@@ -60,8 +60,12 @@ export async function readCollection(user: string, get: (path: string) => Promis
   // Two copies of one game are one row: the shelves plan one box per game.
   // ponytail: add a copies column if anyone keeps two boxes of the same game.
   for (let i = owned.length - 1; i >= 0; i--) if (owned.findIndex((g) => g.id === owned[i].id) < i) owned.splice(i, 1)
-  const ownedIds = new Set(owned.map((g) => g.id))
+  return readThings(owned, get)
+}
 
+/** Box sizes and base games of these BGG games. An expansion's base game is one of these games, or ''. */
+export async function readThings(owned: { id: string; name: string; mine?: string }[], get: (path: string) => Promise<string>): Promise<BggGame[]> {
+  const ownedIds = new Set(owned.map((g) => g.id))
   const games: BggGame[] = []
   // BGG answers at most 20 games per request.
   for (let i = 0; i < owned.length; i += 20) {
@@ -91,4 +95,20 @@ export async function readCollection(user: string, get: (path: string) => Promis
     }
   }
   return games
+}
+
+/**
+ * The BGG game with this name: an exact match of the name first, else the closest name that contains it.
+ * ponytail: among games with the same exact name (remakes, editions), the one with the lowest id. Add the year if that picks wrong.
+ */
+export async function searchGame(name: string, get: (path: string) => Promise<string>): Promise<{ id: string; name: string } | null> {
+  const results = async (exact: boolean) => {
+    const xml = await get(`/search?query=${encodeURIComponent(name)}&type=boardgame,boardgameexpansion${exact ? '&exact=1' : ''}`)
+    return blocks(xml, /<item\b/, '</item>').map((x) => ({ id: attr('<item' + x, 'item', 'id')!, name: unescape(attr(x, 'name') ?? '') }))
+  }
+  const want = name.toLowerCase()
+  const exact = (await results(true)).sort((a, b) => +a.id - +b.id)[0]
+  if (exact) return exact
+  const close = (await results(false)).filter((r) => r.name.toLowerCase().includes(want)).sort((a, b) => a.name.length - b.name.length || +a.id - +b.id)
+  return close[0] ?? null
 }

@@ -5,7 +5,7 @@
 // Only Snug's own pages may use /api/bgg: the browser's Sec-Fetch-Site header, then a Cloudflare Turnstile token that proves
 // a person in a browser (secret TURNSTILE_SECRET). /mcp is open to AI apps, so the BGG cache and limits below
 // guard both routes.
-import { bggGet, readCollection } from './core/bgg'
+import { bggGet, readCollection, readThings, searchGame } from './core/bgg'
 import { mcp } from './mcp'
 
 interface Env {
@@ -73,6 +73,46 @@ interface Collection { user: string; tsv: string; missing: string[] }
 /** A message for the person, with the HTTP status that goes with it. */
 class Refused extends Error { constructor(message: string, public status: number) { super(message) } }
 
+/** BGG requests for one lookup: after the visitor limit, and each one from the site's BGG budget. */
+async function bggAccess(req: Request, env: Env) {
+  const ip = req.headers.get('cf-connecting-ip') ?? 'unknown'
+  if (!(await env.VISITOR_LIMIT.limit({ key: ip })).success)
+    throw new Refused('Too many BGG lookups from you in the last minute. Wait a minute, then try again.', 429)
+  const budget = env.BGG_BUDGET.get(env.BGG_BUDGET.idFromName('bgg'))
+  return bggGet(env.BGG_TOKEN, async () => {
+    const res = await budget.fetch('https://budget/take')
+    if (res.status === 429) throw new Refused(`Snug has used its BGG budget for this ${await res.text()}. Try again later.`, 429)
+  })
+}
+
+/** What BGG knows about a game name: its name and id on BGG, and the most common box size in inches. */
+export interface Found { asked: string; name?: string; bggId?: string; size_in?: string }
+
+/** Box sizes by game name, for people without a BGG account (the MCP tool). Each name is cached for a week. */
+async function findSizes(names: string[], req: Request, env: Env, ctx: Ctx): Promise<Found[]> {
+  const cache = (caches as unknown as { default: Cache }).default
+  const keyOf = (n: string) => new Request(`${new URL(req.url).origin}/api/size?name=${encodeURIComponent(n.toLowerCase())}`)
+  const found = await Promise.all(names.map(async (asked) => ((await (await cache.match(keyOf(asked)))?.json()) ?? null) as Found | null))
+  const todo = names.filter((_, i) => !found[i])
+  if (todo.length) {
+    const get = await bggAccess(req, env)
+    try {
+      const hits = new Map<string, { id: string; name: string }>()
+      for (const n of todo) { const h = await searchGame(n, get); if (h) hits.set(n, h) }
+      const things = new Map((await readThings([...hits.values()], get)).map((g) => [g.id, g]))
+      for (const asked of todo) {
+        const h = hits.get(asked), g = h && things.get(h.id)
+        const f: Found = { asked, ...(h ? { name: h.name, bggId: h.id } : {}), ...(g?.common ? { size_in: g.common } : {}) }
+        found[names.indexOf(asked)] = f
+        ctx.waitUntil(cache.put(keyOf(asked), json(f, 200, 'public, max-age=604800')))
+      }
+    } catch (e) {
+      throw e instanceof Refused ? e : new Refused(e instanceof Error ? e.message : String(e), 502)
+    }
+  }
+  return found as Found[]
+}
+
 /**
  * One user's owned games from BGG, for /api/bgg and the MCP tool. One BGG import per user per hour, whoever asks:
  * a cached answer costs nothing. Else the visitor limit and the site's BGG budget apply.
@@ -84,18 +124,11 @@ async function bggCollection(user: string, req: Request, env: Env, ctx: Ctx): Pr
   const key = new Request(`${new URL(req.url).origin}/api/bgg?user=${encodeURIComponent(user.toLowerCase())}`)
   const hit = await cache.match(key)
   if (hit) return hit.json()
-  const ip = req.headers.get('cf-connecting-ip') ?? 'unknown'
-  if (!(await env.VISITOR_LIMIT.limit({ key: ip })).success)
-    throw new Refused('Too many BGG lookups from you in the last minute. Wait a minute, then try again.', 429)
-  const budget = env.BGG_BUDGET.get(env.BGG_BUDGET.idFromName('bgg'))
-  const take = async () => {
-    const res = await budget.fetch('https://budget/take')
-    if (res.status === 429) throw new Refused(`Snug has used its BGG budget for this ${await res.text()}. Try again later.`, 429)
-  }
+  const get = await bggAccess(req, env)
   try {
     // ponytail: one Worker request makes one BGG request per 20 games. Very large collections can pass the
     // Workers limit on requests (50 on the free plan): about 800 games.
-    const games = await readCollection(user, bggGet(env.BGG_TOKEN, take))
+    const games = await readCollection(user, get)
     const sized = games.filter((g) => g.mine ?? g.common)
     const tsv = ['bgg_id\tname\tsize_in\tbase_id\tversions_with_size\tcolor',
       ...sized.map((g) => [g.id, g.name, g.mine ?? g.common, g.baseId, g.versions, ''].join('\t'))].join('\n')
@@ -112,7 +145,7 @@ export default {
     const url = new URL(req.url)
     // Google Search Console checks that this file exists, to prove that the site is ours.
     if (url.pathname === `/${GOOGLE}.html`) return new Response(`google-site-verification: ${GOOGLE}.html`, { headers: { 'content-type': 'text/html' } })
-    if (url.pathname === '/mcp') return mcp(req, (user) => bggCollection(user, req, env, ctx))
+    if (url.pathname === '/mcp') return mcp(req, { collection: (user) => bggCollection(user, req, env, ctx), sizes: (names) => findSizes(names, req, env, ctx) })
     if (url.pathname !== '/api/bgg') return json({ error: 'Not found' }, 404)
     const user = url.searchParams.get('user')?.trim() ?? ''
     if (!/^[\w .-]{1,40}$/.test(user)) return json({ error: 'Type a BGG username.' }, 400)

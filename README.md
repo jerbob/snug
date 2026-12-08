@@ -64,7 +64,7 @@ In Saves, "Plan as text" reads games and shelves from JSON, and copies the curre
 
 A link can carry a plan: `/#plan=` and the JSON, deflated and in base64url, or URL-encoded (`src/core/link.ts`). Saves opens it, and "Copy a link to them" makes one.
 
-`/mcp` is an MCP server for AI apps (`src/mcp.ts`), with no sign-in: `snug_plan_format`, `get_bgg_collection` and `make_snug_link`. Add it in Claude or ChatGPT as a custom connector with the URL `https://snug.jerbob.me/mcp`. Its BGG tool shares the cache, the visitor limit and the site's BGG budget with `/api/bgg`.
+`/mcp` is an MCP server for AI apps (`src/mcp.ts`), with no sign-in: `snug_plan_format`, `find_box_sizes` (sizes by game name, for people without a BGG account), `get_bgg_collection` and `make_snug_link`. Add it in Claude or ChatGPT as a custom connector with the URL `https://snug.jerbob.me/mcp`. Its BGG tools share the visitor limit and the site's BGG budget with `/api/bgg`. Sizes by name are cached for a week per name.
 
 ## Saved data
 
