@@ -28,7 +28,7 @@ body {
   background-image: radial-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px);
   background-size: 18px 18px;
 }
-.app { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; height: 100vh; padding: 16px; }
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: minmax(0, 1fr); gap: 16px; height: 100vh; padding: 16px; }
 .stage { min-width: 0; }
 .side {
   display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
@@ -75,8 +75,10 @@ button.primary:hover { background: #8b96a6; color: #fff; box-shadow: 0 0 16px rg
 .progress::-webkit-progress-value { background: var(--accent); transition: width 0.2s; }
 .progress::-moz-progress-bar { background: var(--accent); }
 
+/* Top right of the 3D view: the numbers, and under them a warning when games did not fit. */
+.view3d .corner { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .view3d .stats {
-  position: absolute; right: 12px; top: 12px; margin: 0; padding: 12px 14px; border-radius: 6px;
+  margin: 0; padding: 12px 14px; border-radius: 6px;
   display: grid; grid-template-columns: auto auto; gap: 4px 16px;
   background: var(--panel); font-size: 12px;
 }
@@ -95,24 +97,33 @@ button.primary:hover { background: #8b96a6; color: #fff; box-shadow: 0 0 16px rg
   background: var(--panel); color: var(--muted); font-size: 12px;
 }
 
-.unplaced { font-size: 13px; }
-.unplaced summary { cursor: pointer; color: var(--warn); }
+button.unplaced-open { anchor-name: --unplaced; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; border-radius: 6px; background: #3a1d24; color: var(--warn); font-size: 12px; }
+button.unplaced-open:hover { background: #4a222c; color: #ff8a9c; }
+/* The list opens under the warning, inside the 3D view, so the page keeps its size. */
+.unplaced-pop {
+  position-anchor: --unplaced; inset: auto; top: calc(anchor(bottom) + 8px); right: anchor(right);
+  width: 340px; max-height: 60vh; overflow: auto; margin: 0; padding: 14px 16px; border: none; border-radius: 6px;
+  background: var(--panel); color: inherit; box-shadow: 0 12px 40px rgb(0 0 0 / 0.5);
+}
+.unplaced-pop h4 { margin: 0 0 10px; font-size: 12px; color: var(--warn); }
+.unplaced-pop ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.unplaced-pop li { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 4px; background: var(--tile); font-size: 12px; line-height: 1.45; }
+.unplaced-pop .why { color: var(--muted); font-size: 11px; }
 .behind { font-size: 13px; color: var(--muted); }
 /* The two list toggles sit close together, as one group. */
-.behind + .unplaced { margin-top: -6px; }
 .behind summary { cursor: pointer; }
 /* The lists under the toggles: no bullets, and room between entries. */
 /* The toggle arrow has a fixed width, so the lists line up with the text after it. */
-.behind summary, .unplaced summary { list-style: none; display: flex; align-items: center; }
-.behind summary::-webkit-details-marker, .unplaced summary::-webkit-details-marker { display: none; }
-.behind summary::before, .unplaced summary::before { content: '▸'; width: 1.4em; flex: none; font-size: 18px; line-height: 1; margin-top: -2px; }
+.behind summary { list-style: none; display: flex; align-items: center; }
+.behind summary::-webkit-details-marker { display: none; }
+.behind summary::before { content: '▸'; width: 1.4em; flex: none; font-size: 18px; line-height: 1; margin-top: -2px; }
 /* The arrow is larger than the text: 1.4em of it is about 1.9em of the 13px text, so the list starts after it. */
-.behind[open] summary::before, .unplaced[open] summary::before { content: '▾'; }
+.behind[open] summary::before { content: '▾'; }
 /* A game on the left, its cube on the right. A long name ends in "…". */
 li.pair { display: flex; gap: 12px; }
 li.pair > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 li.pair > a { flex-shrink: 0; }
-.behind ul, .unplaced ul { list-style: none; padding: 0 0 0 calc(18px * 1.4); margin: 10px 0 0; display: flex; flex-direction: column; gap: 10px; line-height: 1.45; }
+.behind ul { list-style: none; padding: 0 0 0 calc(18px * 1.4); margin: 10px 0 0; display: flex; flex-direction: column; gap: 10px; line-height: 1.45; }
 /* Links, visited or not, in the text color. A link to a cube or a game (a.link) opens it in the 3D view. */
 /* "Connect your AI agent": a solid tile that opens the Agent window. */
 button.agent { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 6px; background: var(--tile); text-align: left; color: #d5dbe3; }
@@ -332,7 +343,8 @@ button.primary.stale:hover { background: #4ea56b; box-shadow: 0 0 22px rgb(78 16
   /* svh: the address bar showing or hiding does not resize the view. */
   .stage { height: 62svh; }
   .side { padding: 14px; }
-  .view3d .stats { right: 8px; top: 8px; padding: 8px 10px; gap: 2px 10px; font-size: 11px; }
+  .view3d .corner { right: 8px; top: 8px; }
+  .view3d .stats { padding: 8px 10px; gap: 2px 10px; font-size: 11px; }
   .view3d .hover { left: 8px; right: 8px; bottom: 8px; padding: 8px 10px; font-size: 11px; }
   .view3d .search { left: 8px; top: 8px; width: calc(100% - 16px); }
   .view3d .back { left: 8px; top: 8px; }
