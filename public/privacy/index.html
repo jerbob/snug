@@ -27,7 +27,7 @@ code { background: #1a1f27; padding: 1px 6px; border-radius: 4px; }
 <p>A Snug link holds its plan after the <code>#</code> in the address. Browsers never send that part to a server, so Snug does not see or store the plans in links. To open a short link, your browser asks Snug's server for the names and box sizes of the BGG ids in it. Snug does not keep these requests.</p>
 
 <h2>BoardGameGeek imports</h2>
-<p>When you read a collection from BoardGameGeek (BGG), Snug's server asks BGG for that username's owned games. It keeps the answer for one hour, so that it does not ask BGG twice. Snug also keeps public facts about the games that BGG sent: names, BGG ids, editions and box sizes, and which game each searched name found. These facts are the same for everyone and say nothing about who asked. Snug keeps nothing else about the person who asked.</p>
+<p>When you read a collection from BoardGameGeek (BGG), Snug's server asks BGG for that username's owned games. It keeps the answer for one hour, so that it does not ask BGG twice. Snug also keeps public facts about the games that BGG sent: names, BGG ids, editions and box sizes, and which game each searched name found. It gives each game in a link a short number, so that links stay short; the number names the game, not the link or the person. These facts are the same for everyone and say nothing about who asked. Snug keeps nothing else about the person who asked.</p>
 <p>The import uses Cloudflare Turnstile to check that a person asks. Cloudflare's <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Turnstile privacy policy</a> covers that check.</p>
 
 <h2>Limits</h2>
