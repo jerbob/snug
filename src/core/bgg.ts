@@ -129,17 +129,15 @@ export async function readThings(owned: { id: string; name: string; mine?: strin
   })
 }
 /**
- * The BGG game with this name: an exact match of the name first, else the closest name that contains it.
+ * The BGG game with this name: one search request. An exact match of a name first (BGG answers the name that
+ * matched, also another-language or alternate names), else the closest name that contains it.
  * ponytail: among games with the same exact name (remakes, editions), the one with the lowest id. Add the year if that picks wrong.
  */
 export async function searchGame(name: string, get: (path: string) => Promise<string>): Promise<{ id: string; name: string } | null> {
-  const results = async (exact: boolean) => {
-    const xml = await get(`/search?query=${encodeURIComponent(name)}&type=boardgame,boardgameexpansion${exact ? '&exact=1' : ''}`)
-    return blocks(xml, /<item\b/, '</item>').map((x) => ({ id: attr('<item' + x, 'item', 'id')!, name: unescape(attr(x, 'name') ?? '') }))
-  }
+  const xml = await get(`/search?query=${encodeURIComponent(name)}&type=boardgame,boardgameexpansion`)
+  const results = blocks(xml, /<item\b/, '</item>').map((x) => ({ id: attr('<item' + x, 'item', 'id')!, name: unescape(attr(x, 'name') ?? '') }))
   const want = name.toLowerCase()
-  const exact = (await results(true)).sort((a, b) => +a.id - +b.id)[0]
+  const exact = results.filter((r) => r.name.toLowerCase() === want).sort((a, b) => +a.id - +b.id)[0]
   if (exact) return exact
-  const close = (await results(false)).filter((r) => r.name.toLowerCase().includes(want)).sort((a, b) => a.name.length - b.name.length || +a.id - +b.id)
-  return close[0] ?? null
+  return results.filter((r) => r.name.toLowerCase().includes(want)).sort((a, b) => a.name.length - b.name.length || +a.id - +b.id)[0] ?? null
 }

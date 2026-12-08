@@ -59,12 +59,14 @@ export const thingLoader = (db: D1, get: Get, ctx: Ctx) => async (ids: string[])
   return [...fresh, ...read]
 }
 
-/** The BGG id for a game name: from earlier searches, else from BGG. Null when BGG has no such game. */
+/** The BGG id for a game name: from earlier searches, else a stored game with that name, else BGG. Null when BGG has no such game. */
 export async function findGame(db: D1, name: string, get: Get, ctx: Ctx): Promise<string | null> {
   const query = name.trim().toLowerCase()
   const { results } = await db.prepare('SELECT game_id FROM searches WHERE query = ?1 AND read_at >= ?2').bind(query, Date.now() - FRESH).all<{ game_id: string | null }>()
   if (results.length) return results[0].game_id
-  const hit = await searchGame(name, get)
+  // A game in the store with this exact name costs no BGG request.
+  const { results: stored } = await db.prepare('SELECT id FROM games WHERE name = ?1 COLLATE NOCASE ORDER BY CAST(id AS INTEGER) LIMIT 1').bind(name.trim()).all<{ id: string }>()
+  const hit = stored.length ? { id: stored[0].id } : await searchGame(name, get)
   ctx.waitUntil(db.prepare('INSERT OR REPLACE INTO searches (query, game_id, read_at) VALUES (?1, ?2, ?3)').bind(query, hit?.id ?? null, Date.now()).run())
   return hit?.id ?? null
 }
