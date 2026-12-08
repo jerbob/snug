@@ -109,7 +109,7 @@ export function Help({ onClose }: { onClose: () => void }) {
             <div><span className="n">2</span>Snug starts from a good first guess, then makes thousands of small changes:</div>
             <div className="chips"><span>move a game</span><span>swap two games</span><span>turn a box</span><span>stand a layer up</span></div>
             <div><span className="n">3</span>It keeps a change that gives a better score. Early on, it also keeps some worse ones, to get out of a layout that it cannot improve one step at a time. This method is called simulated annealing.</div>
-            <div><span className="n">4</span>Up to 4 of these searches run at the same time, each from a different seed (the start of its random choices). Snug shows the best result. <i>Try 10 more seeds</i> runs 10 new seeds, and keeps the new plan only if it scores higher.</div>
+            <div><span className="n">4</span>Up to 4 of these searches run at the same time, each from a different seed (the start of its random choices). Snug shows the best result. <i>Try more seeds</i> runs the next seeds, and keeps the new plan only if it scores higher.</div>
           </div>
           <figure className="chart-box">
             <SearchChart />
