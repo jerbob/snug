@@ -143,6 +143,7 @@ export function Help({ onClose }: { onClose: () => void }) {
         <div className="cards three about">
           <div className="card"><h4>Source code</h4><p>Snug is open-source software, under the MIT licence. Anyone can read, use and change the code on <a href="https://github.com/jerbob/snug" target="_blank" rel="noreferrer">GitHub</a>.</p></div>
           <div className="card"><h4>Support Snug</h4><p>Snug is free, with no ads. If it helps you, pay what you like on <a href="https://ko-fi.com/jerbob" target="_blank" rel="noreferrer">Ko-fi</a>. It pays for hosting.</p></div>
+          <div className="card"><h4>AI apps and privacy</h4><p>Claude and other AI apps can make Snug plans with the <a href="/connector/" target="_blank" rel="noreferrer">Snug connector</a>. Snug keeps your data in your browser: see <a href="/privacy/" target="_blank" rel="noreferrer">privacy</a>.</p></div>
           <div className="card"><h4>Credits</h4><p>Person: <a href="https://github.com/BoQsc/Godot-Male-Base-Mesh" target="_blank" rel="noreferrer">3D Male Base Mesh</a> (CC0).</p></div>
         </div>
         {/* BGG's API terms: a public app shows the "Powered by BGG" logo, linked to BoardGameGeek. */}

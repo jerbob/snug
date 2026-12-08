@@ -18,27 +18,31 @@ const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05']
 const TOOLS = [
   {
     name: 'snug_plan_format',
+    title: 'Snug plan format',
     description: 'How to write a Snug plan: the JSON format for games, box sizes, shelves and cubes. Read it before make_snug_link.',
     inputSchema: { type: 'object', properties: {} },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   {
     name: 'get_bgg_collection',
-    description: 'The board games that a BoardGameGeek user owns, with box sizes in cm where BGG has them. Only for people with a BGG account: else use find_box_sizes.',
+    title: 'Read a BGG collection',
+    description: 'The board games that a BoardGameGeek user owns, with box sizes in cm where BGG has them, one tab-separated line per game. Only for people with a BGG account: else use find_box_sizes.',
     inputSchema: { type: 'object', properties: { username: { type: 'string', description: 'The BoardGameGeek username.' } }, required: ['username'] },
-    annotations: { readOnlyHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
   },
   {
     name: 'find_box_sizes',
+    title: 'Find box sizes',
     description: `Box sizes in cm for board games by name, from BoardGameGeek. No BGG account needed. At most ${MAX_NAMES} names a call: call it again for more. Use the full name on the box. A game that BGG has no size for comes back without one: leave its size out of the plan, or ask the person to measure the box.`,
     inputSchema: { type: 'object', properties: { names: { type: 'array', items: { type: 'string' }, maxItems: MAX_NAMES, description: 'Game names, such as "Wingspan".' } }, required: ['names'] },
-    annotations: { readOnlyHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
   },
   {
     name: 'make_snug_link',
+    title: 'Make a Snug link',
     description: 'Checks a Snug plan and returns a link that opens it in Snug (https://snug.jerbob.me). Give the link to the person: Snug plans where each box goes, and they can change it. Call snug_plan_format first for the format.',
     inputSchema: { type: 'object', properties: { plan: { type: 'object', description: 'The Snug plan, as snug_plan_format describes.' } }, required: ['plan'] },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
 ]
 
@@ -51,10 +55,10 @@ async function call(name: string, args: Record<string, unknown>, bgg: Bgg) {
     const c = await bgg.collection(String(args.username ?? '').trim())
     const games = parseSizes(c.tsv)
     const nameOf = new Map(games.map((g) => [g.id, g.name]))
-    return text(JSON.stringify({
-      games: games.map((g) => ({ name: g.name, size: g.dims.map((v) => Math.round(v * 10) / 10), bggId: g.id, ...(g.baseId && nameOf.has(g.baseId) ? { expands: nameOf.get(g.baseId) } : {}) })),
-      noSizeOnBgg: c.missing,
-    }))
+    // One short line per game, to keep the answer small: name, size in cm, BGG id, and the base game of an expansion.
+    const lines = games.map((g) => [g.name, g.dims.map((v) => Math.round(v * 10) / 10).join('x'), g.id, g.baseId && nameOf.has(g.baseId) ? nameOf.get(g.baseId) : ''].join('\t').trimEnd())
+    return text(`${games.length} games. Columns: name, size in cm, bggId, expands (the base game).\n${lines.join('\n')}`
+      + (c.missing.length ? `\n\nBGG has no box size for: ${c.missing.join('; ')}` : ''))
   }
   if (name === 'find_box_sizes') {
     const names = [...new Set((Array.isArray(args.names) ? args.names : []).map((n) => String(n).trim().slice(0, 120)).filter(Boolean))]
@@ -91,7 +95,7 @@ export async function mcp(req: Request, bgg: Bgg): Promise<Response> {
       return ok({
         protocolVersion: VERSIONS.includes(asked) ? asked : VERSIONS[0],
         capabilities: { tools: {} },
-        serverInfo: { name: 'snug', title: 'Snug: board game shelf planner', version: '1.0.0' },
+        serverInfo: { name: 'snug', title: 'Snug: board game shelf planner', version: '1.0.0', websiteUrl: 'https://snug.jerbob.me/connector/' },
         instructions: 'Snug plans board game shelves. To turn a photo or list of games into a plan: read snug_plan_format, get box sizes with get_bgg_collection if the person has a BGG username, else with find_box_sizes, then call make_snug_link and give the person the link.',
       })
     }
