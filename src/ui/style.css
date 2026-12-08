@@ -70,7 +70,9 @@ input, select, button, textarea {
 }
 input:focus, select:focus, textarea:focus, button:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 button { cursor: pointer; transition: background 0.15s, color 0.15s; }
-button:hover { background: var(--hover); color: var(--accent); }
+/* Hover: a lighter fill and white text, as Generate brightens. A disabled button does not change. */
+button:hover { background: #2b323e; color: #fff; }
+button:disabled:hover { background: var(--tile); color: inherit; }
 button.primary { background: var(--accent); color: #fff; }
 button.primary:hover { background: #8b96a6; color: #fff; box-shadow: 0 0 16px rgb(108 119 135 / 0.35); }
 
@@ -213,7 +215,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 .dialog.shelves { width: min(980px, 95vw); }
 .shelf-edit { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
 .shelf-edit .drawing svg .floor { fill: #1f252e; }
-.shelf-edit .drawing { background: #0b0d11; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 10px; position: relative; }
+/* The + and − buttons have a row of their own above the drawing (padding-top), so no unit goes under them. */
+.shelf-edit .drawing { background: #0b0d11; border-radius: 6px; padding: 56px 16px 16px; display: flex; flex-direction: column; gap: 10px; position: relative; }
 .shelf-edit .drawing .add, .shelf-edit .drawing .remove { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; padding: 0; border-radius: 50%; font-size: 20px; line-height: 1; }
 .shelf-edit .drawing .remove { left: 12px; right: auto; }
 .shelf-edit svg { width: 100%; max-height: 58vh; display: block; }
@@ -236,7 +239,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 .with-button input { width: 100%; }
 .with-button button { padding: 0; }
 /* Drag in the shelf drawing: units move, handles resize. */
-.shelf-edit svg { overflow: visible; touch-action: none; user-select: none; }
+/* The drawing stays inside its frame: a unit dragged past the edge is cut off, not drawn over the settings. */
+.shelf-edit svg { overflow: hidden; touch-action: none; user-select: none; }
 .shelf-edit .unit { cursor: grab; }
 .shelf-edit svg.dragging, .shelf-edit svg.dragging * { cursor: grabbing; }
 .shelf-edit .unit.lifted { opacity: 0.3; }
@@ -285,7 +289,7 @@ h4.group { margin: 6px 0 -4px; font-size: 12px; color: #d5dbe3; }
 button.primary.stale { background: #3f8f5a; box-shadow: 0 0 18px rgb(63 143 90 / 0.45); }
 button.primary.stale:hover { background: #4ea56b; box-shadow: 0 0 22px rgb(78 165 107 / 0.55); }
 /* Wide enough for long save names, the date and all four buttons on one line. */
-.dialog.saves { width: min(920px, 95vw); }
+.dialog.saves { width: min(840px, 95vw); }
 /* The BGG import row: the collection, the username, Read from BGG and, for an imported collection, Use the default. */
 .bgg-import { grid-auto-flow: column; grid-template-columns: 1fr minmax(0, 14em); font-size: 13px; }
 /* Find a game: top left of the 3D view. Each result links to its game, like the scores box. */

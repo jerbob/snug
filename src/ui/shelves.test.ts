@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { buildShelf, KALLAX } from '../core/data'
 import type { Unit } from '../core/types'
 import { stacks, unitBoxes } from './geometry'
-import { place } from './Shelves'
+import { clear, place } from './Shelves'
 
 const u = (id: string, stack: number): Unit => ({ id, name: id, rows: 1, cols: 1, cube: KALLAX, stack })
 const shape = (units: Unit[]) => units.map((x) => `${x.id}${x.stack}`).join(' ')
@@ -93,4 +93,14 @@ test('no units: an empty shelf with no stacks and no cubes', () => {
 test('the only unit can be lifted off its stand', () => {
   const freed = place([u('a', 0)], 'a', { float: { x: 0, y: 120 } })
   expect(stacks(buildShelf({ units: freed, standHeight: 21, wallGap: 2 }))[0].floor).toBe(120)
+})
+
+test('a new unit never lands on a free unit', () => {
+  const shelf = { units: [u('a', 0), { ...u('b', 1), float: { x: 40, y: 21 } }], standHeight: 21, wallGap: 2 }
+  // On the stand after a, it would cover b: it goes free on the floor, right of b.
+  const c = clear(shelf, u('c', 2))
+  // b is 33.5 + 2 × 1.6 = 36.7 cm wide, from x 40: c goes at 40 + 36.7 + 4, rounded up.
+  expect(c.float).toEqual({ x: 81, y: 0 })
+  // With room on the stand, it stays there.
+  expect(clear({ ...shelf, units: [u('a', 0)] }, u('c', 1)).float).toBeUndefined()
 })
