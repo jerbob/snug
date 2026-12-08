@@ -21,28 +21,28 @@ const TOOLS = [
     title: 'Snug plan format',
     description: 'How to write a Snug plan: the JSON format for games, box sizes, shelves and cubes. Read it before make_snug_link.',
     inputSchema: { type: 'object', properties: {} },
-    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    annotations: { title: 'Snug plan format', readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   {
     name: 'get_bgg_collection',
     title: 'Read a BGG collection',
     description: 'The board games that a BoardGameGeek user owns, with box sizes in cm where BGG has them, one tab-separated line per game. Only for people with a BGG account: else use find_box_sizes.',
     inputSchema: { type: 'object', properties: { username: { type: 'string', description: 'The BoardGameGeek username.' } }, required: ['username'] },
-    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+    annotations: { title: 'Read a BGG collection', readOnlyHint: true, destructiveHint: false, openWorldHint: true },
   },
   {
     name: 'find_box_sizes',
     title: 'Find box sizes',
     description: `Box sizes in cm for board games by name, from BoardGameGeek. No BGG account needed. At most ${MAX_NAMES} names a call: call it again for more. Use the full name on the box. A game that BGG has no size for comes back without one: leave its size out of the plan, or ask the person to measure the box.`,
     inputSchema: { type: 'object', properties: { names: { type: 'array', items: { type: 'string' }, maxItems: MAX_NAMES, description: 'Game names, such as "Wingspan".' } }, required: ['names'] },
-    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+    annotations: { title: 'Find box sizes', readOnlyHint: true, destructiveHint: false, openWorldHint: true },
   },
   {
     name: 'make_snug_link',
     title: 'Make a Snug link',
     description: 'Checks a Snug plan and returns a link that opens it in Snug (https://snug.jerbob.me). Give the link to the person: Snug plans where each box goes, and they can change it. Call snug_plan_format first for the format.',
     inputSchema: { type: 'object', properties: { plan: { type: 'object', description: 'The Snug plan, as snug_plan_format describes.' } }, required: ['plan'] },
-    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    annotations: { title: 'Make a Snug link', readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
 ]
 
