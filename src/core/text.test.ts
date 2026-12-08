@@ -31,12 +31,35 @@ describe('plan as text', () => {
 
 describe('plan in a link', async () => {
   const { planLink, readLink } = await import('./link')
-  it('reads back what it writes, and hand-written JSON links', async () => {
-    const json = JSON.stringify({ snug: 1, games: Array.from({ length: 50 }, (_, i) => ({ name: `Game ${i} ü`, size: [30, 30, 7] })) })
-    const link = await planLink(json)
-    expect(link.length).toBeLessThan(json.length)
-    expect(await readLink(new URL(link).hash)).toBe(json)
-    expect(await readLink('#plan=' + encodeURIComponent('{"snug":1}'))).toBe('{"snug":1}')
-    expect(await readLink('#main-r1c1')).toBeNull()
+  // The game store knows Arcs: its common size, and one edition with another size.
+  const store = [{ id: '359871', name: 'Arcs', common: '8.86x11.42x2.76', editions: [{ id: '77', size: '9.00x12.00x3.00' }] }]
+  const lookup = async (ids: string[]) => store.filter((k) => ids.includes(k.id))
+
+  it('reads back what it writes', async () => {
+    const plan = {
+      snug: 1, standHeight: 10, wallGap: 2.6,
+      shelves: [{ name: 'Top, small', rows: 1, cols: 2, cube: [33.5, 37, 42], stack: 0 }, { rows: 4, cols: 2 }],
+      games: [
+        { name: 'Arcs', size: [22.5, 29, 7], bggId: '359871', cube: { shelf: 2, row: 4, col: 1 } },
+        { name: 'Arcs Expansion', size: [22.9, 30.5, 7.6], bggId: '359871', expands: 'Arcs', excluded: true },
+        { name: 'Own game', size: [30, 30, 7], color: '#17282a', cube: { shelf: 1, row: 1, col: 2 } },
+        { name: 'Unknown to the store', size: [10, 15, 3], bggId: '42', expands: 'Not here' },
+      ],
+    }
+    const json = JSON.stringify(plan)
+    const link = await planLink(json, lookup)
+    expect(link).toMatch(/\/#p=/)
+    expect(JSON.parse((await readLink(new URL(link).hash, lookup))!)).toEqual(plan)
+  })
+
+  it('keeps names and sizes in the link when the store does not answer', async () => {
+    const json = JSON.stringify({ snug: 1, games: [{ name: 'Arcs', size: [22.5, 29, 7], bggId: '359871' }] })
+    const link = await planLink(json, async () => { throw new Error('down') })
+    expect(JSON.parse((await readLink(new URL(link).hash, lookup))!).games).toEqual([{ name: 'Arcs', size: [22.5, 29, 7], bggId: '359871' }])
+  })
+
+  it('reads older links and hand-written JSON links', async () => {
+    expect(await readLink('#plan=' + encodeURIComponent('{"snug":1}'), lookup)).toBe('{"snug":1}')
+    expect(await readLink('#main-r1c1', lookup)).toBeNull()
   })
 })

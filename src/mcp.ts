@@ -3,12 +3,12 @@
 // ponytail: tools only, no streaming or sessions. Use an MCP library if Snug needs prompts, resources or long tasks.
 import format from '../public/llms.txt?raw'
 import { DEFAULT_SHELF, parseSizes } from './core/data'
-import { planLink } from './core/link'
+import { type Known, planLink } from './core/link'
 import { readPlan, type TextPlan } from './core/text'
 import type { Found } from './worker'
 
 /** BGG lookups, with the Worker's cache and limits. */
-export interface Bgg { collection(user: string): Promise<{ tsv: string; missing: string[] }>; sizes(names: string[]): Promise<Found[]> }
+export interface Bgg { collection(user: string): Promise<{ tsv: string; missing: string[] }>; sizes(names: string[]): Promise<Found[]>; known(ids: string[]): Promise<Known[]> }
 
 /** Names that find_box_sizes takes at once: each new name costs about 2 requests to BGG. */
 const MAX_NAMES = 10
@@ -74,7 +74,7 @@ async function call(name: string, args: Record<string, unknown>, bgg: Bgg) {
     if (!plan || plan.length > 300_000) return text('The plan is missing or too large.', true)
     // Games with no size are fine: Snug matches them by name in the person's browser.
     try { readPlan(plan, [], DEFAULT_SHELF) } catch (e) { if (!/no game with a box size/.test((e as Error).message)) return text((e as Error).message, true) }
-    return text(`Open this link to see the plan in Snug: ${await planLink(plan)}`)
+    return text(`Open this link to see the plan in Snug: ${await planLink(plan, bgg.known)}`)
   }
   throw new Error(`There is no tool "${name}".`)
 }

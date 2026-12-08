@@ -13,7 +13,7 @@
 Setup and examples: https://snug.jerbob.me/connector/ . Privacy: https://snug.jerbob.me/privacy/
 
 
-- A link can carry a plan: https://snug.jerbob.me/#plan= followed by the URL-encoded JSON. Snug opens it in Saves, and the person clicks "Use this plan".
+- A link can carry a plan: https://snug.jerbob.me/#plan= followed by the URL-encoded JSON. Snug opens it in Saves, and the person clicks "Use this plan". make_snug_link makes much shorter links: give each game its bggId when you know it.
 - If you can use MCP tools, add the MCP server https://snug.jerbob.me/mcp (Streamable HTTP, no sign-in). Its tools:
   - snug_plan_format: this text.
   - find_box_sizes(names): box sizes in cm for up to 10 game names, from BoardGameGeek. No BGG account needed.

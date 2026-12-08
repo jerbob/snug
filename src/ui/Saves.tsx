@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { planLink } from '../core/link'
+import { planLink, siteLookup } from '../core/link'
 import { Dialog } from './Dialog'
 import type { Save } from './config'
 
@@ -23,7 +23,7 @@ export function Saves<R>({ saves, same, onSave, onLoad, onCopy, onOverwrite, onR
   const [said, setSaid] = useState(linked ? 'A link brought this plan. Click "Use this plan" to use it.' : linked === '' ? 'The plan in the link is damaged. Ask for the link again.' : '')
   const paste = () => { try { setSaid(onPaste(pasted)); setPasted('') } catch (e) { setSaid((e as Error).message) } }
   const copyText = async () => { await navigator.clipboard.writeText(asText()); setSaid('The entire config is copied as text: games and shelves.') }
-  const copyLink = async () => { await navigator.clipboard.writeText(await planLink(asText(), location.origin)); setSaid('A link to the entire config is copied. Whoever opens it can use it.') }
+  const copyLink = async () => { await navigator.clipboard.writeText(await planLink(asText(), siteLookup, location.origin)); setSaid('A link to the entire config is copied. Whoever opens it can use it.') }
   const [name, setName] = useState('')
   // The first "Save N" that no save uses yet.
   let n = saves.length + 1
