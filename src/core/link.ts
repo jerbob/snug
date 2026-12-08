@@ -20,9 +20,9 @@ export const siteLookup: Lookup = async (ids) => {
   return ((await res.json()) as { games: Known[] }).games
 }
 
-const cm = (inches: string) => inches.split('x').map((v) => Math.round(+v * 25.4) / 10) as Dims
+export const cm = (inches: string) => inches.split('x').map((v) => Math.round(+v * 25.4) / 10) as Dims
 // 1 mm apart: the same size, rounded another way.
-const same = (a: number[], b: number[]) => a.every((v, i) => Math.abs(v - b[i]) < 0.11)
+export const same = (a: number[], b: number[]) => a.every((v, i) => Math.abs(v - b[i]) < 0.11)
 const clean = (s: string) => s.replace(/[\t\n\r]/g, ' ')
 const num = (s: string | undefined) => (s ? +s : undefined)
 

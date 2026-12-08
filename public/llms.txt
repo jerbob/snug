@@ -31,8 +31,9 @@ Setup and examples: https://snug.jerbob.me/connector/ . Privacy: https://snug.je
   ],
   "standHeight": 0,
   "games": [
-    { "name": "Wingspan", "size": [29.6, 29.6, 7.1] },
-    { "name": "Wingspan: Oceania Expansion", "size": [22.2, 22.2, 5.1], "expands": "Wingspan" },
+    { "name": "Wingspan" },
+    { "name": "Wingspan: Oceania Expansion", "expands": "Wingspan" },
+    { "name": "My own game", "size": [22.2, 22.2, 5.1], "excluded": true },
     { "name": "Azul", "cube": { "shelf": 2, "row": 1, "col": 2 }, "pile": 1, "level": 1 },
     { "name": "Sky Team", "cube": { "shelf": 2, "row": 1, "col": 2 }, "pile": 2, "upright": true }
   ]
@@ -43,11 +44,12 @@ Rules:
 
 - "snug" is always 1.
 - "games" is required. Each game needs a "name".
-- "size" is the three sides of the box in centimeters, in any order. If you do not know the size, leave "size" out: Snug uses the size of a game with the same name that the person already has in Snug (for example, from their BoardGameGeek import). Do not guess sizes. If you have the MCP tools, get sizes with find_box_sizes. If no source has a size, ask the person to measure the box, or leave "size" out: a game with no size and no match is left out, and Snug lists it.
+- "size" is the three sides of the box in centimeters, in any order. Do not guess sizes, also not from a photo. If you use make_snug_link, leave "size" out: it finds each game on BoardGameGeek by its "bggId" or "name", and uses the size from BGG. Give "size" only for a box that the person measured. Without make_snug_link, Snug uses the size of a game with the same name that the person already has in Snug, and lists the games that it has no size for.
+- "name" is the full name of the game as it is on the box, such as "Catan: 5-6 Player Extension". Snug finds the game on BGG by this name, so spell it as the box does.
 - "expands" (optional) is the exact "name" of the base game in the same list. Snug tries to put expansions in the same cube as their base game.
 - "bggId" (optional) is the BoardGameGeek id of the game, as a string, such as "266192".
 - "color" (optional) is the main color of the box as "#rrggbb". Snug uses it to draw the box.
-- "excluded": true (optional) keeps a game in the list but off the shelves.
+- "excluded": true (optional) keeps a game in the list but off the shelves. In a photo, give it to every game that is not on the shelves, such as boxes on the floor.
 - "cube" (optional) is the cube that the game is in now: { "shelf": 2, "row": 1, "col": 2 }. "shelf" is the place of the unit in "shelves" (1 is the first, the default). "row" counts from the top and "col" from the left, both from 1. Snug shows the plan with each game in its cube, so the person can save their shelves as they are. After that, Snug may move any game when it searches for a better plan. To recreate shelves from a photo, give every game that you can see the cube it is in.
 - "pile", "level" and "upright" (optional, with "cube") say where the game is in its cube. A cube holds piles side by side. "pile" counts from the left wall, from 1. "level" counts from the bottom of the pile, from 1: the box at the bottom is 1. "upright": true means that the box stands on its edge like a book, with its thin side to the front. Without it, the box lies flat with its longest side to the front. Snug puts the boxes where you say, so the plan looks like the photo. To recreate shelves from a photo, give every game its pile and level.
 - "at" (optional, with "cube") is the exact place of the box in cm: { "x": from the left wall, "y": from the floor of the cube, "z": from the front (only for a box behind other boxes), "w": across, "h": up, "d": deep }. Snug writes "at" when it copies a plan. Use "pile" and "level" instead when you work from a photo.
