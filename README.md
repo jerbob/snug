@@ -62,7 +62,7 @@ Snug is live at https://snug.jerbob.me, as a Cloudflare Worker named `snug`. Clo
 
 In Saves, "Plan as text" reads games and shelves from JSON, and copies the current ones as JSON (`src/core/text.ts`). [public/llms.txt](public/llms.txt) describes the format for AI chat apps, so a person can turn a photo of their shelves into a Snug plan. Change both files together.
 
-A link can carry a plan: `/#plan=` and the JSON, deflated and in base64url, or URL-encoded (`src/core/link.ts`). Saves opens it, and "Copy a link to them" makes one.
+A link can carry a plan: `/#plan=` and the JSON, deflated and in base64url, or URL-encoded (`src/core/link.ts`). Saves opens it, and "Copy a link to it" makes one.
 
 `/mcp` is an MCP server for AI apps (`src/mcp.ts`), with no sign-in: `snug_plan_format`, `find_box_sizes` (sizes by game name, for people without a BGG account), `get_bgg_collection` and `make_snug_link`. Add it in Claude or ChatGPT as a custom connector with the URL `https://snug.jerbob.me/mcp`. [/connector/](public/connector/index.html) explains it for users, and [/privacy/](public/privacy/index.html) is the privacy policy. `public/icon-512.png` is the icon for directory listings. Its BGG tools share the visitor limit and the site's BGG budget with `/api/bgg`. Sizes by name are cached for a week per name.
 

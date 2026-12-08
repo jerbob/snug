@@ -68,9 +68,13 @@ export function App() {
   const [editing, setEditing] = useState<'games' | 'shelves' | 'help' | 'saves' | null>(null)
   // A link with #plan=… opens Saves with that plan in the paste box. Nothing changes until "Use this plan".
   const [linked, setLinked] = useState<string>()
+  // Also when a link opens in a tab that already shows Snug: then only the hash changes.
   useEffect(() => {
-    readLink(location.hash).then((text) => { if (text) { setLinked(text); setEditing('saves') } }, () => { setLinked(''); setEditing('saves') })
+    const open = () => readLink(location.hash).then((text) => { if (text) { setLinked(text); setEditing('saves') } }, () => { setLinked(''); setEditing('saves') })
       .finally(() => { if (location.hash.startsWith('#plan=')) history.replaceState(null, '', location.pathname + location.search) })
+    open()
+    addEventListener('hashchange', open)
+    return () => removeEventListener('hashchange', open)
   }, [])
   // The cube open in the 3D view, and a game in it to show, from a link.
   const [view, setView] = useState<{ cube: string | null; game: string | null }>({ cube: null, game: null })
@@ -170,8 +174,9 @@ export function App() {
   const pastePlan = (text: string) => {
     const r = readPlan(text, [...all, ...imported], config.shelf)
     keepCurrent('Before the pasted plan')
-    stop(); setConfig({ shelf: r.shelf, collection: r.collection })
-    return `Snug uses the ${count(r.collection.added.length, 'game')} of the plan. Press Generate to plan them.`
+    // Plan the new games at once: the old plan's boxes belong to games that are gone.
+    stop(); setConfig({ shelf: r.shelf, collection: r.collection }); setRunId((n) => n + 1)
+    return `Snug uses the ${count(r.collection.added.length, 'game')} of the plan, and is planning them now.`
       + (r.missing.length ? ` These games have no size, so they are left out: ${r.missing.join(', ')}. Add them in the Games window.` : '')
   }
   const resetAll = () => { keepCurrent('Before the reset'); setConfig(DEFAULT_CONFIG); setT(DEFAULT_TUNING); setEditing(null) }
@@ -338,7 +343,7 @@ export function App() {
         <Games imported={imported} collection={config.collection} cubes={shelf.cubes.map((c) => ({ id: c.id, name: `${shelf.units.find((u) => u.id === c.unitId)?.name} · ${c.row + 1}, ${c.col + 1}` }))} onChange={(collection) => setConfig((c) => ({ ...c, collection }))} onClose={closeEditor} />
       )}
       {editing === 'help' && <Help onClose={() => setEditing(null)} />}
-      {editing === 'saves' && <Saves saves={saves} same={same} onSave={save} onLoad={load} onCopy={copy} onOverwrite={overwrite} onRename={rename} onDelete={remove} onReset={resetAll} onClose={() => { setEditing(null); setLinked(undefined) }}
+      {editing === 'saves' && <Saves key={linked} saves={saves} same={same} onSave={save} onLoad={load} onCopy={copy} onOverwrite={overwrite} onRename={rename} onDelete={remove} onReset={resetAll} onClose={() => { setEditing(null); setLinked(undefined) }}
         asText={() => writePlan(config.shelf, all)} onPaste={pastePlan} linked={linked} />}
       {editing === 'shelves' && (
         <Shelves shelf={config.shelf} onChange={(shelf) => setConfig((c) => ({ ...c, shelf }))} onClose={closeEditor} />
