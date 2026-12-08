@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { applyCollection, buildShelf, rulesFor } from '../core/data'
 import { algorithms } from '../core/algorithms'
-import { placeLeftovers } from '../core/pack'
+import { fitPlan } from '../core/pack'
 import { score, type Score } from '../core/rules'
 import type { Layout } from '../core/types'
 import { readLink, siteLookup } from '../core/link'
@@ -187,11 +187,12 @@ export function App() {
     const nextGames = applyCollection(imported, pinned.collection).filter((g) => !g.excluded)
     const nextShelf = buildShelf(next.shelf)
     const nextRules = { ...rulesFor(next.shelf), minSupport: t.support / 100, minSupportVolume: t.supportWeight / 100 }
-    // A plan that places its games: each where the plan puts it, the rest in the first gap. Else the first guess.
+    // A plan that places its games: each where the plan puts it, turned or moved where it does not fit (fitPlan),
+    // the rest in the first gap. Else the first guess.
     const shown = new Set(nextGames.map((g) => g.id))
     const given = r.placed.filter((p) => shown.has(p.gameId))
     const layout = given.length
-      ? placeLeftovers({ placed: given, unplaced: nextGames.filter((g) => !given.some((p) => p.gameId === g.id)).map((g) => ({ gameId: g.id, reason: 'no room left' })) }, nextShelf, nextGames, nextRules)
+      ? fitPlan(given, nextShelf, nextGames, nextRules)
       : algorithms.stacks.pack({ games: nextGames, shelf: nextShelf, rules: nextRules, seed: 1, iterations: 0, tidy: tidy / 100, weights: weightsOf(t) })
     stop(); setConfig(next)
     setResult({ layout, score: score(layout, nextShelf, nextGames, tidy / 100, weightsOf(t)), key: canonical({ config: next, tuning: { ...t, seed: 0, iterations: 0 } }) })
