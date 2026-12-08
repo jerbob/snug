@@ -8,6 +8,7 @@ import { readLink, siteLookup } from '../core/link'
 import { readPlan, writePlan } from '../core/text'
 import { canonical, type Config, count, DEFAULT_CONFIG, DEFAULT_TUNING, imported, type Save, type Tuning, useConfig, useStored, useTuning } from './config'
 import { Games } from './Games'
+import { Agent } from './Agent'
 import { Help } from './Help'
 import { Saves } from './Saves'
 import { ShelfMap, Shelves } from './Shelves'
@@ -70,7 +71,7 @@ export function App() {
   const more = useRef(false)
   const workers = useRef<Worker[]>([])
   const [config, setConfig] = useConfig()
-  const [editing, setEditing] = useState<'games' | 'shelves' | 'help' | 'saves' | null>(null)
+  const [editing, setEditing] = useState<'games' | 'shelves' | 'help' | 'saves' | 'agent' | null>(null)
   // A link with #plan=… opens Saves with that plan in the paste box. Nothing changes until "Use this plan".
   const [linked, setLinked] = useState<string>()
   // Also when a link opens in a tab that already shows Snug: then only the hash changes.
@@ -356,8 +357,8 @@ export function App() {
             <ul>{result.layout.unplaced.map((u) => <li key={u.gameId}>{shownGameById.get(u.gameId)?.name}: {u.reason}</li>)}</ul>
           </details>
         )}
-        {/* The MCP connector, in plain words: /connector/ explains the setup. */}
-        <a className="agent" href="/connector/" target="_blank" rel="noopener">
+        {/* The MCP connector, in plain words: the Agent window shows the setup. */}
+        <button className="agent" onClick={() => setEditing('agent')}>
           <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M12 3v3" /><circle cx="12" cy="2.5" r="0.8" fill="currentColor" stroke="none" />
             <rect x="4" y="6" width="16" height="13" rx="3.5" />
@@ -368,7 +369,7 @@ export function App() {
             <span className="agent-title">Connect your AI agent</span>
             <span className="agent-text">Send a photo of your shelves to Claude or ChatGPT, and get a Snug plan back.</span>
           </span>
-        </a>
+        </button>
         <ShelfMap shelf={shelf} onClick={() => openEditor('shelves')} />
       </aside>
 
@@ -376,6 +377,7 @@ export function App() {
         <Games imported={imported} collection={config.collection} cubes={shelf.cubes.map((c) => ({ id: c.id, name: `${shelf.units.find((u) => u.id === c.unitId)?.name} · ${c.row + 1}, ${c.col + 1}` }))} onChange={(collection) => setConfig((c) => ({ ...c, collection }))} onClose={closeEditor} />
       )}
       {editing === 'help' && <Help onClose={() => setEditing(null)} />}
+      {editing === 'agent' && <Agent onClose={() => setEditing(null)} />}
       {editing === 'saves' && <Saves key={linked} saves={saves} same={same} onSave={save} onLoad={load} onCopy={copy} onOverwrite={overwrite} onRename={rename} onDelete={remove} onReset={resetAll} onClose={() => { setEditing(null); setLinked(undefined) }}
         asText={() => writePlan(config.shelf, all, result?.layout)} onPaste={pastePlan} linked={linked} />}
       {editing === 'shelves' && (
