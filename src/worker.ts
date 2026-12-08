@@ -24,7 +24,9 @@ interface Env {
 }
 
 /** Requests to BGG for the whole site, across all visitors and all Cloudflare locations. */
-const BUDGET = [{ ms: 3600_000, max: 60, name: 'hour' }, { ms: 86400_000, max: 500, name: 'day' }]
+// 10 a minute on average: enough for a few photos of 50 new games an hour. BGG slows Snug down with 202 and 429
+// answers before anything worse, and bggGet waits for those.
+const BUDGET = [{ ms: 3600_000, max: 600, name: 'hour' }, { ms: 86400_000, max: 3000, name: 'day' }]
 
 /**
  * A Durable Object: one instance for the whole site, so its count is exact. Each call to /take uses one request to
