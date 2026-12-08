@@ -22,8 +22,8 @@ export function Saves<R>({ saves, same, onSave, onLoad, onCopy, onOverwrite, onR
   const [pasted, setPasted] = useState(linked ?? '')
   const [said, setSaid] = useState(linked ? 'A link brought this plan. Click "Use this plan" to use it.' : linked === '' ? 'The plan in the link is damaged. Ask for the link again.' : '')
   const paste = () => { try { setSaid(onPaste(pasted)); setPasted('') } catch (e) { setSaid((e as Error).message) } }
-  const copyText = async () => { await navigator.clipboard.writeText(asText()); setSaid('The current games and shelves are copied as text.') }
-  const copyLink = async () => { await navigator.clipboard.writeText(await planLink(asText(), location.origin)); setSaid('A link to the current games and shelves is copied. Whoever opens it can use them.') }
+  const copyText = async () => { await navigator.clipboard.writeText(asText()); setSaid('The entire config is copied as text: games and shelves.') }
+  const copyLink = async () => { await navigator.clipboard.writeText(await planLink(asText(), location.origin)); setSaid('A link to the entire config is copied. Whoever opens it can use it.') }
   const [name, setName] = useState('')
   // The first "Save N" that no save uses yet.
   let n = saves.length + 1
@@ -66,8 +66,8 @@ export function Saves<R>({ saves, same, onSave, onLoad, onCopy, onOverwrite, onR
       <textarea className="paste" value={pasted} onChange={(e) => setPasted(e.target.value)} rows={5} placeholder='{ "snug": 1, "games": [ ... ] }' aria-label="A plan as text" />
       <div className="row">
         <button className="primary" onClick={paste} disabled={!pasted.trim()}>Use this plan</button>
-        <button onClick={copyText}>Copy the current games and shelves as text</button>
-        <button onClick={copyLink}>Copy a link to them</button>
+        <button onClick={copyText}>Copy the entire config as text</button>
+        <button onClick={copyLink}>Copy a link to it</button>
       </div>
       {said && <p className="hint" role="status">{said}</p>}
       <h4 className="group">Start again</h4>
