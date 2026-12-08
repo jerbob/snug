@@ -30,6 +30,10 @@ body {
 }
 .app { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: minmax(0, 1fr); gap: 16px; height: 100vh; padding: 16px; }
 .stage { min-width: 0; }
+/* The 3D view with no shelves: a short note and a button, in the middle. */
+.no-shelves { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border-radius: 6px; background: var(--panel); color: var(--muted); font-size: 13px; }
+.no-shelves p { margin: 0; }
+.empty-shelves { margin: 0; text-align: center; color: var(--muted); font-size: 13px; }
 .side {
   display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
   background: var(--panel); border-radius: 6px; padding: 18px;

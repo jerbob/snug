@@ -123,6 +123,8 @@ export function App() {
 
   // keep: try the next seeds, and keep the plan on the screen unless one of them scores higher.
   const run = (keep = false) => {
+    // No cubes, nothing to plan.
+    if (!shelf.cubes.length) return
     const prev = keep && result?.key === settingsKey ? result : null
     const first = prev ? seed + PARALLEL : seed
     if (prev) setSeed(first)
@@ -152,6 +154,9 @@ export function App() {
       return w
     })
   }
+
+  // With the last unit removed, a plan in progress has nothing to plan.
+  useEffect(() => { if (!shelf.cubes.length) stop() }, [shelf.cubes.length])
 
   // Plan only when Generate is pressed, and once on the first visit, when there is no plan yet.
   useEffect(() => {
@@ -203,7 +208,7 @@ export function App() {
   const resetAll = () => { keepCurrent('Before the reset'); setConfig(DEFAULT_CONFIG); setT(DEFAULT_TUNING); setEditing(null) }
 
   const s = result?.score
-  const behind = result?.layout.placed.filter((p) => p.z) ?? []
+  const behind = shownLayout?.placed.filter((p) => p.z) ?? []
   // The cube that a score is about: the first cube with that value.
   const cubeWith = (values: Record<string, number> | undefined, v: number | undefined) =>
     Object.entries(values ?? {}).find(([, x]) => x === v)?.[0]
@@ -255,7 +260,13 @@ export function App() {
       <h1 className="sr-only">Snug: board game shelf planner</h1>
       {running && <progress className="progress" value={result?.progress ?? 0} aria-label="Progress" />}
       <div className="stage">
-        {result && (
+        {!shelf.cubes.length && (
+          <div className="no-shelves">
+            <p>No shelves yet.</p>
+            <button className="primary" onClick={() => openEditor('shelves')}>Add a unit…</button>
+          </div>
+        )}
+        {result && shelf.cubes.length > 0 && (
           <View3D shelf={shelf} layout={shownLayout!} rules={rules} gameById={shownGameById} progress={running ? result?.progress ?? 0 : undefined} picked={view.cube} reveal={view.game} peek={hover} peekCube={hoverCube} onPick={(cube, game = null) => setView({ cube, game })}>
             <div className="search">
               {find === null
@@ -348,7 +359,7 @@ export function App() {
         </div>
         {running
           ? <button onClick={stop}>Stop</button>
-          : <button className={`primary ${stale ? 'stale' : ''}`} onClick={() => setRunId((n) => n + 1)}
+          : <button className={`primary ${stale ? 'stale' : ''}`} disabled={!shelf.cubes.length} onClick={() => setRunId((n) => n + 1)}
               title={stale ? 'The settings changed since this plan was made' : undefined}>{stale ? 'Generate a new plan' : 'Generate'}</button>}
         {!running && result?.key === settingsKey && (
           <button onClick={() => { more.current = true; setRunId((n) => n + 1) }} title="Runs the next seeds, and keeps the plan with the higher score">Try {PARALLEL} more seeds</button>

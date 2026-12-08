@@ -24,7 +24,12 @@ export interface Stack {
   floor: number
   /** Set for a stack that hangs on the wall beside another unit. */
   hang?: Hang
+  /** Set for a free stack, at a place of its own: no stand under it, and the other stacks do not move it. */
+  float?: { x: number; y: number }
 }
+
+/** A stack on the floor, with the stand under it when there is one. */
+export const onStand = (st: Stack) => !st.hang && !st.float
 
 /** How far a unit sits to the right of the bottom unit of its stack, in cm: whole or half cubes of the bottom unit. */
 const offset = (u: Unit, bottom: Unit) => (u.shift ?? 0) * (bottom.cube.w + PANEL)
@@ -43,6 +48,7 @@ export function unitBoxes(st: Stack): Map<string, { x: number; y: number; w: num
 
 /**
  * The stacks of units, in stack number order. Stacks on the floor stand side by side, from x = 0.
+ * A free stack goes where it says.
  * A hanging stack goes beside the unit that it hangs on, with its bottom unit against that unit.
  * A hang that points to a missing unit, or that goes round in a loop, is ignored: that stack stands on the floor.
  */
@@ -54,7 +60,8 @@ export function stacks(shelf: Shelf): Stack[] {
     const bottom = units[units.length - 1]
     const min = Math.min(...units.map((u) => offset(u, bottom)))
     const w = Math.max(...units.map((u) => offset(u, bottom) + unitWidth(u))) - min
-    return { units, x: 0, w, min, floor: stand, hang: bottom.hang }
+    const float = bottom.float
+    return float ? { units, x: float.x + min, w, min, floor: float.y, float } : { units, x: 0, w, min, floor: stand, hang: bottom.hang }
   })
   const stackOf = new Map(out.flatMap((st) => st.units.map((u) => [u.id, st] as const)))
   const grounded = (st: Stack, seen = new Set<Stack>()): boolean => {
@@ -66,13 +73,13 @@ export function stacks(shelf: Shelf): Stack[] {
   }
   for (const st of out) if (!grounded(st)) st.hang = undefined
 
-  const ground = out.filter((st) => !st.hang)
+  const ground = out.filter(onStand)
   // From x = 0, so that a change to one stack does not move the stacks to its left.
   let x = 0
   for (const st of ground) { st.x = x; x += st.w + STACK_GAP }
 
   // Place each hanging stack once the unit that it hangs on has its place.
-  const done = new Set(ground)
+  const done = new Set(out.filter((st) => !st.hang))
   for (let left = out.filter((st) => st.hang); left.length; ) {
     left = left.filter((st) => {
       const to = stackOf.get(st.hang!.to)!

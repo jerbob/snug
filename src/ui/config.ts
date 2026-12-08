@@ -15,7 +15,7 @@ const KEY = 'snug-config'
 function load(): Config {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Config | null
-    return saved?.collection && saved?.shelf?.units?.length ? saved : DEFAULT_CONFIG
+    return saved?.collection && Array.isArray(saved?.shelf?.units) ? saved : DEFAULT_CONFIG
   } catch {
     return DEFAULT_CONFIG
   }
