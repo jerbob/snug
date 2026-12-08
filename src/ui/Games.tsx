@@ -6,8 +6,10 @@ import { gameColor } from './geometry'
 import { humanToken } from './turnstile'
 
 /** Edit the games: on the shelves or not, name, box size and color. Edits sit on top of the BGG import. */
-export function Games({ imported, collection, onChange, onClose }: {
+export function Games({ imported, collection, cubes, onChange, onClose }: {
   imported: Game[]; collection: CollectionConfig; onChange: (c: CollectionConfig) => void; onClose: () => void
+  /** The cubes that a game can be pinned to, with their names. */
+  cubes: { id: string; name: string }[]
 }) {
   const [filter, setFilter] = useState('')
   const games = useMemo(() => applyCollection(imported, collection).sort((a, b) => a.name.localeCompare(b.name)), [imported, collection])
@@ -72,9 +74,9 @@ export function Games({ imported, collection, onChange, onClose }: {
         <p className="hint">BGG has no box size for {collection.bgg.missing.join(', ')}. To plan them, click "Add a game" and type the size.</p>
       )}
       <input className="filter" placeholder="Find a game" value={filter} onChange={(e) => setFilter(e.target.value)} />
-      <p className="hint">Sizes are the three sides of the box in cm, in any order. Changes here are kept in this browser. A BGG re-import keeps them.</p>
+      <p className="hint">Sizes are the three sides of the box in cm, in any order. Cube: the planner puts the game only in that cube. Changes here are kept in this browser. A BGG re-import keeps them.</p>
       <table className="grid">
-        <thead><tr><th>Shelf</th><th>Name</th><th>Size (cm)</th><th>Color</th><th /></tr></thead>
+        <thead><tr><th>Shelf</th><th>Name</th><th>Size (cm)</th><th>Color</th><th>Cube</th><th /></tr></thead>
         <tbody>
           {shown.map((g) => (
             <tr key={g.id} className={g.excluded ? 'off' : ''}>
@@ -86,6 +88,12 @@ export function Games({ imported, collection, onChange, onClose }: {
                 ))}
               </td>
               <td><input type="color" aria-label="Color" value={g.color?.startsWith('#') ? g.color : toHex(gameColor(g.id, g.baseId))} onChange={(e) => edit(g.id, { color: e.target.value })} /></td>
+              <td>
+                <select aria-label="Cube" value={cubes.some((c) => c.id === g.cube) ? g.cube : ''} onChange={(e) => edit(g.id, { cube: e.target.value })}>
+                  <option value="">Any cube</option>
+                  {cubes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </td>
               <td>
                 {g.custom ? <button onClick={() => remove(g.id)}>Remove</button>
                   : g.edited ? <button onClick={() => reset(g.id)} title="Back to the BGG values">Undo</button>

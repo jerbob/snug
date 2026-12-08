@@ -15,7 +15,7 @@ describe('plan as text', () => {
 
   it('reads its own output back', () => {
     const shelf = { ...DEFAULT_SHELF, units: [{ ...DEFAULT_SHELF.units[1], id: 'u1' }] }
-    const games = [{ id: '266192', name: 'Wingspan', dims: [29.6, 29.6, 7.1] as [number, number, number] }, { id: 'c', name: 'Oceania', dims: [22, 22, 5] as [number, number, number], baseId: '266192', excluded: true }]
+    const games = [{ id: '266192', name: 'Wingspan', dims: [29.6, 29.6, 7.1] as [number, number, number] }, { id: 'c', name: 'Oceania', dims: [22, 22, 5] as [number, number, number], baseId: '266192', excluded: true, cube: 'u1-r2c1' }]
     const r = readPlan(writePlan(shelf, games), [], DEFAULT_SHELF)
     expect(r.shelf).toEqual(shelf)
     expect(r.collection.added).toEqual([games[0], { ...games[1], id: 'text-2' }])
@@ -24,6 +24,7 @@ describe('plan as text', () => {
   it('refuses text it cannot use, in plain English', () => {
     expect(() => readPlan('hello', [], DEFAULT_SHELF)).toThrow('not a Snug plan')
     expect(() => readPlan('{"snug":1,"games":[{"name":"A","size":[1,2]}]}', [], DEFAULT_SHELF)).toThrow('"size"')
+    expect(() => readPlan('{"snug":1,"games":[{"name":"A","size":[1,2,3],"cube":{"row":9,"col":1}}]}', [], DEFAULT_SHELF)).toThrow('"cube"')
     expect(() => readPlan('{"snug":1,"shelves":[{"rows":0,"cols":2}],"games":[]}', [], DEFAULT_SHELF)).toThrow('rows')
   })
 })

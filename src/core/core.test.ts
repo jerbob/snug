@@ -325,6 +325,16 @@ describe('algorithms on the real collection', () => {
     })
   }
 
+  it('stacks keeps pinned games in their cubes', () => {
+    // The first game in the last cube, and the last 3 games in the first cube.
+    const [first, last] = [shelf.cubes[0].id, shelf.cubes[shelf.cubes.length - 1].id]
+    const pinned = games.map((g, i) => (i === 0 ? { ...g, cube: last } : i >= games.length - 3 ? { ...g, cube: first } : g))
+    const layout = algorithms.stacks.pack({ games: pinned, shelf, rules, seed: 1, iterations: 1000, tidy: 0.03 })
+    expect(validate(layout, shelf, rules)).toEqual([])
+    const cubeOf = new Map(layout.placed.map((p) => [p.gameId, p.cubeId]))
+    for (const g of pinned) if (g.cube) expect(cubeOf.get(g.id)).toBe(g.cube)
+  }, 60000)
+
   it('stacks places every game, some in the back row', () => {
     const layout = algorithms.stacks.pack({ games, shelf, rules, seed: 1, iterations: 1000, tidy: 0.03 })
     expect(validate(layout, shelf, rules)).toEqual([])

@@ -328,7 +328,7 @@ export function App() {
       </aside>
 
       {editing === 'games' && (
-        <Games imported={imported} collection={config.collection} onChange={(collection) => setConfig((c) => ({ ...c, collection }))} onClose={closeEditor} />
+        <Games imported={imported} collection={config.collection} cubes={shelf.cubes.map((c) => ({ id: c.id, name: `${shelf.units.find((u) => u.id === c.unitId)?.name} · ${c.row + 1}, ${c.col + 1}` }))} onChange={(collection) => setConfig((c) => ({ ...c, collection }))} onClose={closeEditor} />
       )}
       {editing === 'help' && <Help onClose={() => setEditing(null)} />}
       {editing === 'saves' && <Saves saves={saves} same={same} onSave={save} onLoad={load} onCopy={copy} onOverwrite={overwrite} onRename={rename} onDelete={remove} onReset={resetAll} onClose={() => setEditing(null)}
