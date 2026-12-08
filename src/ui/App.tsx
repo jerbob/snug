@@ -21,8 +21,17 @@ interface Result {
   seed?: number
 }
 
-/** A slider with its label above it. The track fills up to the thumb. */
-function Slider({ label, value, min = 0, max, step, onChange }: { label: string; value: number; min?: number; max: number; step: number; onChange: (v: number) => void }) {
+/**
+ * A slider with its label above it. The track fills up to the thumb.
+ * When the page loads, the range is set so that the value sits in the middle: min to 2 × value − min, never past
+ * `limit`. A value at min gets `max`. The range stays while you drag, so the next page load centers it again.
+ */
+function Slider({ label, value, min = 0, max: fallback, limit = Infinity, step, onChange }: { label: string; value: number; min?: number; max: number; limit?: number; step: number; onChange: (v: number) => void }) {
+  const span = (v: number) => Math.min(limit, v > min ? 2 * v - min : fallback)
+  const [top, setTop] = useState(() => span(value))
+  // A value from outside (a loaded save, or a reset) that the range cannot show: center on it again.
+  useEffect(() => { if (value > top || value < min) setTop(span(value)) }, [value])
+  const max = Math.max(top, value)
   return (
     <label className="field">
       <span>{label}</span>
@@ -274,8 +283,8 @@ export function App() {
             <Slider label={`One cube front of hidden games costs ${t.hidden}% fill`} value={t.hidden} max={20} step={1} onChange={set('hidden')} />
             <Slider label={t.steps ? `Each step in the side of a pile costs ${t.steps}% fill` : 'Steps in the sides of piles cost nothing'} value={t.steps} max={10} step={0.5} onChange={set('steps')} />
             <h4 className="group">Stability</h4>
-            <Slider label={`A box rests on at least ${t.support}% of its bottom`} value={t.support} min={30} max={100} step={5} onChange={set('support')} />
-            <Slider label={`The boxes under a box are at least ${t.supportWeight}% of its size`} value={t.supportWeight} max={100} step={5} onChange={set('supportWeight')} />
+            <Slider label={`A box rests on at least ${t.support}% of its bottom`} value={t.support} min={30} max={100} limit={100} step={5} onChange={set('support')} />
+            <Slider label={`The boxes under a box are at least ${t.supportWeight}% of its size`} value={t.supportWeight} max={100} limit={100} step={5} onChange={set('supportWeight')} />
           </div>
         </div>
         <h4 className="group">Search</h4>
