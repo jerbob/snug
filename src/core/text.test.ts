@@ -28,3 +28,15 @@ describe('plan as text', () => {
     expect(() => readPlan('{"snug":1,"shelves":[{"rows":0,"cols":2}],"games":[]}', [], DEFAULT_SHELF)).toThrow('rows')
   })
 })
+
+describe('plan in a link', async () => {
+  const { planLink, readLink } = await import('./link')
+  it('reads back what it writes, and hand-written JSON links', async () => {
+    const json = JSON.stringify({ snug: 1, games: Array.from({ length: 50 }, (_, i) => ({ name: `Game ${i} ü`, size: [30, 30, 7] })) })
+    const link = await planLink(json)
+    expect(link.length).toBeLessThan(json.length)
+    expect(await readLink(new URL(link).hash)).toBe(json)
+    expect(await readLink('#plan=' + encodeURIComponent('{"snug":1}'))).toBe('{"snug":1}')
+    expect(await readLink('#main-r1c1')).toBeNull()
+  })
+})

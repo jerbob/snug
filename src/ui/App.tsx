@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { applyCollection, buildShelf, rulesFor } from '../core/data'
 import type { Score } from '../core/rules'
 import type { Layout } from '../core/types'
+import { readLink } from '../core/link'
 import { readPlan, writePlan } from '../core/text'
 import { canonical, type Config, count, DEFAULT_CONFIG, DEFAULT_TUNING, imported, type Save, type Tuning, useConfig, useStored, useTuning } from './config'
 import { Games } from './Games'
@@ -65,6 +66,12 @@ export function App() {
   const workers = useRef<Worker[]>([])
   const [config, setConfig] = useConfig()
   const [editing, setEditing] = useState<'games' | 'shelves' | 'help' | 'saves' | null>(null)
+  // A link with #plan=… opens Saves with that plan in the paste box. Nothing changes until "Use this plan".
+  const [linked, setLinked] = useState<string>()
+  useEffect(() => {
+    readLink(location.hash).then((text) => { if (text) { setLinked(text); setEditing('saves') } }, () => { setLinked(''); setEditing('saves') })
+      .finally(() => { if (location.hash.startsWith('#plan=')) history.replaceState(null, '', location.pathname + location.search) })
+  }, [])
   // The cube open in the 3D view, and a game in it to show, from a link.
   const [view, setView] = useState<{ cube: string | null; game: string | null }>({ cube: null, game: null })
   const showCube = (cube: string) => setView({ cube, game: null })
@@ -331,8 +338,8 @@ export function App() {
         <Games imported={imported} collection={config.collection} cubes={shelf.cubes.map((c) => ({ id: c.id, name: `${shelf.units.find((u) => u.id === c.unitId)?.name} · ${c.row + 1}, ${c.col + 1}` }))} onChange={(collection) => setConfig((c) => ({ ...c, collection }))} onClose={closeEditor} />
       )}
       {editing === 'help' && <Help onClose={() => setEditing(null)} />}
-      {editing === 'saves' && <Saves saves={saves} same={same} onSave={save} onLoad={load} onCopy={copy} onOverwrite={overwrite} onRename={rename} onDelete={remove} onReset={resetAll} onClose={() => setEditing(null)}
-        asText={() => writePlan(config.shelf, all)} onPaste={pastePlan} />}
+      {editing === 'saves' && <Saves saves={saves} same={same} onSave={save} onLoad={load} onCopy={copy} onOverwrite={overwrite} onRename={rename} onDelete={remove} onReset={resetAll} onClose={() => { setEditing(null); setLinked(undefined) }}
+        asText={() => writePlan(config.shelf, all)} onPaste={pastePlan} linked={linked} />}
       {editing === 'shelves' && (
         <Shelves shelf={config.shelf} onChange={(shelf) => setConfig((c) => ({ ...c, shelf }))} onClose={closeEditor} />
       )}

@@ -8,6 +8,14 @@
 2. You write a Snug plan in the format below, as one JSON code block.
 3. The person opens Snug, clicks "Saves", pastes your JSON in "Plan as text", and clicks "Use this plan". Snug then plans where each box goes.
 
+## Links and the MCP server
+
+- A link can carry a plan: https://snug.jerbob.me/#plan= followed by the URL-encoded JSON. Snug opens it in Saves, and the person clicks "Use this plan".
+- If you can use MCP tools, add the MCP server https://snug.jerbob.me/mcp (Streamable HTTP, no sign-in). Its tools:
+  - snug_plan_format: this text.
+  - get_bgg_collection(username): the games that a BoardGameGeek user owns, with box sizes in cm.
+  - make_snug_link(plan): checks a plan and returns a short link to it.
+
 ## The format
 
 ```json

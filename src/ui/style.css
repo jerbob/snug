@@ -279,4 +279,5 @@ button.primary.stale:hover { background: #4ea56b; box-shadow: 0 0 22px rgb(78 16
 @media (max-width: 760px) { .help-dialog .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .help-dialog .search, .help-dialog .compare, .help-dialog .cards { grid-template-columns: 1fr; } .help-dialog .card.wide { flex-direction: column; } }
 .turnstile:empty { display: none; }
+.saves .row { grid-template-columns: 1fr 1fr 1fr; }
 .dialog textarea.paste { width: 100%; box-sizing: border-box; resize: vertical; font-family: ui-monospace, monospace; font-size: 12px; }

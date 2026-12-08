@@ -1,10 +1,12 @@
-// The Cloudflare Worker for snug.jerbob.me. It serves one route, /api/bgg?user=<name>: that user's owned games
-// from BGG, as the same TSV that the built-in collection uses. Everything else is a static file, served before
+// The Cloudflare Worker for snug.jerbob.me. It serves /api/bgg?user=<name>: that user's owned games from BGG, as the
+// same TSV that the built-in collection uses. It also serves /mcp, an MCP server for AI apps (src/mcp.ts). Everything else is a static file, served before
 // the Worker runs (runWorkerFirst in cloudflare.config.ts).
 // The BGG token is the Worker secret BGG_TOKEN. In development, Vite reads it from .env.local.
-// Only Snug's own pages may ask: the browser's Sec-Fetch-Site header, then a Cloudflare Turnstile token that proves
-// a person in a browser (secret TURNSTILE_SECRET). Scripts can fake headers, so the rate limits below stay.
+// Only Snug's own pages may use /api/bgg: the browser's Sec-Fetch-Site header, then a Cloudflare Turnstile token that proves
+// a person in a browser (secret TURNSTILE_SECRET). /mcp is open to AI apps, so the BGG cache and limits below
+// guard both routes.
 import { bggGet, readCollection } from './core/bgg'
+import { mcp } from './mcp'
 
 interface Env {
   BGG_TOKEN: string
@@ -63,49 +65,64 @@ async function human(req: Request, env: Env): Promise<boolean> {
   return !!out.success && (out.hostname === new URL(req.url).hostname || test)
 }
 
-/** The site's BGG budget is used up. */
-class Busy extends Error {}
-
 const json = (body: unknown, status = 200, cache = 'no-store') =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': cache } })
 
+type Ctx = { waitUntil(p: Promise<unknown>): void }
+interface Collection { user: string; tsv: string; missing: string[] }
+/** A message for the person, with the HTTP status that goes with it. */
+class Refused extends Error { constructor(message: string, public status: number) { super(message) } }
+
+/**
+ * One user's owned games from BGG, for /api/bgg and the MCP tool. One BGG import per user per hour, whoever asks:
+ * a cached answer costs nothing. Else the visitor limit and the site's BGG budget apply.
+ */
+async function bggCollection(user: string, req: Request, env: Env, ctx: Ctx): Promise<Collection> {
+  if (!/^[\w .-]{1,40}$/.test(user)) throw new Refused('Type a BGG username.', 400)
+  const cache = (caches as unknown as { default: Cache }).default
+  // BGG usernames ignore case.
+  const key = new Request(`${new URL(req.url).origin}/api/bgg?user=${encodeURIComponent(user.toLowerCase())}`)
+  const hit = await cache.match(key)
+  if (hit) return hit.json()
+  const ip = req.headers.get('cf-connecting-ip') ?? 'unknown'
+  if (!(await env.VISITOR_LIMIT.limit({ key: ip })).success)
+    throw new Refused('Too many BGG lookups from you in the last minute. Wait a minute, then try again.', 429)
+  const budget = env.BGG_BUDGET.get(env.BGG_BUDGET.idFromName('bgg'))
+  const take = async () => {
+    const res = await budget.fetch('https://budget/take')
+    if (res.status === 429) throw new Refused(`Snug has used its BGG budget for this ${await res.text()}. Try again later.`, 429)
+  }
+  try {
+    // ponytail: one Worker request makes one BGG request per 20 games. Very large collections can pass the
+    // Workers limit on requests (50 on the free plan): about 800 games.
+    const games = await readCollection(user, bggGet(env.BGG_TOKEN, take))
+    const sized = games.filter((g) => g.mine ?? g.common)
+    const tsv = ['bgg_id\tname\tsize_in\tbase_id\tversions_with_size\tcolor',
+      ...sized.map((g) => [g.id, g.name, g.mine ?? g.common, g.baseId, g.versions, ''].join('\t'))].join('\n')
+    const body: Collection = { user, tsv, missing: games.filter((g) => !(g.mine ?? g.common)).map((g) => g.name) }
+    ctx.waitUntil(cache.put(key, json(body, 200, 'public, max-age=3600')))
+    return body
+  } catch (e) {
+    throw e instanceof Refused ? e : new Refused(e instanceof Error ? e.message : String(e), 502)
+  }
+}
+
 export default {
-  async fetch(req: Request, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }): Promise<Response> {
+  async fetch(req: Request, env: Env, ctx: Ctx): Promise<Response> {
     const url = new URL(req.url)
     // Google Search Console checks that this file exists, to prove that the site is ours.
     if (url.pathname === `/${GOOGLE}.html`) return new Response(`google-site-verification: ${GOOGLE}.html`, { headers: { 'content-type': 'text/html' } })
+    if (url.pathname === '/mcp') return mcp(req, (user) => bggCollection(user, req, env, ctx))
     if (url.pathname !== '/api/bgg') return json({ error: 'Not found' }, 404)
     const user = url.searchParams.get('user')?.trim() ?? ''
     if (!/^[\w .-]{1,40}$/.test(user)) return json({ error: 'Type a BGG username.' }, 400)
     if (!fromSite(req)) return json({ error: 'Only Snug can use this route.' }, 403)
     if (!(await human(req, env))) return json({ error: 'The check that you are a person failed. Try again.' }, 403)
-
-    // One BGG import per user per hour, whoever asks. BGG usernames ignore case.
-    const cache = (caches as unknown as { default: Cache }).default
-    const key = new Request(`${url.origin}/api/bgg?user=${encodeURIComponent(user.toLowerCase())}`)
-    const hit = await cache.match(key)
-    if (hit) return hit
-    const ip = req.headers.get('cf-connecting-ip') ?? 'unknown'
-    if (!(await env.VISITOR_LIMIT.limit({ key: ip })).success)
-      return json({ error: 'Too many BGG lookups from you in the last minute. Wait a minute, then try again.' }, 429)
-    const budget = env.BGG_BUDGET.get(env.BGG_BUDGET.idFromName('bgg'))
-    const take = async () => {
-      const res = await budget.fetch('https://budget/take')
-      if (res.status === 429) throw new Busy(`Snug has used its BGG budget for this ${await res.text()}. Try again later.`)
-    }
     try {
-      // ponytail: one Worker request makes one BGG request per 20 games. Very large collections can pass the
-      // Workers limit on requests (50 on the free plan): about 800 games.
-      const games = await readCollection(user, bggGet(env.BGG_TOKEN, take))
-      const sized = games.filter((g) => g.mine ?? g.common)
-      const tsv = ['bgg_id\tname\tsize_in\tbase_id\tversions_with_size\tcolor',
-        ...sized.map((g) => [g.id, g.name, g.mine ?? g.common, g.baseId, g.versions, ''].join('\t'))].join('\n')
-      const missing = games.filter((g) => !(g.mine ?? g.common)).map((g) => g.name)
-      const res = json({ user, tsv, missing }, 200, 'public, max-age=3600')
-      ctx.waitUntil(cache.put(key, res.clone()))
-      return res
+      return json(await bggCollection(user, req, env, ctx), 200, 'public, max-age=3600')
     } catch (e) {
-      return json({ error: e instanceof Error ? e.message : String(e) }, e instanceof Busy ? 429 : 502)
+      const r = e as Refused
+      return json({ error: r.message }, r.status ?? 502)
     }
   },
 }

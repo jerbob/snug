@@ -9,7 +9,7 @@ export default defineConfig({
     domains: ['snug.jerbob.me'],
     entrypoint: './src/worker.ts',
     // The Google file goes through the Worker, because the asset server redirects *.html to the name without .html.
-    assets: { runWorkerFirst: ['/api/*', '/google*.html'] },
+    assets: { runWorkerFirst: ['/api/*', '/mcp', '/google*.html'] },
     env: {
       BGG_TOKEN: bindings.secret(),
       // Checks the Turnstile tokens from the Games window.

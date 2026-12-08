@@ -40,7 +40,7 @@ BENCH=1 npx vitest run bench   # compare the algorithms in Node
 
 ## Import a BGG collection
 
-Anyone can read their own collection in the app: open **Games…**, type a BGG username, and click **Read from BGG**. The Worker route `/api/bgg?user=<name>` (`src/worker.ts`) asks BGG with the token and keeps each answer for an hour. Only Snug's own pages can use the route: the Worker checks the browser's `Sec-Fetch-Site` header, and a Cloudflare Turnstile token (`src/ui/turnstile.ts`) that proves a person in a browser. The Turnstile secret is the Worker secret `TURNSTILE_SECRET`. For development, put Cloudflare's test secret `1x0000000000000000000000000000000AA` in `.env.local`. Two limits protect the token: each visitor gets 5 lookups a minute, and the whole site gets 60 requests to BGG an hour and 500 a day (`BUDGET` in `src/worker.ts`). Games with no box size on BGG are listed, so that the user can add them by hand. **Use the default** goes back to the built-in collection.
+Anyone can read their own collection in the app: open **Games…**, type a BGG username, and click **Read from BGG**. The Worker route `/api/bgg?user=<name>` (`src/worker.ts`) asks BGG with the token and keeps each answer for an hour. Only Snug's own pages can use `/api/bgg`: the Worker checks the browser's `Sec-Fetch-Site` header, and a Cloudflare Turnstile token (`src/ui/turnstile.ts`) that proves a person in a browser. The Turnstile secret is the Worker secret `TURNSTILE_SECRET`. For development, put Cloudflare's test secret `1x0000000000000000000000000000000AA` in `.env.local`. Two limits protect the token: each visitor gets 5 lookups a minute, and the whole site gets 60 requests to BGG an hour and 500 a day (`BUDGET` in `src/worker.ts`). Games with no box size on BGG are listed, so that the user can add them by hand. **Use the default** goes back to the built-in collection.
 
 The built-in collection (mine, the default) comes from a file:
 
@@ -61,6 +61,10 @@ Snug is live at https://snug.jerbob.me, as a Cloudflare Worker named `snug`. Clo
 ## Plans as text
 
 In Saves, "Plan as text" reads games and shelves from JSON, and copies the current ones as JSON (`src/core/text.ts`). [public/llms.txt](public/llms.txt) describes the format for AI chat apps, so a person can turn a photo of their shelves into a Snug plan. Change both files together.
+
+A link can carry a plan: `/#plan=` and the JSON, deflated and in base64url, or URL-encoded (`src/core/link.ts`). Saves opens it, and "Copy a link to them" makes one.
+
+`/mcp` is an MCP server for AI apps (`src/mcp.ts`), with no sign-in: `snug_plan_format`, `get_bgg_collection` and `make_snug_link`. Add it in Claude or ChatGPT as a custom connector with the URL `https://snug.jerbob.me/mcp`. Its BGG tool shares the cache, the visitor limit and the site's BGG budget with `/api/bgg`.
 
 ## Saved data
 
