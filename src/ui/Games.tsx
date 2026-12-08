@@ -37,13 +37,14 @@ export function Games({ imported, collection, onChange, onClose }: {
       const res = await fetch(`/api/bgg?user=${encodeURIComponent(bggUser.trim())}`, { headers: { 'x-turnstile': token } })
       const body = await res.json().catch(() => ({ error: `The server answered HTTP ${res.status}.` }))
       if (!res.ok) throw new Error(body.error)
-      onChange({ ...collection, bgg: { user: body.user, tsv: body.tsv, missing: body.missing } })
+      // A pasted plan's games are all in `added`: a BGG import replaces them.
+      onChange({ ...(collection.text ? { edits: {}, added: [] } : collection), bgg: { user: body.user, tsv: body.tsv, missing: body.missing } })
       setStatus('')
     } catch (err) {
       setStatus(err instanceof Error ? err.message : String(err))
     }
   }
-  const useDefault = () => { const { bgg: _, ...rest } = collection; onChange(rest); setBggUser(''); setStatus('') }
+  const useDefault = () => { const { bgg: _, text, ...rest } = collection; onChange(text ? { edits: {}, added: [] } : rest); setBggUser(''); setStatus('') }
   const add = () => {
     const id = `custom-${Date.now()}`
     onChange({ ...collection, added: [...collection.added, { id, name: 'New game', dims: [30, 30, 7] }] })
@@ -60,10 +61,10 @@ export function Games({ imported, collection, onChange, onClose }: {
       </>}
     >
       <form className="bgg-import" onSubmit={readBgg}>
-        <span>{collection.bgg ? `${collection.bgg.user}'s games on BGG` : "jerblob's games (the default)"}</span>
+        <span>{collection.text ? 'Games from a pasted plan' : collection.bgg ? `${collection.bgg.user}'s games on BGG` : "jerblob's games (the default)"}</span>
         <input value={bggUser} onChange={(e) => setBggUser(e.target.value)} placeholder="BGG username" aria-label="BGG username" />
         <button className="primary" disabled={!bggUser.trim()}>Read from BGG</button>
-        {collection.bgg && <button type="button" onClick={useDefault}>Use the default</button>}
+        {(collection.bgg || collection.text) && <button type="button" onClick={useDefault}>Use the default</button>}
       </form>
       <div ref={check} className="turnstile" />
       {status && <p className="hint">{status}</p>}

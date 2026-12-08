@@ -58,6 +58,10 @@ Snug is live at https://snug.jerbob.me, as a Cloudflare Worker named `snug`. Clo
 
 `cloudflare.config.ts` sets the Worker name, the domain, the code and the secret `BGG_TOKEN`. To set the secret, run `npx cf workers secrets update BGG_TOKEN --worker snug --type secret_text --text <token>`. In development, `npm run dev` runs the Worker too, and reads `BGG_TOKEN` from `.env.local`.
 
+## Plans as text
+
+In Saves, "Plan as text" reads games and shelves from JSON, and copies the current ones as JSON (`src/core/text.ts`). [public/llms.txt](public/llms.txt) describes the format for AI chat apps, so a person can turn a photo of their shelves into a Snug plan. Change both files together.
+
 ## Saved data
 
 Saved data lives in each person's browser. If a change alters the shape of saved data, add a migration step in `src/ui/migrate.ts`. [AGENTS.md](AGENTS.md) explains the rule.

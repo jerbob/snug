@@ -7,11 +7,19 @@ import type { Save } from './config'
  * A save changes only on request: Save adds a new one, "Overwrite" replaces one, and Load copies one into the current configuration.
  * The reset asks for a second click.
  */
-export function Saves<R>({ saves, same, onSave, onLoad, onCopy, onOverwrite, onRename, onDelete, onReset, onClose }: {
+export function Saves<R>({ saves, same, onSave, onLoad, onCopy, onOverwrite, onRename, onDelete, onReset, onClose, asText, onPaste }: {
   saves: Save<R>[]; same: (s: Save<R>) => boolean
   onSave: (name: string) => void; onLoad: (s: Save<R>) => void; onCopy: (s: Save<R>) => void; onOverwrite: (s: Save<R>) => void; onRename: (s: Save<R>, name: string) => void; onDelete: (s: Save<R>) => void
   onReset: () => void; onClose: () => void
+  /** The current games and shelves as text. */
+  asText: () => string
+  /** Uses a pasted plan. Returns a message, or throws an Error with one. */
+  onPaste: (text: string) => string
 }) {
+  const [pasted, setPasted] = useState('')
+  const [said, setSaid] = useState('')
+  const paste = () => { try { setSaid(onPaste(pasted)); setPasted('') } catch (e) { setSaid((e as Error).message) } }
+  const copyText = async () => { await navigator.clipboard.writeText(asText()); setSaid('The current games and shelves are copied as text.') }
   const [name, setName] = useState('')
   // The first "Save N" that no save uses yet.
   let n = saves.length + 1
@@ -46,6 +54,17 @@ export function Saves<R>({ saves, same, onSave, onLoad, onCopy, onOverwrite, onR
             </li>
           ))}</ul>
         : <p className="hint">No saves yet.</p>}
+      <h4 className="group">Plan as text</h4>
+      <p className="hint">
+        Give an AI chat app, such as ChatGPT or Claude, a photo or a list of your games, and the link <a href="/llms.txt" target="_blank">snug.jerbob.me/llms.txt</a>.
+        Ask it for a Snug plan, and paste its answer here. Games with no size get the size of a game with the same name in Snug. An unsaved current configuration is kept as a save.
+      </p>
+      <textarea className="paste" value={pasted} onChange={(e) => setPasted(e.target.value)} rows={5} placeholder='{ "snug": 1, "games": [ ... ] }' aria-label="A plan as text" />
+      <div className="row">
+        <button className="primary" onClick={paste} disabled={!pasted.trim()}>Use this plan</button>
+        <button onClick={copyText}>Copy the current games and shelves as text</button>
+      </div>
+      {said && <p className="hint" role="status">{said}</p>}
       <h4 className="group">Start again</h4>
       <button onClick={twice('reset', onReset)}>
         {armed === 'reset' ? 'Click again to clear your game edits, shelves and settings. An unsaved current configuration is kept as a save.' : 'Reset everything to the defaults'}

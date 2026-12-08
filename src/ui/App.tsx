@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { applyCollection, buildShelf, rulesFor } from '../core/data'
 import type { Score } from '../core/rules'
 import type { Layout } from '../core/types'
+import { readPlan, writePlan } from '../core/text'
 import { canonical, type Config, count, DEFAULT_CONFIG, DEFAULT_TUNING, imported, type Save, type Tuning, useConfig, useStored, useTuning } from './config'
 import { Games } from './Games'
 import { Help } from './Help'
@@ -158,7 +159,15 @@ export function App() {
   const rename = (s: Save<Result>, name: string) => setSaves((xs) => xs.map((x) => (x === s ? { ...x, name } : x)))
   const remove = (s: Save<Result>) => setSaves((xs) => xs.filter((x) => x !== s))
   // A current configuration that matches no save is kept as a save first, so a reset loses nothing.
-  const resetAll = () => { if (!saves.some(same)) setSaves((xs) => [snapshot('Before the reset'), ...xs]); setConfig(DEFAULT_CONFIG); setT(DEFAULT_TUNING); setEditing(null) }
+  const keepCurrent = (name: string) => { if (!saves.some(same)) setSaves((xs) => [snapshot(name), ...xs]) }
+  const pastePlan = (text: string) => {
+    const r = readPlan(text, [...all, ...imported], config.shelf)
+    keepCurrent('Before the pasted plan')
+    stop(); setConfig({ shelf: r.shelf, collection: r.collection })
+    return `Snug uses the ${count(r.collection.added.length, 'game')} of the plan. Press Generate to plan them.`
+      + (r.missing.length ? ` These games have no size, so they are left out: ${r.missing.join(', ')}. Add them in the Games window.` : '')
+  }
+  const resetAll = () => { keepCurrent('Before the reset'); setConfig(DEFAULT_CONFIG); setT(DEFAULT_TUNING); setEditing(null) }
 
   const s = result?.score
   const behind = result?.layout.placed.filter((p) => p.z) ?? []
@@ -322,7 +331,8 @@ export function App() {
         <Games imported={imported} collection={config.collection} onChange={(collection) => setConfig((c) => ({ ...c, collection }))} onClose={closeEditor} />
       )}
       {editing === 'help' && <Help onClose={() => setEditing(null)} />}
-      {editing === 'saves' && <Saves saves={saves} same={same} onSave={save} onLoad={load} onCopy={copy} onOverwrite={overwrite} onRename={rename} onDelete={remove} onReset={resetAll} onClose={() => setEditing(null)} />}
+      {editing === 'saves' && <Saves saves={saves} same={same} onSave={save} onLoad={load} onCopy={copy} onOverwrite={overwrite} onRename={rename} onDelete={remove} onReset={resetAll} onClose={() => setEditing(null)}
+        asText={() => writePlan(config.shelf, all)} onPaste={pastePlan} />}
       {editing === 'shelves' && (
         <Shelves shelf={config.shelf} onChange={(shelf) => setConfig((c) => ({ ...c, shelf }))} onClose={closeEditor} />
       )}
