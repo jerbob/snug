@@ -3,12 +3,12 @@
 // ponytail: tools only, no streaming or sessions. Use an MCP library if Snug needs prompts, resources or long tasks.
 import format from '../public/llms.txt?raw'
 import { DEFAULT_SHELF, parseSizes } from './core/data'
-import { cm, type Known, planLink, same } from './core/link'
+import { cm, type Known, type Lookup, planLink, same } from './core/link'
 import { readPlan, type TextPlan } from './core/text'
 import type { Found } from './worker'
 
 /** BGG lookups, with the Worker's cache and limits. */
-export interface Bgg { collection(user: string): Promise<{ tsv: string; missing: string[] }>; sizes(names: string[]): Promise<Found[]>; known(ids: string[]): Promise<Known[]>
+export interface Bgg { collection(user: string): Promise<{ tsv: string; missing: string[] }>; sizes(names: string[]): Promise<Found[]>; known: Lookup
   lookup(names: string[], ids: string[]): Promise<{ found: Record<string, string | null>; things: Known[]; short: boolean }> }
 
 /** Names that find_box_sizes takes at once: each new name costs about 2 requests to BGG. */

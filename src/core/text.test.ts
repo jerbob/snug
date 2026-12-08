@@ -71,38 +71,44 @@ describe('fitting a plan', async () => {
 })
 
 describe('plan in a link', async () => {
-  const { planLink, readLink } = await import('./link')
-  // The game store knows Arcs: its common size, and one edition with another size.
-  const store = [{ id: '359871', name: 'Arcs', common: '8.86x11.42x2.76', editions: [{ id: '77', size: '9.00x12.00x3.00' }] }]
-  const lookup = async (ids: string[]) => store.filter((k) => ids.includes(k.id))
+  const { planLink, readLink, shortPlan, longPlan } = await import('./link')
+  // The game store knows Arcs (code 7): its common size, and one edition with another size.
+  const store = [{ id: '359871', name: 'Arcs', common: '8.86x11.42x2.76', editions: [{ id: '77', size: '9.00x12.00x3.00' }], code: 7 }]
+  const lookup = async (q: { ids?: string[]; codes?: number[] }) => store.filter((k) => q.ids?.includes(k.id) || q.codes?.includes(k.code))
+  const plan = {
+    snug: 1, standHeight: 10, wallGap: 2.6,
+    shelves: [{ name: 'Top, small', rows: 1, cols: 2, cube: [33.5, 37, 42] }, { rows: 4, cols: 2 }],
+    games: [
+      { name: 'Arcs', size: [22.5, 29, 7], bggId: '359871', cube: { shelf: 2, row: 4, col: 1 }, at: { x: 0, y: 0, w: 29, h: 7, d: 22.5 } },
+      { name: 'On top', size: [22.9, 30.5, 7.6], bggId: '359871', cube: { shelf: 2, row: 4, col: 1 }, at: { x: 0, y: 7, w: 30.5, h: 7.6, d: 22.9 }, expands: 'Arcs' },
+      { name: 'Behind', size: [10, 20, 5], cube: { shelf: 2, row: 4, col: 1 }, at: { x: 3.5, y: 0, z: 22.9, w: 5, h: 20, d: 10 } },
+      { name: 'Pile bottom', size: [10, 20, 5], cube: { shelf: 1, row: 1, col: 1 }, pile: 2, level: 1, thin: 'across', long: 'deep' },
+      { name: 'Pile top', size: [10, 20, 5], cube: { shelf: 1, row: 1, col: 1 }, pile: 2, level: 2, thin: 'across', long: 'deep' },
+      { name: 'Own game', size: [30, 30, 7], color: '#11aa33', excluded: true },
+      { name: 'Unknown to the store', size: [10, 15, 3], bggId: '42', expands: 'Not here' },
+    ],
+  }
+  const byName = (p: { games: { name: string }[] }) => Object.fromEntries(p.games.map((g) => [g.name, g]))
 
-  it('reads back what it writes', async () => {
-    const plan = {
-      snug: 1, standHeight: 10, wallGap: 2.6,
-      shelves: [{ name: 'Top, small', rows: 1, cols: 2, cube: [33.5, 37, 42], stack: 0 }, { rows: 4, cols: 2 }],
-      games: [
-        { name: 'Arcs', size: [22.5, 29, 7], bggId: '359871', cube: { shelf: 2, row: 4, col: 1 }, at: { x: 3.5, y: 0, w: 29, h: 7, d: 22.5 } },
-        { name: 'Behind', size: [10, 20, 5], cube: { shelf: 2, row: 4, col: 1 }, at: { x: 0, y: 0, z: 22.5, w: 5, h: 20, d: 10 } },
-        { name: 'In a pile', size: [10, 20, 5], cube: { shelf: 1, row: 1, col: 1 }, pile: 2, level: 3, thin: 'across', long: 'deep' },
-        { name: 'Facing out', size: [10, 20, 5], cube: { shelf: 1, row: 1, col: 1 }, pile: 3, thin: 'deep' },
-        { name: 'Arcs Expansion', size: [22.9, 30.5, 7.6], bggId: '359871', expands: 'Arcs', excluded: true },
-        { name: 'Own game', size: [30, 30, 7], color: '#17282a', cube: { shelf: 1, row: 1, col: 2 } },
-        { name: 'Unknown to the store', size: [10, 15, 3], bggId: '42', expands: 'Not here' },
-      ],
-    }
-    const json = JSON.stringify(plan)
-    const link = await planLink(json, lookup)
-    expect(link).toMatch(/\/#p=/)
-    expect(JSON.parse((await readLink(new URL(link).hash, lookup))!)).toEqual(plan)
+  it('reads back what it writes, in a tiny link', async () => {
+    const link = await planLink(JSON.stringify(plan), lookup)
+    expect(link).toMatch(/\/#z=/)
+    const back = JSON.parse((await readLink(new URL(link).hash, lookup))!)
+    expect(back.shelves).toEqual(plan.shelves)
+    expect([back.standHeight, back.wallGap]).toEqual([10, 2.6])
+    expect(byName(back)).toEqual(byName(plan))
+    expect(link.length).toBeLessThan(260)
   })
 
   it('keeps names and sizes in the link when the store does not answer', async () => {
-    const json = JSON.stringify({ snug: 1, games: [{ name: 'Arcs', size: [22.5, 29, 7], bggId: '359871' }] })
-    const link = await planLink(json, async () => { throw new Error('down') })
-    expect(JSON.parse((await readLink(new URL(link).hash, lookup))!).games).toEqual([{ name: 'Arcs', size: [22.5, 29, 7], bggId: '359871' }])
+    const one = { snug: 1, games: [{ name: 'Arcs', size: [22.5, 29, 7], bggId: '359871' }] }
+    const link = await planLink(JSON.stringify(one), async () => { throw new Error('down') })
+    expect(JSON.parse((await readLink(new URL(link).hash, lookup))!).games).toEqual(one.games)
   })
 
   it('reads older links and hand-written JSON links', async () => {
+    const old = { snug: 1, games: [{ name: 'Arcs', size: [22.5, 29, 7], bggId: '359871', cube: { shelf: 1, row: 1, col: 1 }, pile: 1, level: 1, thin: 'up' }] }
+    expect(JSON.parse(await longPlan(shortPlan(old as never, store), lookup)).games).toEqual(old.games)
     expect(await readLink('#plan=' + encodeURIComponent('{"snug":1}'), lookup)).toBe('{"snug":1}')
     expect(await readLink('#main-r1c1', lookup)).toBeNull()
   })

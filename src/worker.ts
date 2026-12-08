@@ -134,9 +134,23 @@ async function lookup(names: string[], ids: string[], req: Request, env: Env, ct
   return { found, things: things.map((t) => ({ id: t.id, name: t.name, ...(t.common ? { common: t.common } : {}), editions: t.editions.map(({ id, size }) => ({ id, size })) })), short }
 }
 
-/** What D1 knows about these games, for short links. Any age: a link must open for as long as the store has the game. */
-const known = async (env: Env, ids: string[]): Promise<Known[]> =>
-  (await storedThings(env.GAMES, ids)).map((t) => ({ id: t.id, name: t.name, ...(t.common ? { common: t.common } : {}), editions: t.editions.map(({ id, size }) => ({ id, size })) }))
+/**
+ * What D1 knows about these games, by BGG ids or by link codes, for links. Any age: a link must open for as long as
+ * the store has the game. `assign` gives a code to each known game that has none (migrations/0002_codes.sql).
+ */
+async function known(env: Env, q: { ids?: string[]; codes?: number[]; assign?: boolean }): Promise<Known[]> {
+  const db = env.GAMES
+  let ids = q.ids ?? []
+  if (q.codes?.length) ids = (await db.prepare('SELECT game_id FROM codes WHERE n IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(q.codes)).all<{ game_id: string }>()).results.map((r) => r.game_id)
+  if (!ids.length) return []
+  const list = JSON.stringify([...new Set(ids)])
+  if (q.assign) await db.prepare('INSERT OR IGNORE INTO codes (game_id) SELECT id FROM games WHERE id IN (SELECT value FROM json_each(?1))').bind(list).run()
+  const { results } = await db.prepare('SELECT n, game_id FROM codes WHERE game_id IN (SELECT value FROM json_each(?1))').bind(list).all<{ n: number; game_id: string }>()
+  const code = new Map(results.map((r) => [r.game_id, r.n]))
+  return (await storedThings(db, ids)).map((t) => ({
+    id: t.id, name: t.name, ...(t.common ? { common: t.common } : {}), editions: t.editions.map(({ id, size }) => ({ id, size })), ...(code.has(t.id) ? { code: code.get(t.id) } : {}),
+  }))
+}
 
 /**
  * One user's owned games from BGG, for /api/bgg and the MCP tool. One BGG import per user per hour, whoever asks:
@@ -170,14 +184,17 @@ export default {
     const url = new URL(req.url)
     // Google Search Console checks that this file exists, to prove that the site is ours.
     if (url.pathname === `/${GOOGLE}.html`) return new Response(`google-site-verification: ${GOOGLE}.html`, { headers: { 'content-type': 'text/html' } })
-    if (url.pathname === '/mcp') return mcp(req, { collection: (user) => bggCollection(user, req, env, ctx), sizes: (names) => findSizes(names, req, env, ctx), known: (ids) => known(env, ids), lookup: (names, ids) => lookup(names, ids, req, env, ctx) })
-    // Facts that short links leave out: POST { ids: [BGG ids] }. Only D1, never BGG.
+    if (url.pathname === '/mcp') return mcp(req, { collection: (user) => bggCollection(user, req, env, ctx), sizes: (names) => findSizes(names, req, env, ctx), known: (q) => known(env, q), lookup: (names, ids) => lookup(names, ids, req, env, ctx) })
+    // Facts that links leave out: POST { ids: [BGG ids] } or { codes: [link codes] }, and "assign": true to give codes.
+    // Only D1, never BGG.
     if (url.pathname === '/api/games') {
-      if (req.method !== 'POST') return json({ error: 'Send POST { "ids": [...] }.' }, 405)
+      if (req.method !== 'POST') return json({ error: 'Send POST { "ids": [...] } or { "codes": [...] }.' }, 405)
       if (!fromSite(req)) return json({ error: 'Only Snug can use this route.' }, 403)
-      const ids = ((await req.json().catch(() => null)) as { ids?: unknown } | null)?.ids
-      if (!Array.isArray(ids) || ids.length > 2000 || !ids.every((id) => typeof id === 'string' && /^\d{1,9}$/.test(id))) return json({ error: 'Send up to 2000 BGG ids.' }, 400)
-      return json({ games: await known(env, ids) })
+      const q = ((await req.json().catch(() => null)) ?? {}) as { ids?: unknown; codes?: unknown; assign?: unknown }
+      const ids = q.ids ?? [], codes = q.codes ?? []
+      if (!Array.isArray(ids) || !Array.isArray(codes) || ids.length + codes.length > 2000
+        || !ids.every((id) => typeof id === 'string' && /^\d{1,9}$/.test(id)) || !codes.every((n) => Number.isInteger(n) && n > 0)) return json({ error: 'Send up to 2000 BGG ids or codes.' }, 400)
+      return json({ games: await known(env, { ids, codes, assign: q.assign === true }) })
     }
     if (url.pathname !== '/api/bgg') return json({ error: 'Not found' }, 404)
     const user = url.searchParams.get('user')?.trim() ?? ''
