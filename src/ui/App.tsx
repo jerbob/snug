@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { applyCollection, buildShelf, rulesFor } from '../core/data'
-import type { Score } from '../core/rules'
+import { algorithms } from '../core/algorithms'
+import { score, type Score } from '../core/rules'
 import type { Layout } from '../core/types'
 import { readLink } from '../core/link'
 import { readPlan, writePlan } from '../core/text'
@@ -44,6 +45,9 @@ function Slider({ label, value, min = 0, max: fallback, limit = Infinity, step, 
 }
 
 const pct = (v: number) => `${Math.round(v * 100)}%`
+
+/** The score weights from the sliders, as the planner takes them. */
+const weightsOf = (t: Tuning) => ({ worst: t.worst, minShown: t.minShown, few: t.few / 100, hidden: t.hidden / 100, together: t.together / 100, each: t.each / 100, steps: t.steps / 100 })
 
 /** Seeds that run at once, one worker each. The best result wins: seeds differ more than extra steps help. */
 const PARALLEL = Math.max(1, Math.min(4, (navigator.hardwareConcurrency ?? 2) - 1))
@@ -142,7 +146,7 @@ export function App() {
         }
         else setResult({ ...best, progress })
       }
-      w.postMessage({ algo: 'stacks', seed: first + i, iterations, tidy: tidy / 100, weights: { worst: t.worst, minShown: t.minShown, few: t.few / 100, hidden: t.hidden / 100, together: t.together / 100, each: t.each / 100, steps: t.steps / 100 }, games, shelf, rules } satisfies RunRequest)
+      w.postMessage({ algo: 'stacks', seed: first + i, iterations, tidy: tidy / 100, weights: weightsOf(t), games, shelf, rules } satisfies RunRequest)
       return w
     })
   }
@@ -174,9 +178,18 @@ export function App() {
   const pastePlan = (text: string) => {
     const r = readPlan(text, [...all, ...imported], config.shelf)
     keepCurrent('Before the pasted plan')
-    // Plan the new games at once: the old plan's boxes belong to games that are gone.
-    stop(); setConfig({ shelf: r.shelf, collection: r.collection }); setRunId((n) => n + 1)
-    return `Snug uses the ${count(r.collection.added.length, 'game')} of the plan, and is planning them now.`
+    // Show the plan as it is, with no search: each pinned game in its cube, the rest where the first guess puts
+    // them. The old plan's boxes belong to games that are gone. The pins only place the games: the games keep
+    // no pins afterwards, so Generate can move every game.
+    const pinned: Config = { shelf: r.shelf, collection: r.collection }
+    const next: Config = { shelf: r.shelf, collection: { ...r.collection, added: r.collection.added.map(({ cube: _, ...g }) => g) } }
+    const nextGames = applyCollection(imported, pinned.collection).filter((g) => !g.excluded)
+    const nextShelf = buildShelf(next.shelf)
+    const nextRules = { ...rulesFor(next.shelf), minSupport: t.support / 100, minSupportVolume: t.supportWeight / 100 }
+    const layout = algorithms.stacks.pack({ games: nextGames, shelf: nextShelf, rules: nextRules, seed: 1, iterations: 0, tidy: tidy / 100, weights: weightsOf(t) })
+    stop(); setConfig(next)
+    setResult({ layout, score: score(layout, nextShelf, nextGames, tidy / 100, weightsOf(t)), key: canonical({ config: next, tuning: { ...t, seed: 0, iterations: 0 } }) })
+    return `Snug shows the ${count(r.collection.added.length, 'game')} of the plan as they are, each pinned game in its cube. Save it to keep it. Generate moves any game to find a better plan.`
       + (r.missing.length ? ` These games have no size, so they are left out: ${r.missing.join(', ')}. Add them in the Games window.` : '')
   }
   const resetAll = () => { keepCurrent('Before the reset'); setConfig(DEFAULT_CONFIG); setT(DEFAULT_TUNING); setEditing(null) }
