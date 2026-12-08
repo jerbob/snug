@@ -41,7 +41,7 @@ const TOOLS = [
     name: 'make_snug_link',
     title: 'Make a Snug link',
     description: 'Checks a Snug plan and returns a link that opens it in Snug (https://snug.jerbob.me). The plan uses the Snug plan format. In Snug, the person sees where each box goes, and can change the plan.',
-    inputSchema: { type: 'object', properties: { plan: { type: 'object', description: 'The Snug plan, as snug_plan_format describes.' } }, required: ['plan'] },
+    inputSchema: { type: 'object', properties: { plan: { type: 'object', description: 'The Snug plan, as JSON in the Snug plan format.' } }, required: ['plan'] },
     annotations: { title: 'Make a Snug link', readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
 ]
