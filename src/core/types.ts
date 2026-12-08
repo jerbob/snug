@@ -49,6 +49,12 @@ export interface Unit {
    * Only the bottom unit of a stack uses it. rise: cm from the bottom of the unit `to` to the bottom of this unit.
    */
   hang?: Hang
+  /**
+   * The unit is free: off its stand and away from the other units, at a place of its own (on the wall, or on the
+   * floor with no stand). Only the bottom unit of a stack uses it. x: cm from the left end of the shelves to its
+   * left side. y: cm from the floor to its bottom.
+   */
+  float?: { x: number; y: number }
   /** Offset to the right of the bottom unit of the stack, in cubes of the bottom unit, in steps of half a cube. 0 or none: flush left. */
   shift?: number
 }

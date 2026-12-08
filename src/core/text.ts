@@ -39,7 +39,8 @@ export function writePlan(shelf: ShelfConfig, games: (Game & { excluded?: boolea
   const r = (n: number) => Math.round(n * 10) / 10
   const plan: TextPlan = {
     snug: 1,
-    shelves: shelf.units.map((u) => ({ name: u.name, rows: u.rows, cols: u.cols, cube: [u.cube.w, u.cube.h, u.cube.d], stack: u.stack })),
+    // No shelves: left out, so the plan keeps the shelves of whoever reads it.
+    shelves: !shelf.units.length ? undefined : shelf.units.map((u) => ({ name: u.name, rows: u.rows, cols: u.cols, cube: [u.cube.w, u.cube.h, u.cube.d], stack: u.stack })),
     standHeight: shelf.standHeight, wallGap: shelf.wallGap,
     games: games.map((g) => ({
       name: g.name, size: g.dims.map(r) as Dims,

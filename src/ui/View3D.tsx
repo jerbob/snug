@@ -4,7 +4,7 @@ import { type RefObject, type ReactNode, Suspense, useEffect, useMemo, useRef, u
 import { CanvasTexture, Mesh as ThreeMesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, type Group, type Material, type Mesh, type MeshStandardMaterial, type PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { Game, Layout, Placed, Rules, Shelf } from '../core/types'
-import { unitBoxes, cubeOrigins, gameColor, GHOST, isLight, PANEL, stacks } from './geometry'
+import { unitBoxes, cubeOrigins, gameColor, GHOST, isLight, onStand, PANEL, stacks } from './geometry'
 import { Human } from './Human'
 
 interface Props {
@@ -120,7 +120,7 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
         })}</Fade>
 
         {/* A stand under each stack, as wide as its bottom unit: a frame and four legs, in the same grey as the person */}
-        <Fade amount={others}>{stand > 0 && stacks(shelf).filter((st) => !st.hang).map((st, i) => {
+        <Fade amount={others}>{stand > 0 && stacks(shelf).filter(onStand).map((st, i) => {
           const bottom = st.units[st.units.length - 1]
           const standW = bottom.cols * bottom.cube.w + (bottom.cols + 1) * PANEL
           const cx = st.x + st.w / 2, d = bottom.cube.d

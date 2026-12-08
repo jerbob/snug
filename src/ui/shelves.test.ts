@@ -65,3 +65,27 @@ test('a unit moved away and back gives the same settings, so closing the editor 
   const back = place(place(units, 'top', { between: 1 }), 'top', { stack: 0, index: 0, shift: 0 })
   expect(canonical(back)).toBe(canonical(units))
 })
+
+test('a free unit stays where it is dropped, with no stand, and the other stacks do not move it', () => {
+  const units = [u('a', 0), u('b', 1), u('c', 2)]
+  const freed = place(units, 'b', { float: { x: 200, y: 90 } })
+  expect(freed.find((x) => x.id === 'b')!.float).toEqual({ x: 200, y: 90 })
+  const shelf = { ...buildShelf({ units: freed, standHeight: 21, wallGap: 2 }) }
+  const cols = stacks(shelf)
+  const free = cols.find((st) => st.units[0].id === 'b')!
+  expect(unitBoxes(free).get('b')).toMatchObject({ x: 200, y: 90 })
+  // a and c stand side by side on the stand, with no gap where b was.
+  const c = cols.find((st) => st.units[0].id === 'c')!
+  expect(c.floor).toBe(21)
+  expect(c.x).toBeLessThan(100)
+  // On the floor with no stand: y 0.
+  expect(stacks(buildShelf({ units: place(units, 'b', { float: { x: 300, y: 0 } }), standHeight: 21, wallGap: 2 })).find((st) => st.units[0].id === 'b')!.floor).toBe(0)
+  // Moved back into a stack, it stands again.
+  expect(place(freed, 'b', { between: 0 }).find((x) => x.id === 'b')!.float).toBeUndefined()
+})
+
+test('no units: an empty shelf with no stacks and no cubes', () => {
+  const shelf = buildShelf({ units: [], standHeight: 21, wallGap: 2 })
+  expect(shelf.cubes).toEqual([])
+  expect(stacks(shelf)).toEqual([])
+})
