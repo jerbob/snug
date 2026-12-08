@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Snug for AI apps: the MCP connector</title>
+<meta name="description" content="Use Snug, the free board game shelf planner, from Claude and other AI apps: turn a photo of your shelves into a Snug plan." />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<style>
+* { font-weight: normal; box-sizing: border-box; }
+:root { color-scheme: dark; font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; color: #d5dbe3; background: #0a0c0f; }
+body { margin: 0; padding: 32px 16px; }
+main { max-width: 720px; margin: 0 auto; background: #111419; border-radius: 6px; padding: 24px; font-size: 14px; line-height: 1.65; }
+h1 { font-size: 18px; margin: 0 0 4px; } h2 { font-size: 14px; color: #6c7787; margin: 28px 0 6px; }
+p, ul, ol { margin: 0 0 10px; } li { margin-bottom: 6px; }
+a { color: inherit; text-decoration-color: rgb(255 255 255 / 0.3); text-underline-offset: 3px; } a:hover { color: #fff; }
+code { background: #1a1f27; padding: 1px 6px; border-radius: 4px; }
+.muted { color: #6c7787; font-size: 12px; }
+</style>
+</head>
+<body><main>
+<h1>Snug for AI apps</h1>
+<p class="muted">The Snug MCP connector. Free, with no sign-in.</p>
+<p>Snug plans how your board game boxes fit on your shelves, such as IKEA Kallax. With the connector, an AI app such as Claude can turn a photo or a list of your games into a Snug plan, and give you a link that opens it in Snug.</p>
+
+<h2>Add it to Claude</h2>
+<ol>
+<li>On claude.ai, open Customize, then Connectors.</li>
+<li>Click "+ Add", then "Add custom connector".</li>
+<li>Enter the URL <code>https://snug.jerbob.me/mcp</code>. Choose no sign-in.</li>
+<li>In a chat, turn on the Snug connector. It also works in the Claude mobile apps.</li>
+</ol>
+<p>Other AI apps that support remote MCP servers (Streamable HTTP) use the same URL.</p>
+
+<h2>Try it</h2>
+<ul>
+<li>"Here is a photo of my shelves. Make me a Snug link that recreates it."</li>
+<li>"My BGG username is example. Plan my games on a Kallax 2×4 and give me a Snug link."</li>
+<li>"I own Wingspan, Azul, Cascadia and Root. Find their box sizes and make a Snug plan."</li>
+</ul>
+
+<h2>Tools</h2>
+<ul>
+<li><code>snug_plan_format</code>: how to write a Snug plan. The same text is at <a href="/llms.txt">/llms.txt</a>.</li>
+<li><code>find_box_sizes</code>: box sizes in cm for up to 10 game names, from BoardGameGeek. No BGG account needed.</li>
+<li><code>get_bgg_collection</code>: the games that a BoardGameGeek user owns, with box sizes.</li>
+<li><code>make_snug_link</code>: checks a plan and returns a link that opens it in Snug.</li>
+</ul>
+<p>All tools only read. None of them changes anything for you or anyone else. Snug plans where each box goes when you open the link, and you can change the plan there.</p>
+
+<h2>Limits</h2>
+<p>BoardGameGeek lookups share one budget for the whole site, to protect BGG. If it is used up, the tools say so: try again later. Answers are kept for an hour (collections) or a week (box sizes), and those cost nothing.</p>
+
+<h2>Privacy and help</h2>
+<p>See the <a href="/privacy/">privacy page</a>. For help, or to report a problem, open an issue at <a href="https://github.com/jerbob/snug/issues">github.com/jerbob/snug/issues</a>.</p>
+<p><a href="/">Open Snug</a></p>
+</main></body>
+</html>
