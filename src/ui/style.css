@@ -114,6 +114,8 @@ button.unplaced-open:hover { background: #4a222c; color: #ff8a9c; }
 .unplaced-pop h4 { margin: 0 0 10px; font-size: 12px; color: var(--warn); }
 .unplaced-pop ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .unplaced-pop li { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 4px; background: var(--tile); font-size: 12px; line-height: 1.45; }
+/* One line for each name, cut off with "…": the full name shows on hover. */
+.unplaced-pop .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .unplaced-pop .why { color: var(--muted); font-size: 11px; }
 .behind { font-size: 13px; color: var(--muted); }
 /* The two list toggles sit close together, as one group. */
