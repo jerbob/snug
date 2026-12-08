@@ -96,7 +96,9 @@ export function App() {
   const shelf = useMemo(() => buildShelf(config.shelf), [config.shelf])
   const rules = useMemo(() => ({ ...rulesFor(config.shelf), minSupport: t.support / 100, minSupportVolume: t.supportWeight / 100 }), [config.shelf, t.support, t.supportWeight])
 
-  const openEditor = (which: 'games' | 'shelves') => setEditing(which)
+  // The name that the Games window finds when it opens: set by a link to one game, such as a game not placed.
+  const [gamesFind, setGamesFind] = useState('')
+  const openEditor = (which: 'games' | 'shelves', find = '') => { setGamesFind(find); setEditing(which) }
   const closeEditor = () => setEditing(null)
   // The settings that a plan follows. The seed and the steps are left out.
   const settingsKey = canonical({ config, tuning: { ...t, seed: 0, iterations: 0 } })
@@ -313,7 +315,7 @@ export function App() {
                 </button>
                 <div id="unplaced" popover="auto" className="unplaced-pop">
                   <h4>{count(result.layout.unplaced.length, 'game')} did not fit</h4>
-                  <ul>{result.layout.unplaced.map((u) => <li key={u.gameId}><span className="name">{shownGameById.get(u.gameId)?.name}</span><span className="why">{u.reason}</span></li>)}</ul>
+                  <ul>{result.layout.unplaced.map((u) => <li key={u.gameId}><a className="link name" href="#" title={`${shownGameById.get(u.gameId)?.name}: open it in Games`} onClick={(e) => { e.preventDefault(); openEditor('games', shownGameById.get(u.gameId)?.name ?? '') }}>{shownGameById.get(u.gameId)?.name}</a><span className="why">{u.reason}</span></li>)}</ul>
                 </div>
               </>}
               </div>
@@ -391,7 +393,7 @@ export function App() {
       </aside>
 
       {editing === 'games' && (
-        <Games imported={imported} collection={config.collection} cubes={shelf.cubes.map((c) => ({ id: c.id, name: `${shelf.units.find((u) => u.id === c.unitId)?.name} · ${c.row + 1}, ${c.col + 1}` }))} onChange={(collection) => setConfig((c) => ({ ...c, collection }))} onClose={closeEditor} />
+        <Games imported={imported} collection={config.collection} cubes={shelf.cubes.map((c) => ({ id: c.id, name: `${shelf.units.find((u) => u.id === c.unitId)?.name} · ${c.row + 1}, ${c.col + 1}` }))} onChange={(collection) => setConfig((c) => ({ ...c, collection }))} onClose={closeEditor} find={gamesFind} />
       )}
       {editing === 'help' && <Help onClose={() => setEditing(null)} />}
       {editing === 'agent' && <Agent onClose={() => setEditing(null)} />}

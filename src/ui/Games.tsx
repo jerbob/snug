@@ -6,12 +6,14 @@ import { gameColor } from './geometry'
 import { humanToken } from './turnstile'
 
 /** Edit the games: on the shelves or not, name, box size and color. Edits sit on top of the BGG import. */
-export function Games({ imported, collection, cubes, onChange, onClose }: {
+export function Games({ imported, collection, cubes, onChange, onClose, find = '' }: {
   imported: Game[]; collection: CollectionConfig; onChange: (c: CollectionConfig) => void; onClose: () => void
+  /** A name to find when the window opens: a link to one game shows just that game. */
+  find?: string
   /** The cubes that a game can be pinned to, with their names. */
   cubes: { id: string; name: string }[]
 }) {
-  const [filter, setFilter] = useState('')
+  const [filter, setFilter] = useState(find)
   const games = useMemo(() => applyCollection(imported, collection).sort((a, b) => a.name.localeCompare(b.name)), [imported, collection])
   const shown = games.filter((g) => g.name.toLowerCase().includes(filter.toLowerCase()))
   const onShelf = games.filter((g) => !g.excluded).length
