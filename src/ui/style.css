@@ -281,3 +281,58 @@ button.primary.stale:hover { background: #4ea56b; box-shadow: 0 0 22px rgb(78 16
 .turnstile:empty { display: none; }
 .saves .row { grid-template-columns: 1fr 1fr 1fr; }
 .dialog textarea.paste { width: 100%; box-sizing: border-box; resize: vertical; font-family: ui-monospace, monospace; font-size: 12px; }
+
+/* Phones. The baseline is a Pixel 7 Pro: 412 × 892 CSS pixels. */
+@media (max-width: 600px) {
+  .app { padding: 8px; gap: 8px; }
+  /* svh: the address bar showing or hiding does not resize the view. */
+  .stage { height: 62svh; }
+  .side { padding: 14px; }
+  .view3d .stats { right: 8px; top: 8px; padding: 8px 10px; gap: 2px 10px; font-size: 11px; }
+  .view3d .hover { left: 8px; right: 8px; bottom: 8px; padding: 8px 10px; font-size: 11px; }
+  .view3d .search { left: 8px; top: 8px; width: calc(100% - 16px); }
+  .view3d .back { left: 8px; top: 8px; }
+
+  /* Windows fill the screen. */
+  .dialog, .dialog.narrow, .dialog.saves, .dialog.shelves, .dialog.help-dialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+  .dialog .body { padding: 12px; flex: 1; }
+  .dialog header, .dialog footer { padding: 10px 12px; }
+  .dialog footer { flex-wrap: wrap; }
+
+  /* More options: a sheet at the bottom of the screen, not beside the side panel. */
+  .more-pop { position: fixed; inset: auto 0 0 0; width: auto; max-height: 80dvh; overflow: auto; border-radius: 6px 6px 0 0; }
+
+  /* Games: each game is a card. Name on top, then the size, then color, cube and the BGG link. */
+  .grid thead { display: none; }
+  .grid tbody { display: flex; flex-direction: column; gap: 6px; }
+  .grid tr { display: grid; grid-template-columns: auto 44px 1fr auto; grid-template-areas: 'on name name name' '. dims dims dims' '. color cube link'; gap: 6px 8px; align-items: center; padding: 8px; border-radius: 4px; background: rgb(255 255 255 / 0.03); }
+  .grid tbody tr:nth-child(odd) td { background: none; }
+  .grid td { padding: 0; min-width: 0; }
+  .grid td:nth-child(1) { grid-area: on; } .grid td:nth-child(2) { grid-area: name; } .grid td:nth-child(3) { grid-area: dims; }
+  .grid td:nth-child(4) { grid-area: color; } .grid td:nth-child(5) { grid-area: cube; } .grid td:nth-child(6) { grid-area: link; }
+  .grid td.dims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .grid .name { min-width: 0; }
+  .grid .dims input, .grid input.name, .grid select { width: 100%; margin: 0; }
+  .grid input[type='color'] { width: 44px; height: 40px; }
+
+  /* Saves: the name and the date on one line, the four buttons under them. */
+  .save-list li { grid-template-columns: repeat(4, 1fr); }
+  .save-list li > .name, .save-list li > .rename { grid-column: 1 / -1; }
+  .save-list li > .when { grid-column: 1 / -1; margin-top: -6px; }
+  .save-list.current { grid-template-columns: 1fr auto; }
+  .save-list.current .name { grid-column: 1 / -1; }
+  .saves .row { grid-template-columns: 1fr; }
+  .bgg-import { grid-auto-flow: row; grid-template-columns: 1fr auto; }
+  .bgg-import > span { grid-column: 1 / -1; }
+}
+
+/* Fingers: bigger slider thumbs, and buttons and fields at least 40 px tall. */
+@media (pointer: coarse) {
+  .field input[type='range'] { height: 6px; margin: 14px 0; }
+  .field input[type='range']::-webkit-slider-thumb { width: 24px; height: 24px; }
+  .field input[type='range']::-moz-range-thumb { width: 24px; height: 24px; }
+  button, input:not([type='checkbox'], [type='range'], [type='color']), select { min-height: 40px; }
+  input[type='checkbox'] { width: 20px; height: 20px; }
+  .top .help { width: 36px; height: 36px; min-height: 36px; }
+  .view3d .search-open { width: 40px; height: 40px; }
+}
