@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { planLink } from '../core/link'
 import { Dialog } from './Dialog'
 import type { Save } from './config'
 
@@ -7,19 +8,22 @@ import type { Save } from './config'
  * A save changes only on request: Save adds a new one, "Overwrite" replaces one, and Load copies one into the current configuration.
  * The reset asks for a second click.
  */
-export function Saves<R>({ saves, same, onSave, onLoad, onCopy, onOverwrite, onRename, onDelete, onReset, onClose, asText, onPaste }: {
+export function Saves<R>({ saves, same, onSave, onLoad, onCopy, onOverwrite, onRename, onDelete, onReset, onClose, asText, onPaste, linked }: {
   saves: Save<R>[]; same: (s: Save<R>) => boolean
   onSave: (name: string) => void; onLoad: (s: Save<R>) => void; onCopy: (s: Save<R>) => void; onOverwrite: (s: Save<R>) => void; onRename: (s: Save<R>, name: string) => void; onDelete: (s: Save<R>) => void
   onReset: () => void; onClose: () => void
   /** The current games and shelves as text. */
   asText: () => string
+  /** A plan that a link brought, to show in the paste box. '': the link was damaged. */
+  linked?: string
   /** Uses a pasted plan. Returns a message, or throws an Error with one. */
   onPaste: (text: string) => string
 }) {
-  const [pasted, setPasted] = useState('')
-  const [said, setSaid] = useState('')
+  const [pasted, setPasted] = useState(linked ?? '')
+  const [said, setSaid] = useState(linked ? 'A link brought this plan. Click "Use this plan" to use it.' : linked === '' ? 'The plan in the link is damaged. Ask for the link again.' : '')
   const paste = () => { try { setSaid(onPaste(pasted)); setPasted('') } catch (e) { setSaid((e as Error).message) } }
   const copyText = async () => { await navigator.clipboard.writeText(asText()); setSaid('The current games and shelves are copied as text.') }
+  const copyLink = async () => { await navigator.clipboard.writeText(await planLink(asText(), location.origin)); setSaid('A link to the current games and shelves is copied. Whoever opens it can use them.') }
   const [name, setName] = useState('')
   // The first "Save N" that no save uses yet.
   let n = saves.length + 1
@@ -63,6 +67,7 @@ export function Saves<R>({ saves, same, onSave, onLoad, onCopy, onOverwrite, onR
       <div className="row">
         <button className="primary" onClick={paste} disabled={!pasted.trim()}>Use this plan</button>
         <button onClick={copyText}>Copy the current games and shelves as text</button>
+        <button onClick={copyLink}>Copy a link to them</button>
       </div>
       {said && <p className="hint" role="status">{said}</p>}
       <h4 className="group">Start again</h4>
