@@ -57,6 +57,10 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
     : lit ? layout.placed.filter((p) => p.cubeId !== lit).map((p) => p.gameId) : [])
   // Opacity of the other boxes: 1, fading to SEE_THROUGH while a game is shown.
   const veil = useRef(1)
+  // A phone or tablet: the hint talks about taps and pinches.
+  const touch = useMemo(() => matchMedia('(pointer: coarse)').matches, [])
+  // A phone: no person for scale, so the shelf gets the whole width.
+  const phone = useMemo(() => matchMedia('(max-width: 600px)').matches, [])
   // Hidden things do not react to the pointer.
   const live = (cubeId: string) => !focus || cubeId === focus
   // A click opens the cube. A drag (to turn the view) is not a click.
@@ -80,6 +84,7 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
         <ambientLight intensity={1.2} />
         <directionalLight position={[60, 200, 150]} intensity={1.6} />
         <OrbitControls target={[mid + 25, top / 2, -depth / 2]} makeDefault />
+        <FitNarrow w={phone ? width + 20 : width + 100} h={top + 20} x={phone ? mid : undefined} />
         <color attach="background" args={['#07090c']} />
         <Dither />
         <FadeDriver amount={others} to={focus ? 0 : 1} />
@@ -93,7 +98,7 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
         </mesh>
 
         {/* A person for scale, beside the shelf */}
-        <Fade amount={others}><Suspense fallback={null}><Human position={[maxX + 45, 0, -depth / 2]} /></Suspense></Fade>
+        {!phone && <Fade amount={others}><Suspense fallback={null}><Human position={[maxX + 45, 0, -depth / 2]} /></Suspense></Fade>}
 
         {/* Two wall brackets under each hanging stack: an arm under the unit, and a plate down the wall */}
         <Fade amount={others}>{stacks(shelf).filter((st) => st.hang).map((st, i) => {
@@ -176,9 +181,45 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
       </Canvas>
       {children}
       {focus && <button className="back" onClick={() => onPick(null)}>← Whole shelf</button>}
-      <div className="hover">{hover ?? (focus ? 'Drag to turn. Scroll to zoom. Escape goes back to the whole shelf.' : 'Drag to turn. Scroll to zoom. Point at a box for its name. Click a cube to look inside it.')}</div>
+      <div className="hover">{hover ?? (touch
+        ? (focus ? 'Drag to turn. Pinch to zoom. Tap a box for its name.' : 'Drag to turn. Pinch to zoom. Tap a cube to look inside it.')
+        : (focus ? 'Drag to turn. Scroll to zoom. Escape goes back to the whole shelf.' : 'Drag to turn. Scroll to zoom. Point at a box for its name. Click a cube to look inside it.'))}</div>
     </div>
   )
+}
+
+/**
+ * On a tall, narrow screen (a phone), moves the start camera back until the shelf and the person fit across,
+ * centers it on x (the shelf, when the person is hidden), and lifts the view a little, so the scores box at the top right covers less of the shelf.
+ * Runs once: after that, the view is the visitor's.
+ */
+function FitNarrow({ w, h, x }: { w: number; h: number; x?: number }) {
+  const camera = useThree((s) => s.camera) as PerspectiveCamera
+  const controls = useThree((s) => s.controls) as OrbitControlsImpl | null
+  const size = useThree((s) => s.size)
+  // The start view, and whether the visitor moved the view. The fit runs again on each resize until they do.
+  const start = useRef<{ position: Vector3; target: Vector3 } | null>(null)
+  const moved = useRef(false)
+  useEffect(() => {
+    if (!controls) return
+    const onStart = () => { moved.current = true }
+    controls.addEventListener('start', onStart)
+    return () => controls.removeEventListener('start', onStart)
+  }, [controls])
+  useEffect(() => {
+    if (!controls || moved.current) return
+    start.current ??= { position: camera.position.clone(), target: controls.target.clone() }
+    const aspect = size.width / size.height
+    if (aspect >= 1) return
+    const v = Math.tan((camera.fov * Math.PI) / 360)
+    // 1.35: room for the scores box above the shelf and the hint below it.
+    const need = Math.max(h / 2 / v, w / 2 / (v * aspect)) * 1.35
+    const away = start.current.position.clone().sub(start.current.target)
+    controls.target.copy(start.current.target).add(new Vector3(x === undefined ? 0 : x - start.current.target.x, h * 0.08, 0))
+    camera.position.copy(controls.target).add(away.setLength(Math.max(need, away.length())))
+    controls.update()
+  }, [controls, size.width, size.height])
+  return null
 }
 
 /**
