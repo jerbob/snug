@@ -24,17 +24,17 @@ code { background: #1a1f27; padding: 1px 6px; border-radius: 4px; }
 
 <h2>In your browser</h2>
 <p>Your games, shelves, settings, plans and saves stay in your browser (local storage). They do not leave your device unless you send them, for example by copying a link.</p>
-<p>A Snug link holds its plan after the <code>#</code> in the address. Browsers never send that part to a server, so Snug does not see or store the plans in links.</p>
+<p>A Snug link holds its plan after the <code>#</code> in the address. Browsers never send that part to a server, so Snug does not see or store the plans in links. To open a short link, your browser asks Snug's server for the names and box sizes of the BGG ids in it. Snug does not keep these requests.</p>
 
 <h2>BoardGameGeek imports</h2>
-<p>When you read a collection from BoardGameGeek (BGG), Snug's server asks BGG for that username's owned games. It keeps the answer for one hour, so that it does not ask BGG twice. Box sizes looked up by game name are kept for one week. Snug keeps nothing else about the person who asked.</p>
+<p>When you read a collection from BoardGameGeek (BGG), Snug's server asks BGG for that username's owned games. It keeps the answer for one hour, so that it does not ask BGG twice. Snug also keeps public facts about the games that BGG sent: names, BGG ids, editions and box sizes, and which game each searched name found. These facts are the same for everyone and say nothing about who asked. Snug keeps nothing else about the person who asked.</p>
 <p>The import uses Cloudflare Turnstile to check that a person asks. Cloudflare's <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Turnstile privacy policy</a> covers that check.</p>
 
 <h2>Limits</h2>
 <p>To protect BGG, Snug limits how many lookups one IP address can make in a minute. Cloudflare counts this in memory. Snug does not store IP addresses.</p>
 
 <h2>AI apps (the MCP connector)</h2>
-<p>AI apps such as Claude can use Snug's tools at <code>https://snug.jerbob.me/mcp</code>. The tools receive only what the AI app sends: a BGG username, game names, or a plan. Snug answers and keeps nothing, except the BGG answers above for one hour or one week. The AI app's own privacy policy covers what it does with your chat.</p>
+<p>AI apps such as Claude can use Snug's tools at <code>https://snug.jerbob.me/mcp</code>. The tools receive only what the AI app sends: a BGG username, game names, or a plan. Snug answers and keeps nothing, except the BGG answers and game facts above. The AI app's own privacy policy covers what it does with your chat.</p>
 
 <h2>Hosting</h2>
 <p>Cloudflare hosts Snug. Like any web host, Cloudflare handles the requests that reach the site. See the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>.</p>

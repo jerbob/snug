@@ -47,7 +47,7 @@ const size3 = (xml: string) => {
 }
 
 /** The user's owned games, with their box sizes. A game with no size on BGG has neither mine nor common. */
-export async function readCollection(user: string, get: (path: string) => Promise<string>): Promise<BggGame[]> {
+export async function readCollection(user: string, get: (path: string) => Promise<string>, load?: Load): Promise<BggGame[]> {
   const collection = await get(`/collection?username=${encodeURIComponent(user)}&own=1&version=1`)
   // An unknown user: <errors><error><message>Invalid username specified</message></error></errors>
   const error = collection.match(/<error>\s*<message>([^<]*)/)?.[1]
@@ -60,43 +60,74 @@ export async function readCollection(user: string, get: (path: string) => Promis
   // Two copies of one game are one row: the shelves plan one box per game.
   // ponytail: add a copies column if anyone keeps two boxes of the same game.
   for (let i = owned.length - 1; i >= 0; i--) if (owned.findIndex((g) => g.id === owned[i].id) < i) owned.splice(i, 1)
-  return readThings(owned, get)
+  return readThings(owned, get, load)
 }
 
-/** Box sizes and base games of these BGG games. An expansion's base game is one of these games, or ''. */
-export async function readThings(owned: { id: string; name: string; mine?: string }[], get: (path: string) => Promise<string>): Promise<BggGame[]> {
-  const ownedIds = new Set(owned.map((g) => g.id))
-  const games: BggGame[] = []
-  // BGG answers at most 20 games per request.
-  for (let i = 0; i < owned.length; i += 20) {
+/** A BGG edition (BGG calls it a version) that has a box size. */
+export interface Edition { id: string; name: string; size: string }
+
+/** A game's facts on BGG: the same for every user, so the Worker keeps them in D1 (src/games.ts). */
+export interface Thing {
+  id: string
+  /** The primary name on BGG. */
+  name: string
+  /** The most common box size among the editions, in inches. */
+  common?: string
+  /** Editions with a size / all editions, for example "3/7". */
+  versions: string
+  /** The games that this game expands. */
+  bases: string[]
+  editions: Edition[]
+  thumb?: string
+}
+
+/** Games' facts from BGG, 20 games per request. */
+export async function fetchThings(ids: string[], get: (path: string) => Promise<string>): Promise<Thing[]> {
+  const things: Thing[] = []
+  for (let i = 0; i < ids.length; i += 20) {
     if (i > 0) await sleep(1000)
-    const batch = owned.slice(i, i + 20)
-    const xml = await get(`/thing?id=${batch.map((g) => g.id).join(',')}&versions=1`)
+    const xml = await get(`/thing?id=${ids.slice(i, i + 20).join(',')}&versions=1`)
     for (const thing of blocks(xml, /<item type="boardgame(?:expansion)?"/, '</versions>')) {
       const id = thing.match(/^\s*id="(\d+)"/)![1]
-      const game = batch.find((g) => g.id === id)
-      if (!game) continue
-      // Base game: an inbound expansion link from an owned game.
-      const baseId = [...thing.matchAll(/<link type="boardgameexpansion" id="(\d+)"[^>]*inbound="true"/g)]
-        .map((m) => m[1]).find((b) => ownedIds.has(b))
-        // Fallback: the owned game whose name starts this name, for example a base game that BGG links to an older edition.
-        ?? owned.filter((g) => g.id !== id && game.name.startsWith(g.name + ' ')).sort((x, y) => y.name.length - x.name.length)[0]?.id
-        ?? ''
-      const sizes = blocks(thing, /<item type="boardgameversion"/, '</item>').map(size3).filter((s) => s !== undefined)
+      const v = thing.indexOf('<versions>')
+      const head = v < 0 ? thing : thing.slice(0, v)
+      const all = blocks(thing, /<item type="boardgameversion"/, '</item>')
+      const editions = all.map((x) => ({ id: x.match(/^\s*id="(\d+)"/)?.[1] ?? '', name: unescape(attr(x, 'name') ?? ''), size: size3(x) ?? '' })).filter((e) => e.id && e.size)
       const counts = new Map<string, number>()
-      for (const s of sizes) counts.set(s, (counts.get(s) ?? 0) + 1)
-      const thumb = thing.match(/<thumbnail>([^<]*)<\/thumbnail>/)?.[1]
-      games.push({
-        id, name: game.name, mine: game.mine, baseId,
+      for (const e of editions) counts.set(e.size, (counts.get(e.size) ?? 0) + 1)
+      const thumb = head.match(/<thumbnail>([^<]*)<\/thumbnail>/)?.[1]
+      things.push({
+        id, name: unescape(head.match(/<name type="primary"[^>]*value="([^"]*)"/)?.[1] ?? id),
         common: [...counts].sort((a, b) => b[1] - a[1])[0]?.[0],
-        versions: `${sizes.length}/${(thing.match(/<item type="boardgameversion"/g) ?? []).length}`,
-        ...(thumb ? { thumb: unescape(thumb.trim()) } : {}),
+        versions: `${editions.length}/${all.length}`,
+        // Base games: inbound expansion links.
+        bases: [...head.matchAll(/<link type="boardgameexpansion" id="(\d+)"[^>]*inbound="true"/g)].map((m) => m[1]),
+        editions, ...(thumb ? { thumb: unescape(thumb.trim()) } : {}),
       })
     }
   }
-  return games
+  return things
 }
 
+type Load = (ids: string[]) => Promise<Thing[]>
+
+/**
+ * Box sizes and base games of these BGG games. An expansion's base game is one of these games, or ''.
+ * `load` reads the games' facts: from BGG, or from the Worker's D1 store.
+ */
+export async function readThings(owned: { id: string; name: string; mine?: string }[], get: (path: string) => Promise<string>, load: Load = (ids) => fetchThings(ids, get)): Promise<BggGame[]> {
+  const ownedIds = new Set(owned.map((g) => g.id))
+  const things = new Map((await load(owned.map((g) => g.id))).map((t) => [t.id, t]))
+  return owned.flatMap((game) => {
+    const t = things.get(game.id)
+    if (!t) return []
+    const baseId = t.bases.find((b) => ownedIds.has(b))
+      // Fallback: the owned game whose name starts this name, for example a base game that BGG links to an older edition.
+      ?? owned.filter((g) => g.id !== game.id && game.name.startsWith(g.name + ' ')).sort((x, y) => y.name.length - x.name.length)[0]?.id
+      ?? ''
+    return [{ id: game.id, name: game.name, mine: game.mine, baseId, common: t.common, versions: t.versions, ...(t.thumb ? { thumb: t.thumb } : {}) }]
+  })
+}
 /**
  * The BGG game with this name: an exact match of the name first, else the closest name that contains it.
  * ponytail: among games with the same exact name (remakes, editions), the one with the lowest id. Add the year if that picks wrong.

@@ -3,7 +3,7 @@ import { applyCollection, buildShelf, rulesFor } from '../core/data'
 import { algorithms } from '../core/algorithms'
 import { score, type Score } from '../core/rules'
 import type { Layout } from '../core/types'
-import { readLink } from '../core/link'
+import { readLink, siteLookup } from '../core/link'
 import { readPlan, writePlan } from '../core/text'
 import { canonical, type Config, count, DEFAULT_CONFIG, DEFAULT_TUNING, imported, type Save, type Tuning, useConfig, useStored, useTuning } from './config'
 import { Games } from './Games'
@@ -74,8 +74,8 @@ export function App() {
   const [linked, setLinked] = useState<string>()
   // Also when a link opens in a tab that already shows Snug: then only the hash changes.
   useEffect(() => {
-    const open = () => readLink(location.hash).then((text) => { if (text) { setLinked(text); setEditing('saves') } }, () => { setLinked(''); setEditing('saves') })
-      .finally(() => { if (location.hash.startsWith('#plan=')) history.replaceState(null, '', location.pathname + location.search) })
+    const open = () => readLink(location.hash, siteLookup).then((text) => { if (text) { setLinked(text); setEditing('saves') } }, () => { setLinked(''); setEditing('saves') })
+      .finally(() => { if (/^#(plan|p)=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search) })
     open()
     addEventListener('hashchange', open)
     return () => removeEventListener('hashchange', open)
