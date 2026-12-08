@@ -2,10 +2,14 @@
 // from BGG, as the same TSV that the built-in collection uses. Everything else is a static file, served before
 // the Worker runs (runWorkerFirst in cloudflare.config.ts).
 // The BGG token is the Worker secret BGG_TOKEN. In development, Vite reads it from .env.local.
+// Only Snug's own pages may ask: the browser's Sec-Fetch-Site header, then a Cloudflare Turnstile token that proves
+// a person in a browser (secret TURNSTILE_SECRET). Scripts can fake headers, so the rate limits below stay.
 import { bggGet, readCollection } from './core/bgg'
 
 interface Env {
   BGG_TOKEN: string
+  /** Checks Turnstile tokens. In development, .env.local holds Cloudflare's test secret, which passes every token. */
+  TURNSTILE_SECRET: string
   /** At most VISITOR_LIMIT lookups a minute from one visitor (IP address), in each Cloudflare location. */
   VISITOR_LIMIT: { limit(o: { key: string }): Promise<{ success: boolean }> }
   /** The one BggBudget object: a strict limit on requests to BGG for the whole site. */
@@ -35,6 +39,30 @@ export class BggBudget {
 
 const GOOGLE = 'googledf72502e776b8fbe'
 
+/** The request comes from a page on this site. Browsers set these headers, so other websites cannot fake them. */
+function fromSite(req: Request): boolean {
+  const site = req.headers.get('sec-fetch-site')
+  if (site) return site === 'same-origin'
+  // Older browsers send no Sec-Fetch-Site: check the page that asked instead.
+  const from = req.headers.get('origin') ?? req.headers.get('referer')
+  try { return !!from && new URL(from).host === new URL(req.url).host } catch { return false }
+}
+
+/** Cloudflare confirms that the Turnstile token is new and was made on this site. */
+async function human(req: Request, env: Env): Promise<boolean> {
+  const token = req.headers.get('x-turnstile')
+  if (!token) return false
+  const form = new FormData()
+  form.append('secret', env.TURNSTILE_SECRET)
+  form.append('response', token)
+  form.append('remoteip', req.headers.get('cf-connecting-ip') ?? '')
+  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form })
+  const out = (await res.json().catch(() => ({}))) as { success?: boolean; hostname?: string }
+  // Cloudflare's test secret (development only) answers for "example.com".
+  const test = env.TURNSTILE_SECRET.startsWith('1x0000000000000000000000000000000')
+  return !!out.success && (out.hostname === new URL(req.url).hostname || test)
+}
+
 /** The site's BGG budget is used up. */
 class Busy extends Error {}
 
@@ -49,6 +77,8 @@ export default {
     if (url.pathname !== '/api/bgg') return json({ error: 'Not found' }, 404)
     const user = url.searchParams.get('user')?.trim() ?? ''
     if (!/^[\w .-]{1,40}$/.test(user)) return json({ error: 'Type a BGG username.' }, 400)
+    if (!fromSite(req)) return json({ error: 'Only Snug can use this route.' }, 403)
+    if (!(await human(req, env))) return json({ error: 'The check that you are a person failed. Try again.' }, 403)
 
     // One BGG import per user per hour, whoever asks. BGG usernames ignore case.
     const cache = (caches as unknown as { default: Cache }).default

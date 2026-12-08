@@ -12,6 +12,8 @@ export default defineConfig({
     assets: { runWorkerFirst: ['/api/*', '/google*.html'] },
     env: {
       BGG_TOKEN: bindings.secret(),
+      // Checks the Turnstile tokens from the Games window.
+      TURNSTILE_SECRET: bindings.secret(),
       // BGG lookups per visitor: 5 a minute. Answers from the cache do not count.
       VISITOR_LIMIT: bindings.rateLimit({ namespace: '1001', simple: { limit: 5, period: 60 } }),
       // Requests to BGG for the whole site: see BUDGET in src/worker.ts.

@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { applyCollection, type CollectionConfig, type GameEdit } from '../core/data'
 import type { Dims, Game } from '../core/types'
 import { Dialog, Num } from './Dialog'
 import { gameColor } from './geometry'
+import { humanToken } from './turnstile'
 
 /** Edit the games: on the shelves or not, name, box size and color. Edits sit on top of the BGG import. */
 export function Games({ imported, collection, onChange, onClose }: {
@@ -26,11 +27,14 @@ export function Games({ imported, collection, onChange, onClose }: {
   // Reads a user's owned games from BGG through the Worker. Edits and added games stay.
   const [bggUser, setBggUser] = useState(collection.bgg?.user ?? '')
   const [status, setStatus] = useState('')
+  // Where the Turnstile check box appears, if Cloudflare asks for one.
+  const check = useRef<HTMLDivElement>(null)
   const readBgg = async (e: React.FormEvent) => {
     e.preventDefault()
     setStatus('Reading the collection from BGG. A large collection can take a minute.')
     try {
-      const res = await fetch(`/api/bgg?user=${encodeURIComponent(bggUser.trim())}`)
+      const token = await humanToken(check.current!)
+      const res = await fetch(`/api/bgg?user=${encodeURIComponent(bggUser.trim())}`, { headers: { 'x-turnstile': token } })
       const body = await res.json().catch(() => ({ error: `The server answered HTTP ${res.status}.` }))
       if (!res.ok) throw new Error(body.error)
       onChange({ ...collection, bgg: { user: body.user, tsv: body.tsv, missing: body.missing } })
@@ -61,6 +65,7 @@ export function Games({ imported, collection, onChange, onClose }: {
         <button className="primary" disabled={!bggUser.trim()}>Read from BGG</button>
         {collection.bgg && <button type="button" onClick={useDefault}>Use the default</button>}
       </form>
+      <div ref={check} className="turnstile" />
       {status && <p className="hint">{status}</p>}
       {collection.bgg && collection.bgg.missing.length > 0 && (
         <p className="hint">BGG has no box size for {collection.bgg.missing.join(', ')}. To plan them, click "Add a game" and type the size.</p>
