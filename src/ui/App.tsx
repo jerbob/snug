@@ -36,6 +36,8 @@ const pct = (v: number) => `${Math.round(v * 100)}%`
 
 /** Seeds that run at once, one worker each. The best result wins: seeds differ more than extra steps help. */
 const PARALLEL = Math.max(1, Math.min(4, (navigator.hardwareConcurrency ?? 2) - 1))
+/** Seeds that Try more seeds runs, PARALLEL at a time. */
+const MORE = 10
 
 /** The shelf on the left. All settings and results on the right. */
 export function App() {
@@ -97,31 +99,38 @@ export function App() {
   // keep: try the next seeds, and keep the plan on the screen unless one of them scores higher.
   const run = (keep = false) => {
     const prev = keep && result?.key === settingsKey ? result : null
-    const first = prev ? seed + PARALLEL : seed
+    // Try more seeds starts MORE seeds on, so it never repeats a seed of the last run.
+    const first = prev ? seed + MORE : seed
     if (prev) setSeed(first)
+    const count = prev ? MORE : PARALLEL
     stop()
     setRunning(true)
     setOutcome(null)
     const start = performance.now()
     const key = settingsKey
-    const done = Array<number>(PARALLEL).fill(0)
+    const done = Array<number>(count).fill(0)
     let best: Result | null = prev
-    let left = PARALLEL
-    workers.current = done.map((_, i) => {
+    let next = 0, left = count
+    const request = (i: number): RunRequest => ({ algo: 'stacks', seed: first + i, iterations, tidy: tidy / 100, weights: { worst: t.worst, minShown: t.minShown, few: t.few / 100, hidden: t.hidden / 100, together: t.together / 100, each: t.each / 100, steps: t.steps / 100 }, games, shelf, rules })
+    // Up to PARALLEL workers. Each one takes the next seed when its search ends.
+    workers.current = Array.from({ length: Math.min(PARALLEL, count) }, () => {
       const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+      let i = next++
       w.onmessage = ({ data }: MessageEvent<RunMessage>) => {
         done[i] = data.type === 'progress' ? data.done / data.total : 1
         if (!best || data.score.value > best.score.value) best = { layout: data.layout, score: data.score, seed: first + i }
-        const progress = done.reduce((a, b) => a + b) / PARALLEL
+        const progress = done.reduce((a, b) => a + b) / count
         if (data.type === 'done' && --left === 0) {
           const better = best !== prev
           setResult({ ...best, ms: better ? performance.now() - start : prev?.ms, key })
-          if (prev) setOutcome(better ? `Seed ${best.seed} found a better plan: a score of ${best.score.value.toFixed(3)} against ${prev.score.value.toFixed(3)}.` : `Seeds ${first} to ${first + PARALLEL - 1} found no better plan, so the plan stays.`)
+          if (prev) setOutcome(better ? `Seed ${best.seed} found a better plan: a score of ${best.score.value.toFixed(3)} against ${prev.score.value.toFixed(3)}.` : `Seeds ${first} to ${first + count - 1} found no better plan, so the plan stays.`)
           stop()
+          return
         }
-        else setResult({ ...best, progress })
+        if (data.type === 'done' && next < count) { i = next++; w.postMessage(request(i)) }
+        setResult({ ...best, progress })
       }
-      w.postMessage({ algo: 'stacks', seed: first + i, iterations, tidy: tidy / 100, weights: { worst: t.worst, minShown: t.minShown, few: t.few / 100, hidden: t.hidden / 100, together: t.together / 100, each: t.each / 100, steps: t.steps / 100 }, games, shelf, rules } satisfies RunRequest)
+      w.postMessage(request(i))
       return w
     })
   }
@@ -288,7 +297,7 @@ export function App() {
           : <button className={`primary ${stale ? 'stale' : ''}`} onClick={() => setRunId((n) => n + 1)}
               title={stale ? 'The settings changed since this plan was made' : undefined}>{stale ? 'Generate a new plan' : 'Generate'}</button>}
         {!running && result?.key === settingsKey && (
-          <button onClick={() => { more.current = true; setRunId((n) => n + 1) }} title="Runs the next seeds, and keeps the plan with the higher score">Try {PARALLEL} more seeds</button>
+          <button onClick={() => { more.current = true; setRunId((n) => n + 1) }} title="Runs the next seeds, and keeps the plan with the higher score">Try {MORE} more seeds</button>
         )}
         {outcome && <p className="hint">{outcome}</p>}
         <button onClick={() => setT(DEFAULT_TUNING)}>Reset all settings to the defaults</button>
