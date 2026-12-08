@@ -117,6 +117,23 @@ async function findSizes(names: string[], req: Request, env: Env, ctx: Ctx): Pro
   }
 }
 
+/**
+ * Facts for a plan's games, for make_snug_link: the BGG id of each name, and the facts of each id. From D1, else
+ * BGG. When the BGG budget or the visitor limit runs out, the rest is what D1 already has.
+ */
+async function lookup(names: string[], ids: string[], req: Request, env: Env, ctx: Ctx): Promise<{ found: Record<string, string | null>; things: Known[]; short: boolean }> {
+  const get = bggAccess(req, env)
+  const found: Record<string, string | null> = {}
+  let short = false
+  for (const n of names) {
+    try { found[n.toLowerCase()] = await findGame(env.GAMES, n, get, ctx) } catch { short = true; break }
+  }
+  const all = [...new Set([...ids, ...Object.values(found).filter((id): id is string => !!id)])]
+  let things
+  try { things = await thingLoader(env.GAMES, get, ctx)(all) } catch { short = true; things = await storedThings(env.GAMES, all) }
+  return { found, things: things.map((t) => ({ id: t.id, name: t.name, ...(t.common ? { common: t.common } : {}), editions: t.editions.map(({ id, size }) => ({ id, size })) })), short }
+}
+
 /** What D1 knows about these games, for short links. Any age: a link must open for as long as the store has the game. */
 const known = async (env: Env, ids: string[]): Promise<Known[]> =>
   (await storedThings(env.GAMES, ids)).map((t) => ({ id: t.id, name: t.name, ...(t.common ? { common: t.common } : {}), editions: t.editions.map(({ id, size }) => ({ id, size })) }))
@@ -153,7 +170,7 @@ export default {
     const url = new URL(req.url)
     // Google Search Console checks that this file exists, to prove that the site is ours.
     if (url.pathname === `/${GOOGLE}.html`) return new Response(`google-site-verification: ${GOOGLE}.html`, { headers: { 'content-type': 'text/html' } })
-    if (url.pathname === '/mcp') return mcp(req, { collection: (user) => bggCollection(user, req, env, ctx), sizes: (names) => findSizes(names, req, env, ctx), known: (ids) => known(env, ids) })
+    if (url.pathname === '/mcp') return mcp(req, { collection: (user) => bggCollection(user, req, env, ctx), sizes: (names) => findSizes(names, req, env, ctx), known: (ids) => known(env, ids), lookup: (names, ids) => lookup(names, ids, req, env, ctx) })
     // Facts that short links leave out: POST { ids: [BGG ids] }. Only D1, never BGG.
     if (url.pathname === '/api/games') {
       if (req.method !== 'POST') return json({ error: 'Send POST { "ids": [...] }.' }, 405)

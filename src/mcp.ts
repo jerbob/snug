@@ -3,15 +3,18 @@
 // ponytail: tools only, no streaming or sessions. Use an MCP library if Snug needs prompts, resources or long tasks.
 import format from '../public/llms.txt?raw'
 import { DEFAULT_SHELF, parseSizes } from './core/data'
-import { type Known, planLink } from './core/link'
+import { cm, type Known, planLink, same } from './core/link'
 import { readPlan, type TextPlan } from './core/text'
 import type { Found } from './worker'
 
 /** BGG lookups, with the Worker's cache and limits. */
-export interface Bgg { collection(user: string): Promise<{ tsv: string; missing: string[] }>; sizes(names: string[]): Promise<Found[]>; known(ids: string[]): Promise<Known[]> }
+export interface Bgg { collection(user: string): Promise<{ tsv: string; missing: string[] }>; sizes(names: string[]): Promise<Found[]>; known(ids: string[]): Promise<Known[]>
+  lookup(names: string[], ids: string[]): Promise<{ found: Record<string, string | null>; things: Known[]; short: boolean }> }
 
 /** Names that find_box_sizes takes at once: each new name costs about 2 requests to BGG. */
 const MAX_NAMES = 10
+/** Games that make_snug_link looks up on BGG in one call. */
+const MAX_LOOKUP = 150
 
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05']
 
@@ -40,7 +43,7 @@ const TOOLS = [
   {
     name: 'make_snug_link',
     title: 'Make a Snug link',
-    description: 'Checks a Snug plan and returns a link that opens it in Snug (https://snug.jerbob.me). The plan uses the Snug plan format. In Snug, the person sees where each box goes, and can change the plan.',
+    description: 'Checks a Snug plan and returns a link that opens it in Snug (https://snug.jerbob.me). The plan uses the Snug plan format. Snug finds each game on BoardGameGeek by its bggId or name, and uses the box size from BGG. In Snug, the person sees where each box goes, and can change the plan.',
     inputSchema: { type: 'object', properties: { plan: { type: 'object', description: 'The Snug plan, as JSON in the Snug plan format.' } }, required: ['plan'] },
     annotations: { title: 'Make a Snug link', readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
@@ -70,11 +73,33 @@ async function call(name: string, args: Record<string, unknown>, bgg: Bgg) {
     }))))
   }
   if (name === 'make_snug_link') {
-    const plan = JSON.stringify(args.plan as TextPlan)
-    if (!plan || plan.length > 300_000) return text('The plan is missing or too large.', true)
+    const raw = typeof args.plan === 'string' ? args.plan : JSON.stringify(args.plan ?? '')
+    if (raw.length > 300_000) return text('The plan is too large.', true)
+    let p: TextPlan
+    try { p = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)) } catch { return text('The plan must be JSON in the Snug plan format.', true) }
+    if (!p || !Array.isArray(p.games)) return text('The plan has no "games" list.', true)
+    // The name stays as on the box: BGG's primary name can be another language (Mysterium is "Tajemnicze Domostwo").
+    // Sizes from BGG: a size read from a photo is a guess. A given size stays only when it is one of the game's BGG editions.
+    const games = p.games.filter((g) => g && typeof g.name === 'string' && g.name.trim())
+    const ask = games.filter((g) => !(typeof g.bggId === 'string' && /^\d{1,9}$/.test(g.bggId))).slice(0, MAX_LOOKUP)
+    const { found, things, short } = await bgg.lookup([...new Set(ask.map((g) => g.name.trim()))], games.map((g) => g.bggId).filter((id): id is string => typeof id === 'string' && /^\d{1,9}$/.test(id)))
+    const fact = new Map(things.map((k) => [k.id, k]))
+    for (const g of games) {
+      const id = (typeof g.bggId === 'string' ? g.bggId : undefined) ?? found[g.name.trim().toLowerCase()] ?? undefined
+      const k = id ? fact.get(id) : undefined
+      if (!k) continue
+      g.bggId = k.id
+      const kept = g.size && k.editions.some((e) => same(g.size!, cm(e.size)))
+      if (!kept && k.common) g.size = cm(k.common)
+    }
+    const plan = JSON.stringify(p)
+    const noSize = games.filter((g) => !g.size).map((g) => g.name)
     // Games with no size are fine: Snug matches them by name in the person's browser.
     try { readPlan(plan, [], DEFAULT_SHELF) } catch (e) { if (!/no game with a box size/.test((e as Error).message)) return text((e as Error).message, true) }
-    return text(`Open this link to see the plan in Snug: ${await planLink(plan, bgg.known)}`)
+    return text(`Open this link to see the plan in Snug: ${await planLink(plan, bgg.known)}`
+      + `\nBGG gave box sizes for ${games.length - noSize.length} of ${games.length} games.`
+      + (noSize.length ? ` No size for: ${noSize.join('; ')}. Snug leaves these out unless the person has them in Snug already. Check the names, or give measured sizes in cm, and make the link again.` : '')
+      + (short ? ' Snug reached its BGG lookup limit, so some games were not looked up. Try again in an hour.' : ''))
   }
   throw new Error(`There is no tool "${name}".`)
 }
@@ -96,7 +121,7 @@ export async function mcp(req: Request, bgg: Bgg): Promise<Response> {
         protocolVersion: VERSIONS.includes(asked) ? asked : VERSIONS[0],
         capabilities: { tools: {} },
         serverInfo: { name: 'snug', title: 'Snug: board game shelf planner', version: '1.0.0', websiteUrl: 'https://snug.jerbob.me/connector/' },
-        instructions: 'Snug plans board game shelves. To turn a photo or list of games into a plan: read snug_plan_format, get box sizes with get_bgg_collection if the person has a BGG username, else with find_box_sizes, then call make_snug_link and give the person the link. From a photo of shelves, give every game its cube, pile and level, and upright: true for each box that stands on its edge, so that the plan matches the photo.',
+        instructions: 'Snug plans board game shelves. To turn a photo or list of games into a plan: read snug_plan_format, write the plan with the full name of each game as it is on the box (or its bggId), then call make_snug_link and give the person the link. Leave out box sizes: make_snug_link finds each game on BGG and uses its size. From a photo of shelves, give every game on the shelves its cube, pile and level, and upright: true for each box that stands on its edge, so that the plan matches the photo. Give games that are in the photo but not on the shelves \"excluded\": true.',
       })
     }
     case 'ping': return ok({})
