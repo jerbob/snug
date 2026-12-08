@@ -33,7 +33,8 @@ Setup and examples: https://snug.jerbob.me/connector/ . Privacy: https://snug.je
   "games": [
     { "name": "Wingspan", "size": [29.6, 29.6, 7.1] },
     { "name": "Wingspan: Oceania Expansion", "size": [22.2, 22.2, 5.1], "expands": "Wingspan" },
-    { "name": "Azul", "cube": { "shelf": 2, "row": 1, "col": 2 } }
+    { "name": "Azul", "cube": { "shelf": 2, "row": 1, "col": 2 }, "pile": 1, "level": 1 },
+    { "name": "Sky Team", "cube": { "shelf": 2, "row": 1, "col": 2 }, "pile": 2, "upright": true }
   ]
 }
 ```
@@ -48,6 +49,8 @@ Rules:
 - "color" (optional) is the main color of the box as "#rrggbb". Snug uses it to draw the box.
 - "excluded": true (optional) keeps a game in the list but off the shelves.
 - "cube" (optional) is the cube that the game is in now: { "shelf": 2, "row": 1, "col": 2 }. "shelf" is the place of the unit in "shelves" (1 is the first, the default). "row" counts from the top and "col" from the left, both from 1. Snug shows the plan with each game in its cube, so the person can save their shelves as they are. After that, Snug may move any game when it searches for a better plan. To recreate shelves from a photo, give every game that you can see the cube it is in.
+- "pile", "level" and "upright" (optional, with "cube") say where the game is in its cube. A cube holds piles side by side. "pile" counts from the left wall, from 1. "level" counts from the bottom of the pile, from 1: the box at the bottom is 1. "upright": true means that the box stands on its edge like a book, with its thin side to the front. Without it, the box lies flat with its longest side to the front. Snug puts the boxes where you say, so the plan looks like the photo. To recreate shelves from a photo, give every game its pile and level.
+- "at" (optional, with "cube") is the exact place of the box in cm: { "x": from the left wall, "y": from the floor of the cube, "z": from the front (only for a box behind other boxes), "w": across, "h": up, "d": deep }. Snug writes "at" when it copies a plan. Use "pile" and "level" instead when you work from a photo.
 - "shelves" (optional) lists the shelving units. Leave it out to keep the person's current shelves.
   - "rows" and "cols" are the number of cubes, from 1 to 10. A "Kallax 2×4" has 2 columns and 4 rows.
   - "cube" (optional) is the inside size of one cube, [width, height, depth] in cm. The default is a Kallax cube, [33.5, 33.5, 39].
