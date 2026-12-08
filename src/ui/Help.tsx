@@ -126,7 +126,7 @@ export function Help({ onClose }: { onClose: () => void }) {
             Boxes go flush against their neighbors. Free space goes to the wall, not into narrow gaps between boxes.
           </Card>
           <Card title="Families touch" art={<Cube boxes={[[0, 36, 26, 16, C.e], [26, 36, 26, 16, '#a77a83'], [0, 24, 26, 12, C.a], [26, 26, 26, 10, '#c0959d']]} label="one family, side by side" />}>
-            An expansion moves next to its base game or another expansion of the same game, when the shelf stays stable.
+            An expansion moves next to its base game or another expansion of the same game, when the shelf stays stable. Then the boxes above line up again on their new base.
           </Card>
         </div>
         <p className="note">The search scores each layout after these touches, so it plans for how the shelf will look.</p>

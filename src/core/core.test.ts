@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { applyCollection, buildShelf, DEFAULT_SHELF, KALLAX, MY_RULES, myShelf, parseSizes } from './data'
+import { applyCollection, buildShelf, DEFAULT_SHELF, KALLAX, MY_RULES, myShelf, parseSizes, rulesFor } from './data'
 import { shortOutside } from './pack'
 import { algorithms } from './algorithms'
 import { checkBox, EACH_SHOWN, pileSteps, FEW_COST, gapCorners, HIDDEN_COST, orientations, score, validate } from './rules'
@@ -350,4 +350,20 @@ it('pileSteps counts the sides of a pile where the boxes on top stop short', () 
   // Two boxes side by side on one box, flush with both of its sides: no steps. Less than 1 cm short: no step.
   expect(pileSteps([box(0, 0, 30, 5), box(0, 5, 12, 8), box(12, 5, 18, 3)])).toBe(0)
   expect(pileSteps([box(0, 0, 30, 5), box(0.5, 5, 29, 5)])).toBe(0)
+})
+
+it('lines a pile up on its new base after "families touch" restacks it', () => {
+  // A Kallax 1×2, left cube: the inner side is on the right. The Collector's Box stands on the right.
+  // More Cards Box 1 (an expansion of Poetry for Neanderthals) starts on top, apart from its base game.
+  const cfg = { overflowCubeId: 'main-r4c2', standHeight: 0, wallGap: 2.6, units: [{ cols: 2, cube: { d: 39, h: 33.5, w: 33.5 }, id: 'top', name: 'Kallax 1×2', rows: 1, stack: 0 }] }
+  const shelf = buildShelf(cfg), rules = { ...rulesFor(cfg), minSupport: 0.7, minSupportVolume: 0.3 }
+  const B = [['collector', 21.7906, 0, 11.7094, 33.2994, 36.6014], ['parks', 0.3022, 0, 21.4884, 5.9944, 21.4884], ['poetry', 1.5976, 5.9944, 20.193, 8.001, 13.0048],
+    ['scout', 1.5976, 13.9954, 11.0998, 3.7084, 6.604], ['rafter', 1.5976, 17.7038, 10.922, 6.35, 3.302], ['more', 1.5976, 24.0538, 17.4752, 7.366, 6.35]] as const
+  const placed = B.map(([gameId, x, y, w, h, d]) => ({ gameId, cubeId: shelf.cubes[0].id, x, y, w, h, d }))
+  const games = B.map(([id]) => ({ id, name: id, dims: [1, 1, 1] as [number, number, number], baseId: id === 'more' ? 'poetry' : undefined }))
+  const out = shortOutside({ placed, unplaced: [] }, shelf, rules, games).placed
+  const at = (id: string) => out.find((p) => p.gameId === id)!
+  expect(at('more').y).toBeCloseTo(at('poetry').y + at('poetry').h) // the family touches
+  // Every box in the pile ends flush against The Collector's Box, on the inner side.
+  for (const id of ['parks', 'poetry', 'more', 'scout', 'rafter']) expect(at(id).x + at(id).w).toBeCloseTo(at('collector').x, 1)
 })

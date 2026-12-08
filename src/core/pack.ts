@@ -90,13 +90,25 @@ export function shortOutside(layout: Layout, shelf: Shelf, rules: Rules, games?:
     const restsOn = () => new Map(front.map((b) => [b.gameId, b.y <= 1e-6 ? [null as string | null] : supporters(b, front, rules).map((s) => s.gameId)]))
     let on = restsOn()
     const carries = (id: string) => [...on.values()].some((ss) => ss.includes(id))
-    // Bases: the floor (null), then every box that carries something, from the bottom up.
-    for (const baseId of [null, ...[...front].sort((a, b) => a.y - b.y).map((p) => p.gameId)]) {
-      if (baseId !== null && !carries(baseId)) continue
-      const next = reorderPiles(baseId, front, on, cube, side, rules, family)
-      if (next) { front = next; on = restsOn() }
+    // Bases: the floor (null), then every box that carries something, from the bottom up. A pass can move a box that
+    // a lower base already judged: a top box that slides flush can close a slot. So pass again until nothing moves.
+    const line = () => {
+      for (let pass = 0, moved = true; moved && pass < 4; pass++) {
+        moved = false
+        for (const baseId of [null, ...[...front].sort((a, b) => a.y - b.y).map((p) => p.gameId)]) {
+          if (baseId !== null && !carries(baseId)) continue
+          const next = reorderPiles(baseId, front, on, cube, side, rules, family)
+          if (next) { front = next; on = restsOn(); moved = true }
+        }
+      }
     }
-    if (family) front = familiesTogether(front, on, family, cube, rules)
+    line()
+    if (family) {
+      // Restacking a family keeps each box's left and right position: line the piles up again on their new bases.
+      const before = front
+      front = familiesTogether(front, on, family, cube, rules)
+      if (front !== before) { on = restsOn(); line() }
+    }
     if (arranged.size > 20000) arranged.clear()
     arranged.set(key, front)
     put(front)
