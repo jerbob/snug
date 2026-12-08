@@ -13,7 +13,8 @@
 - A link can carry a plan: https://snug.jerbob.me/#plan= followed by the URL-encoded JSON. Snug opens it in Saves, and the person clicks "Use this plan".
 - If you can use MCP tools, add the MCP server https://snug.jerbob.me/mcp (Streamable HTTP, no sign-in). Its tools:
   - snug_plan_format: this text.
-  - get_bgg_collection(username): the games that a BoardGameGeek user owns, with box sizes in cm.
+  - find_box_sizes(names): box sizes in cm for up to 10 game names, from BoardGameGeek. No BGG account needed.
+  - get_bgg_collection(username): the games that a BoardGameGeek user owns, with box sizes in cm. Only for people with a BGG account.
   - make_snug_link(plan): checks a plan and returns a short link to it.
 
 ## The format
@@ -38,7 +39,7 @@ Rules:
 
 - "snug" is always 1.
 - "games" is required. Each game needs a "name".
-- "size" is the three sides of the box in centimeters, in any order. If you do not know the size, leave "size" out: Snug uses the size of a game with the same name that the person already has in Snug (for example, from their BoardGameGeek import). Do not guess sizes. A game with no size and no match is left out, and Snug lists it.
+- "size" is the three sides of the box in centimeters, in any order. If you do not know the size, leave "size" out: Snug uses the size of a game with the same name that the person already has in Snug (for example, from their BoardGameGeek import). Do not guess sizes. If you have the MCP tools, get sizes with find_box_sizes. If no source has a size, ask the person to measure the box, or leave "size" out: a game with no size and no match is left out, and Snug lists it.
 - "expands" (optional) is the exact "name" of the base game in the same list. Snug tries to put expansions in the same cube as their base game.
 - "bggId" (optional) is the BoardGameGeek id of the game, as a string, such as "266192".
 - "color" (optional) is the main color of the box as "#rrggbb". Snug uses it to draw the box.
