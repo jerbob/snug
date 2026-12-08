@@ -34,7 +34,8 @@ const num = (s: string | undefined) => (s ? +s : undefined)
  * - name and size: empty when the store gives them.
  * - expands: "@n" for the nth game (from 0), else the base game's name.
  * - flags: "x" when left out, then the colour (#rrggbb).
- * - place: the turn of the box (0-5, see TURNS in text.ts), then x,y and z in cm. Or "p" pile "." level, and "u" when upright.
+ * - place: the turn of the box (0-5, see TURNS in text.ts), then x,y and z in cm. Or "p" pile "." level, then the
+ *   first letter of `thin` and "l" with the first letter of `long`, when the plan gives them.
  * Fields are split by tabs. Empty fields at the end of a line are left out.
  */
 export function shortPlan(p: TextPlan, known: Known[]): string {
@@ -52,7 +53,7 @@ export function shortPlan(p: TextPlan, known: Known[]): string {
     const base = g.expands === undefined ? '' : index.has(g.expands.toLowerCase()) ? `@${index.get(g.expands.toLowerCase())}` : clean(g.expands)
     const cube = g.cube ? [g.cube.shelf ?? 1, g.cube.row, g.cube.col].map((n) => n.toString(36)).join('') : ''
     const place = g.at && g.size ? `${turnOf(g.size, g.at)}${[g.at.x, g.at.y, ...(g.at.z ? [g.at.z] : [])].join(',')}`
-      : g.pile ? `p${g.pile}.${g.level ?? ''}${g.upright ? 'u' : ''}` : ''
+      : g.pile ? `p${g.pile}.${g.level ?? ''}${(g.thin ?? (g.upright ? 'across' : ''))[0] ?? ''}${g.long ? 'l' + g.long[0] : ''}` : ''
     return [ref, cube, k?.name === g.name ? '' : clean(g.name), size, base, (g.excluded ? 'x' : '') + (g.color ?? ''), place].join('\t').replace(/\t+$/, '')
   })
   return [head, ...lines].join('\n')
@@ -71,7 +72,8 @@ export async function longPlan(text: string, lookup: Lookup): Promise<string> {
     const inches = edition ? k?.editions.find((e) => e.id === edition)?.size : k?.common
     const [shelf, row, col] = [...cube].map((c) => parseInt(c, 36))
     const dims = size ? size.split(',').map(Number) as Dims : inches ? cm(inches) : undefined
-    const pile = place.match(/^p(\d+)\.(\d*)(u?)$/)
+    const pile = place.match(/^p(\d+)\.(\d*)([uad]?)(?:l([uad]))?$/)
+    const way = (c?: string) => ({ u: 'up', a: 'across', d: 'deep' } as const)[c as 'u']
     const [x, y, z] = place.slice(1).split(',').map(Number)
     return {
       name: name || k?.name || `BGG game ${id}`,
@@ -80,7 +82,7 @@ export async function longPlan(text: string, lookup: Lookup): Promise<string> {
       ...(cube ? { cube: { shelf, row, col } } : {}),
       ...(flags.startsWith('x') ? { excluded: true } : {}),
       ...(flags.includes('#') ? { color: flags.slice(flags.indexOf('#')) } : {}),
-      ...(pile ? { pile: +pile[1], ...(pile[2] ? { level: +pile[2] } : {}), ...(pile[3] ? { upright: true } : {}) }
+      ...(pile ? { pile: +pile[1], ...(pile[2] ? { level: +pile[2] } : {}), ...(pile[3] ? { thin: way(pile[3]) } : {}), ...(pile[4] ? { long: way(pile[4]) } : {}) }
         : place && dims ? { at: { x, y, ...(z ? { z } : {}), ...turned(dims, +place[0]) } } : {}),
     }
   })
