@@ -114,6 +114,13 @@ li.pair > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsi
 li.pair > a { flex-shrink: 0; }
 .behind ul, .unplaced ul { list-style: none; padding: 0 0 0 calc(18px * 1.4); margin: 10px 0 0; display: flex; flex-direction: column; gap: 10px; line-height: 1.45; }
 /* Links, visited or not, in the text color. A link to a cube or a game (a.link) opens it in the 3D view. */
+/* "Connect your AI agent": a solid tile that links to /connector/. */
+a.agent { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 6px; background: var(--tile); text-decoration: none; color: #d5dbe3; transition: background 0.15s; }
+a.agent:hover { background: var(--hover); color: #fff; }
+a.agent svg { flex: none; color: var(--accent); }
+a.agent:hover svg { color: #fff; }
+.agent-title { display: block; font-size: 13px; }
+.agent-text { display: block; margin-top: 3px; font-size: 11px; line-height: 1.5; color: var(--muted); }
 a { color: inherit; text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.25); text-underline-offset: 3px; cursor: pointer; }
 a:hover { color: #fff; text-decoration-color: currentColor; }
 
