@@ -29,6 +29,24 @@ describe('plan as text', () => {
   })
 })
 
+describe('places in a plan', () => {
+  it('puts games where the plan says: exact places, and piles from the left', () => {
+    const r = readPlan(JSON.stringify({ snug: 1, shelves: [{ rows: 1, cols: 1 }], games: [
+      { name: 'Exact', size: [10, 20, 5], cube: { row: 1, col: 1 }, at: { x: 1, y: 2, w: 20, h: 5, d: 10 } },
+      { name: 'Top', size: [30, 30, 7], cube: { row: 1, col: 1 }, pile: 1, level: 2 },
+      { name: 'Bottom', size: [20, 29, 6], cube: { row: 1, col: 1 }, pile: 1, level: 1 },
+      { name: 'Book', size: [25, 31, 4], cube: { row: 1, col: 1 }, pile: 2, upright: true },
+      { name: 'Loose', size: [10, 10, 10] },
+    ] }), [], DEFAULT_SHELF)
+    const at = Object.fromEntries(r.placed.map((p) => [r.collection.added.find((g) => g.id === p.gameId)!.name, [p.x, p.y, p.w, p.h, p.d]]))
+    expect(at).toEqual({
+      Exact: [1, 2, 20, 5, 10],
+      Bottom: [0, 0, 29, 6, 20], Top: [0, 6, 30, 7, 30],
+      Book: [30, 0, 4, 31, 25],
+    })
+  })
+})
+
 describe('plan in a link', async () => {
   const { planLink, readLink } = await import('./link')
   // The game store knows Arcs: its common size, and one edition with another size.
@@ -40,7 +58,9 @@ describe('plan in a link', async () => {
       snug: 1, standHeight: 10, wallGap: 2.6,
       shelves: [{ name: 'Top, small', rows: 1, cols: 2, cube: [33.5, 37, 42], stack: 0 }, { rows: 4, cols: 2 }],
       games: [
-        { name: 'Arcs', size: [22.5, 29, 7], bggId: '359871', cube: { shelf: 2, row: 4, col: 1 } },
+        { name: 'Arcs', size: [22.5, 29, 7], bggId: '359871', cube: { shelf: 2, row: 4, col: 1 }, at: { x: 3.5, y: 0, w: 29, h: 7, d: 22.5 } },
+        { name: 'Behind', size: [10, 20, 5], cube: { shelf: 2, row: 4, col: 1 }, at: { x: 0, y: 0, z: 22.5, w: 5, h: 20, d: 10 } },
+        { name: 'In a pile', size: [10, 20, 5], cube: { shelf: 1, row: 1, col: 1 }, pile: 2, level: 3, upright: true },
         { name: 'Arcs Expansion', size: [22.9, 30.5, 7.6], bggId: '359871', expands: 'Arcs', excluded: true },
         { name: 'Own game', size: [30, 30, 7], color: '#17282a', cube: { shelf: 1, row: 1, col: 2 } },
         { name: 'Unknown to the store', size: [10, 15, 3], bggId: '42', expands: 'Not here' },

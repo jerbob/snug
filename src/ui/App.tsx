@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { applyCollection, buildShelf, rulesFor } from '../core/data'
 import { algorithms } from '../core/algorithms'
+import { placeLeftovers } from '../core/pack'
 import { score, type Score } from '../core/rules'
 import type { Layout } from '../core/types'
 import { readLink, siteLookup } from '../core/link'
@@ -186,10 +187,15 @@ export function App() {
     const nextGames = applyCollection(imported, pinned.collection).filter((g) => !g.excluded)
     const nextShelf = buildShelf(next.shelf)
     const nextRules = { ...rulesFor(next.shelf), minSupport: t.support / 100, minSupportVolume: t.supportWeight / 100 }
-    const layout = algorithms.stacks.pack({ games: nextGames, shelf: nextShelf, rules: nextRules, seed: 1, iterations: 0, tidy: tidy / 100, weights: weightsOf(t) })
+    // A plan that places its games: each where the plan puts it, the rest in the first gap. Else the first guess.
+    const shown = new Set(nextGames.map((g) => g.id))
+    const given = r.placed.filter((p) => shown.has(p.gameId))
+    const layout = given.length
+      ? placeLeftovers({ placed: given, unplaced: nextGames.filter((g) => !given.some((p) => p.gameId === g.id)).map((g) => ({ gameId: g.id, reason: 'no room left' })) }, nextShelf, nextGames, nextRules)
+      : algorithms.stacks.pack({ games: nextGames, shelf: nextShelf, rules: nextRules, seed: 1, iterations: 0, tidy: tidy / 100, weights: weightsOf(t) })
     stop(); setConfig(next)
     setResult({ layout, score: score(layout, nextShelf, nextGames, tidy / 100, weightsOf(t)), key: canonical({ config: next, tuning: { ...t, seed: 0, iterations: 0 } }) })
-    return `Snug shows the ${count(r.collection.added.length, 'game')} of the plan as they are, each pinned game in its cube. Save it to keep it. Generate moves any game to find a better plan.`
+    return `Snug shows the ${count(r.collection.added.length, 'game')} of the plan as they are, each game in its cube, and where the plan says in it. Save it to keep it. Generate moves any game to find a better plan.`
       + (r.missing.length ? ` These games have no size, so they are left out: ${r.missing.join(', ')}. Add them in the Games window.` : '')
   }
   const resetAll = () => { keepCurrent('Before the reset'); setConfig(DEFAULT_CONFIG); setT(DEFAULT_TUNING); setEditing(null) }
@@ -357,7 +363,7 @@ export function App() {
       )}
       {editing === 'help' && <Help onClose={() => setEditing(null)} />}
       {editing === 'saves' && <Saves key={linked} saves={saves} same={same} onSave={save} onLoad={load} onCopy={copy} onOverwrite={overwrite} onRename={rename} onDelete={remove} onReset={resetAll} onClose={() => { setEditing(null); setLinked(undefined) }}
-        asText={() => writePlan(config.shelf, all)} onPaste={pastePlan} linked={linked} />}
+        asText={() => writePlan(config.shelf, all, result?.layout)} onPaste={pastePlan} linked={linked} />}
       {editing === 'shelves' && (
         <Shelves shelf={config.shelf} onChange={(shelf) => setConfig((c) => ({ ...c, shelf }))} onClose={closeEditor} />
       )}
