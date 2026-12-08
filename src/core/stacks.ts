@@ -79,18 +79,23 @@ function buildCube(
  * a row of standing boxes of nearly the same height, or a pile of flat boxes that narrows upward.
  * Games that do not fit go into the last cube. The search moves them from there.
  */
-function constructiveStart(main: Cube[], games: Game[], rules: Rules) {
+function constructiveStart(main: Cube[], games: Game[], rules: Rules, pin: (g: Game) => string | undefined) {
   const cubes = new Map(main.map((c) => [c.id, [] as Column[]]))
   const pref = new Map<string, number>()
-  const left = new Set(games)
+  const all = new Set(games)
   const options = (cube: Cube, kind: Layer['kind'], g: Game) =>
     orientationsFor(kind, g).filter((o) => fitsEmptyCube(o, cube, rules))
   const choose = (cube: Cube, kind: Layer['kind'], g: Game, o: Orientation) =>
     pref.set(g.id, options(cube, kind, g).findIndex((p) => p.w === o.w && p.h === o.h && p.d === o.d))
 
   for (const cube of main) {
+    // A pinned game goes only in its cube. Its cube takes it first.
+    const here = (g: Game) => !pin(g) || pin(g) === cube.id
+    const mine = [...all].filter((g) => pin(g) === cube.id)
+    let left = new Set([...mine, ...[...all].filter((g) => !pin(g))])
     let x = 0
     for (;;) {
+      left = new Set([...left].filter((g) => all.has(g) && here(g)))
       const room = cube.w - x
       // Standing row: the tallest box that fits, then boxes at most 2 cm shorter.
       const row: { g: Game; o: Orientation }[] = []
@@ -123,17 +128,16 @@ function constructiveStart(main: Cube[], games: Game[], rules: Rules) {
       if (!row.length && !pile.length) break
       if (rowDensity >= density(pile)) {
         cubes.get(cube.id)!.push({ layers: [{ kind: 'upright', ids: row.map((it) => it.g.id) }] })
-        for (const it of row) { choose(cube, 'upright', it.g, it.o); left.delete(it.g) }
+        for (const it of row) { choose(cube, 'upright', it.g, it.o); all.delete(it.g) }
         x += row.reduce((s, it) => s + it.o.w, 0)
       } else {
         cubes.get(cube.id)!.push({ layers: pile.map((it) => ({ kind: 'flat' as const, ids: [it.g.id] })) })
-        for (const it of pile) { choose(cube, 'flat', it.g, it.o); left.delete(it.g) }
+        for (const it of pile) { choose(cube, 'flat', it.g, it.o); all.delete(it.g) }
         x += pile[0].o.w
       }
     }
   }
-  const last = cubes.get(main[main.length - 1].id)!
-  for (const g of left) last.push({ layers: [{ kind: 'flat', ids: [g.id] }] })
+  for (const g of all) cubes.get(pin(g) ?? main[main.length - 1].id)!.push({ layers: [{ kind: 'flat', ids: [g.id] }] })
   return { cubes, pref }
 }
 
@@ -149,7 +153,11 @@ export const stacks: Pack = ({ games, shelf, rules, seed, iterations, tidy, weig
   interface State { cubes: Map<string, Column[]>; pref: Map<string, number> }
 
   const kind = (): Layer['kind'] => (rand() < 0.5 ? 'flat' : 'upright')
-  const start = constructiveStart(main, games, rules)
+  // Pins to cubes that the shelves have. A move that takes a pinned game out of its cube is not tried.
+  const ids = new Set(main.map((c) => c.id))
+  const pin = (g: Game) => (g.cube && ids.has(g.cube) ? g.cube : undefined)
+  const pins = games.filter((g) => pin(g))
+  const start = constructiveStart(main, games, rules, pin)
 
   const decode = (s: State): Layout => {
     const layout: Layout = { placed: [], unplaced: [] }
@@ -178,7 +186,7 @@ export const stacks: Pack = ({ games, shelf, rules, seed, iterations, tidy, weig
     if (r < 0.3) {
       // Move a game into another layer, a new layer, or a new column.
       const id = layer.ids.splice(i, 1)[0]
-      const target = next.cubes.get(pickOne(main).id)!
+      const target = next.cubes.get(pin(gameById.get(id)!) ?? pickOne(main).id)!
       const q = rand()
       if (target.length && q < 0.5) pickOne(target.flatMap((c) => c.layers)).ids.push(id)
       else if (target.length && q < 0.8) pickOne(target).layers.push({ kind: kind(), ids: [id] })
@@ -210,6 +218,10 @@ export const stacks: Pack = ({ games, shelf, rules, seed, iterations, tidy, weig
     }
     for (const [k, cols] of next.cubes)
       next.cubes.set(k, cols.map((c) => ({ layers: c.layers.filter((l) => l.ids.length) })).filter((c) => c.layers.length))
+    if (pins.length) {
+      const cubeOf = new Map([...next.cubes].flatMap(([k, cols]) => cols.flatMap((c) => c.layers.flatMap((l) => l.ids.map((id) => [id, k] as const)))))
+      if (pins.some((g) => cubeOf.get(g.id) !== g.cube)) return s
+    }
     return next
   }
 

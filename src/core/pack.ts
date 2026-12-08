@@ -312,13 +312,16 @@ export function placeLeftovers(layout: Layout, shelf: Shelf, games: Game[], rule
   const unplaced: Layout['unplaced'] = []
   for (const u of layout.unplaced) {
     const g = gameById.get(u.gameId)!
+    // A pinned game goes only in its cube.
+    const mine = cubes.filter((c) => c.id === g.cube)
+    const allowed = mine.length ? mine : cubes
     let p: Placed | null = null
-    for (const cube of cubes) {
+    for (const cube of allowed) {
       if (placed.some((b) => b.cubeId === cube.id && b.z)) continue // a deeper front box could hit the back row
       p = placeInCube(cube, frontRow(placed.filter((b) => b.cubeId === cube.id)), g, orientations(g.dims), rules)
       if (p) break
     }
-    if (!p) p = placeBehind(g, cubes, placed, rules)
+    if (!p) p = placeBehind(g, allowed, placed, rules)
     if (p) placed.push(p)
     else unplaced.push(u)
   }

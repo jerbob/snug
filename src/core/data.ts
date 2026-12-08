@@ -93,6 +93,8 @@ export interface GameEdit {
   color?: string
   /** True: not planned on the shelves. */
   excluded?: boolean
+  /** The cube that the game must go in. '' : none, also over a pinned built-in game. */
+  cube?: string
 }
 
 /** Changes that the user made by hand, by BGG id. */

@@ -1,16 +1,22 @@
-import { type CollectionConfig, KALLAX, type ShelfConfig } from './data'
+import { type CollectionConfig, cubeId, KALLAX, type ShelfConfig } from './data'
 import type { Dims, Game } from './types'
 
 // A plan as text (JSON), for people and AI chat apps. public/llms.txt describes it. Sizes are in cm.
-// ponytail: games and shelves only. Add cube positions when games can be fixed to cubes.
 
 export interface TextShelf { name?: string; rows: number; cols: number; cube?: Dims; stack?: number }
-export interface TextGame { name: string; size?: Dims; expands?: string; bggId?: string; color?: string; excluded?: boolean }
+/** A cube: shelving unit (1 is the first in "shelves"), row from the top, column from the left. All count from 1. */
+export interface TextCube { shelf?: number; row: number; col: number }
+export interface TextGame { name: string; size?: Dims; expands?: string; bggId?: string; color?: string; excluded?: boolean; cube?: TextCube }
 export interface TextPlan { snug: 1; shelves?: TextShelf[]; standHeight?: number; wallGap?: number; games: TextGame[] }
 
 /** The current configuration as text. */
 export function writePlan(shelf: ShelfConfig, games: (Game & { excluded?: boolean })[]): string {
   const nameOf = new Map(games.map((g) => [g.id, g.name]))
+  const where = (id?: string): TextCube | undefined => {
+    for (const [i, u] of shelf.units.entries())
+      for (let row = 0; row < u.rows; row++) for (let col = 0; col < u.cols; col++)
+        if (cubeId(u.id, row, col) === id) return { shelf: i + 1, row: row + 1, col: col + 1 }
+  }
   const r = (n: number) => Math.round(n * 10) / 10
   const plan: TextPlan = {
     snug: 1,
@@ -20,6 +26,7 @@ export function writePlan(shelf: ShelfConfig, games: (Game & { excluded?: boolea
       name: g.name, size: g.dims.map(r) as Dims,
       ...(g.baseId && nameOf.has(g.baseId) ? { expands: nameOf.get(g.baseId) } : {}),
       ...(/^\d+$/.test(g.id) ? { bggId: g.id } : {}), ...(g.color ? { color: g.color } : {}), ...(g.excluded ? { excluded: true } : {}),
+      ...(where(g.cube) ? { cube: where(g.cube) } : {}),
     })),
   }
   return JSON.stringify(plan, null, 1)
@@ -60,12 +67,19 @@ export function readPlan(text: string, known: Game[], current: ShelfConfig): { s
     if (!g || typeof g.name !== 'string' || !g.name.trim()) throw new Error(`Game ${i + 1} has no name.`)
     const name = g.name.trim().slice(0, 120)
     if (g.size !== undefined && !size(g.size)) throw new Error(`${name}: "size" must be the three sides of the box in cm, such as [29.6, 29.6, 7.1].`)
+    let cube: string | undefined
+    if (g.cube !== undefined) {
+      const { shelf: n = 1, row, col } = g.cube ?? {}
+      const u = shelf.units[n - 1]
+      if (!u || !Number.isInteger(row) || !Number.isInteger(col) || row < 1 || col < 1 || row > u.rows || col > u.cols) throw new Error(`${name}: "cube" must name a cube of the shelves, such as { "shelf": 1, "row": 1, "col": 2 }.`)
+      cube = cubeId(u.id, row - 1, col - 1)
+    }
     const dims = g.size ?? byName.get(name.toLowerCase())?.dims
     if (!dims) { missing.push(name); return }
     let id = typeof g.bggId === 'string' && /^\d{1,9}$/.test(g.bggId) ? g.bggId : `text-${i + 1}`
     if (ids.has(id)) id = `text-${i + 1}`
     ids.add(id)
-    games.push({ id, name, dims: [...dims] as Dims, ...(typeof g.color === 'string' && /^#[0-9a-f]{6}$/i.test(g.color) ? { color: g.color } : {}), ...(g.excluded === true ? { excluded: true } : {}),
+    games.push({ id, name, dims: [...dims] as Dims, ...(typeof g.color === 'string' && /^#[0-9a-f]{6}$/i.test(g.color) ? { color: g.color } : {}), ...(g.excluded === true ? { excluded: true } : {}), ...(cube ? { cube } : {}),
       ...(typeof g.expands === 'string' ? { baseId: g.expands } : {}) })
   })
   // "expands" names the base game: swap the name for its id. An unknown base game is ignored.

@@ -105,7 +105,7 @@ export function Help({ onClose }: { onClose: () => void }) {
         <h3>How it searches</h3>
         <div className="search">
           <div className="steps">
-            <div><span className="n">1</span>Each cube holds columns. A column is a pile of layers. A layer is boxes side by side, lying flat or standing up.</div>
+            <div><span className="n">1</span>Each cube holds columns. A column is a pile of layers. A layer is boxes side by side, lying flat or standing up. A game that you pin to a cube in the Games window goes only in that cube.</div>
             <div><span className="n">2</span>Snug starts from a good first guess, then makes thousands of small changes:</div>
             <div className="chips"><span>move a game</span><span>swap two games</span><span>turn a box</span><span>stand a layer up</span></div>
             <div><span className="n">3</span>It keeps a change that gives a better score. Early on, it also keeps some worse ones, to get out of a layout that it cannot improve one step at a time. This method is called simulated annealing.</div>

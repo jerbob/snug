@@ -20,6 +20,8 @@ export interface Game {
   color?: string
   /** No box may rest on this box. */
   noStackOn?: boolean
+  /** The id of the cube that the game must go in. A cube that the shelves do not have counts as none. */
+  cube?: string
 }
 
 export interface Cube {
