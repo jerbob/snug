@@ -1,0 +1,50 @@
+# Snug
+
+> Snug (https://snug.jerbob.me) is a free board game shelf planner. It packs board game boxes into the cubes of shelving units such as IKEA Kallax. This file tells an AI assistant how to write a plan that a person can paste into Snug.
+
+## How a person uses this
+
+1. The person gives you a photo of their shelves or games, or a list of games.
+2. You write a Snug plan in the format below, as one JSON code block.
+3. The person opens Snug, clicks "Saves", pastes your JSON in "Plan as text", and clicks "Use this plan". Snug then plans where each box goes.
+
+## The format
+
+```json
+{
+  "snug": 1,
+  "shelves": [
+    { "name": "Kallax 1×2", "rows": 1, "cols": 2, "stack": 0 },
+    { "name": "Kallax 2×4", "rows": 4, "cols": 2, "stack": 0 }
+  ],
+  "standHeight": 0,
+  "games": [
+    { "name": "Wingspan", "size": [29.6, 29.6, 7.1] },
+    { "name": "Wingspan: Oceania Expansion", "size": [22.2, 22.2, 5.1], "expands": "Wingspan" },
+    { "name": "Azul" }
+  ]
+}
+```
+
+Rules:
+
+- "snug" is always 1.
+- "games" is required. Each game needs a "name".
+- "size" is the three sides of the box in centimeters, in any order. If you do not know the size, leave "size" out: Snug uses the size of a game with the same name that the person already has in Snug (for example, from their BoardGameGeek import). Do not guess sizes. A game with no size and no match is left out, and Snug lists it.
+- "expands" (optional) is the exact "name" of the base game in the same list. Snug tries to put expansions in the same cube as their base game.
+- "bggId" (optional) is the BoardGameGeek id of the game, as a string, such as "266192".
+- "color" (optional) is the main color of the box as "#rrggbb". Snug uses it to draw the box.
+- "excluded": true (optional) keeps a game in the list but off the shelves.
+- "shelves" (optional) lists the shelving units. Leave it out to keep the person's current shelves.
+  - "rows" and "cols" are the number of cubes, from 1 to 10. A "Kallax 2×4" has 2 columns and 4 rows.
+  - "cube" (optional) is the inside size of one cube, [width, height, depth] in cm. The default is a Kallax cube, [33.5, 33.5, 39].
+  - "stack" (optional): units with the same stack number stand on each other, listed from the top. Stack 0 is on the left.
+- "standHeight" (optional) is the height in cm of a stand or legs under the shelves. "wallGap" (optional) is the gap in cm between the back of the shelves and the wall.
+
+Snug decides which cube each game goes in. A plan cannot fix a game to a cube yet.
+
+## Tips for photos
+
+- Read the names from the box spines and fronts. Use the full name on the box.
+- List every box that you can see, also small ones and games lying flat.
+- If you are not sure of a name, say so in your reply, outside the JSON.

@@ -11,7 +11,7 @@ export const DEFAULT_CONFIG: Config = { collection: { edits: {}, added: [] }, sh
 
 const KEY = 'snug-config'
 
-// ponytail: kept in this browser only (localStorage). Add an export/import file if it must move between devices.
+// ponytail: kept in this browser only (localStorage). Games and shelves move between devices as text (Saves > Plan as text); settings and saves do not.
 function load(): Config {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Config | null
