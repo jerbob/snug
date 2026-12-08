@@ -60,6 +60,15 @@ export function place(units: Unit[], id: string, drop: Drop): Unit[] {
   })
 }
 
+/** A new unit where it overlaps no other unit: as it is, or else free on the floor to the right of everything. */
+export function clear(shelf: ShelfConfig, u: Unit): Unit {
+  const boxes = stacks(buildShelf({ ...shelf, units: [...shelf.units, u] })).flatMap((st) => [...unitBoxes(st).entries()])
+  const mine = boxes.find(([id]) => id === u.id)![1]
+  const others = boxes.filter(([id]) => id !== u.id).map(([, b]) => b)
+  if (!others.some((b) => b.x < mine.x + mine.w && mine.x < b.x + b.w && b.y < mine.y + mine.h && mine.y < b.y + b.h)) return u
+  return { ...u, float: { x: Math.ceil(Math.max(...others.map((b) => b.x + b.w)) + 4), y: 0 } }
+}
+
 /**
  * Edit the shelving units on a drawing of the shelf front, to scale. Click a unit to edit it, or a cube to pick it.
  * Units in one stack stand on each other. Stacks stand side by side.
@@ -80,8 +89,9 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
   const stackIds = [...new Set(units.map((u) => u.stack))].sort((a, b) => a - b)
 
   const fresh = (stack: number): Unit => ({ id: `unit-${Date.now()}`, name: 'Kallax 2×2', rows: 2, cols: 2, cube: unit?.cube ?? KALLAX, stack })
-  // A new unit stands on the floor at the right end, selected, ready to drag where it goes.
-  const add = () => { const u = fresh((stackIds[stackIds.length - 1] ?? -1) + 1); setUnits([...units, u]); setSel({ unit: u.id }) }
+  // A new unit stands on the stand at the right end, selected, ready to drag where it goes. If a free or
+  // hanging unit is in that place, it goes free on the floor to the right of everything, so it overlaps nothing.
+  const add = () => { const u = clear(shelf, fresh((stackIds[stackIds.length - 1] ?? -1) + 1)); setUnits([...units, u]); setSel({ unit: u.id }) }
   // The last unit can go too: then the shelves are empty until you add one.
   // The unit above a removed bottom unit keeps the stack's place: on the wall, or free.
   const remove = () => {
