@@ -535,3 +535,63 @@ export const annealCubes: Pack = (input) => {
   }
   return best.layout
 }
+
+/** Edges this close count as touching: plans round places to 1 mm, and photos are rough. */
+const SNAP = 0.2
+/**
+ * The rules that a real shelf cannot break. The others (support, weight, standing on standing boxes) are what the
+ * planner prefers: real shelves break them, and a photo is the truth.
+ */
+const PHYSICAL = ['outside the cube', 'too deep', 'overlaps another box', 'floats']
+const fits = (box: Placed, others: Placed[], cube: Cube, rules: Rules) => { const r = checkBox(box, others, cube, rules); return !r || !PHYSICAL.includes(r) }
+
+/**
+ * A layout that a plan describes (exact places, or piles from a photo), made valid with as few changes as it can.
+ * Boxes go from the bottom up. Each box keeps its place when it fits there (PHYSICAL rules only). Else, in its own cube: the same spot
+ * turned another way, then moved left until it is inside the cube, then the lowest free spot. Else any free spot
+ * on the shelves (placeLeftovers). Games without a place go in the first free spot too.
+ */
+export function fitPlan(given: Placed[], shelf: Shelf, games: Game[], rules: Rules): Layout {
+  const gameById = new Map(games.map((g) => [g.id, g]))
+  const cubeById = new Map(shelf.cubes.map((c) => [c.id, c]))
+  const placed: Placed[] = []
+  const unplaced: Layout['unplaced'] = []
+  const order = given.filter((p) => gameById.has(p.gameId)).sort((a, b) => (a.z ? 1 : 0) - (b.z ? 1 : 0) || a.y - b.y || a.x - b.x)
+  for (const p of order) {
+    const g = gameById.get(p.gameId)!, cube = cubeById.get(p.cubeId)
+    const inCube = placed.filter((b) => b.cubeId === p.cubeId)
+    let q: Placed | null = null
+    if (cube && p.z) {
+      // Back row: only where the plan says, behind the deepest front box. Else it goes in a free spot below.
+      const depth = Math.max(0, ...frontRow(inCube).map((b) => b.d))
+      const box = { ...p, z: Math.max(p.z, depth), noStackOn: g.noStackOn }
+      if (box.z - depth < SNAP && fits(box, inCube.filter((b) => b.z), backCube(cube, depth), rules)) q = box
+    } else if (cube) {
+      const front = frontRow(inCube)
+      const snap = (b: Placed): Placed => {
+        let { x, y } = b
+        for (const o of front) {
+          const beside = o.y < y + b.h - SNAP && y < o.y + o.h - SNAP
+          // Only a small overlap moves the box: a real gap stays.
+          if (beside && o.x + o.w > x && o.x + o.w - x < SNAP) x = o.x + o.w
+          else if (beside && x + b.w > o.x && x + b.w - o.x < SNAP) x = o.x - b.w
+        }
+        for (const o of front) if (Math.abs(o.y + o.h - y) < SNAP && o.x < x + b.w && x < o.x + o.w) y = o.y + o.h
+        if (Math.abs(x + b.w - cube.w) < SNAP) x = cube.w - b.w
+        if (y < SNAP) y = 0
+        return { ...b, x: Math.max(0, x), y }
+      }
+      const turns = [{ w: p.w, h: p.h, d: p.d }, ...orientations(g.dims).filter((o) => Math.abs(o.w - p.w) + Math.abs(o.h - p.h) + Math.abs(o.d - p.d) > SNAP)]
+      const tries = [
+        ...turns.map((o) => snap({ ...p, ...o, noStackOn: g.noStackOn })),
+        ...turns.map((o) => snap({ ...p, ...o, x: Math.max(0, Math.min(p.x, cube.w - o.w)), noStackOn: g.noStackOn })),
+      ]
+      q = tries.find((b) => fits(b, front, cube, rules)) ?? placeInCube(cube, front, g, turns, rules)
+    }
+    if (q) placed.push(q)
+    else unplaced.push({ gameId: g.id, reason: 'no room left' })
+  }
+  const has = new Set(placed.map((p) => p.gameId))
+  for (const g of games) if (!has.has(g.id) && !unplaced.some((u) => u.gameId === g.id)) unplaced.push({ gameId: g.id, reason: 'no room left' })
+  return placeLeftovers({ placed, unplaced }, shelf, games, rules)
+}

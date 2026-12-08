@@ -47,6 +47,25 @@ describe('places in a plan', () => {
   })
 })
 
+describe('fitting a plan', async () => {
+  const { fitPlan } = await import('./pack')
+  const { buildShelf, rulesFor, applyCollection } = await import('./data')
+  const { checkBox } = await import('./rules')
+  it('turns or moves boxes that do not fit, and keeps the ones that do', () => {
+    // Two flat piles of 20 cm boxes side by side: 40 cm, in a 33.5 cm cube.
+    const r = readPlan(JSON.stringify({ snug: 1, shelves: [{ rows: 1, cols: 1 }], games: [
+      { name: 'A', size: [20, 25, 5], cube: { row: 1, col: 1 }, pile: 1 },
+      { name: 'B', size: [20, 25, 5], cube: { row: 1, col: 1 }, pile: 2 },
+    ] }), [], DEFAULT_SHELF)
+    const shelf = buildShelf(r.shelf), rules = rulesFor(r.shelf)
+    const out = fitPlan(r.placed, shelf, applyCollection([], r.collection), rules)
+    expect(out.unplaced).toEqual([])
+    const a = out.placed.find((p) => p.gameId === r.placed[0].gameId)!
+    expect([a.x, a.y]).toEqual([0, 0])
+    for (const p of out.placed) expect(checkBox(p, out.placed.filter((b) => !b.z), shelf.cubes[0], rules) ?? '').not.toMatch(/outside|overlaps|floats/)
+  })
+})
+
 describe('plan in a link', async () => {
   const { planLink, readLink } = await import('./link')
   // The game store knows Arcs: its common size, and one edition with another size.
