@@ -89,3 +89,8 @@ test('no units: an empty shelf with no stacks and no cubes', () => {
   expect(shelf.cubes).toEqual([])
   expect(stacks(shelf)).toEqual([])
 })
+
+test('the only unit can be lifted off its stand', () => {
+  const freed = place([u('a', 0)], 'a', { float: { x: 0, y: 120 } })
+  expect(stacks(buildShelf({ units: freed, standHeight: 21, wallGap: 2 }))[0].floor).toBe(120)
+})

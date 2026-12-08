@@ -134,12 +134,12 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
       return Math.min(gx + mine.w, Math.max(...bs.map((b) => b.x + b.w))) - Math.max(gx, Math.min(...bs.map((b) => b.x)))
     }
     const near = columns.filter((st) => st.units.some((u) => u.id !== id)).sort((a, b) => overlap(b) - overlap(a))[0]
-    if (!near) return { between: 0 }
-    if (-overlap(near) > FREE_GAP) {
-      // Whole cm, and on the floor when it is close to it.
-      const y = Math.round(-(mine.y + mine.h) - (p.y - from.y))
-      return { float: { x: Math.round(gx), y: y < 3 ? 0 : y } }
-    }
+    // Where its bottom would be: whole cm, and on the floor when it is close to it.
+    const y = Math.round(-(mine.y + mine.h) - (p.y - from.y))
+    const free = { float: { x: Math.round(gx), y: y < 3 ? 0 : y } }
+    // The only unit (or the only stack): near the stand height it stands on the stand, else it is free.
+    if (!near) return stand > 0 && Math.abs(y - stand) <= 5 || stand === 0 && y < 3 ? { between: 0 } : free
+    if (-overlap(near) > FREE_GAP) return free
     const rest = near.units.filter((u) => u.id !== id)
     const base = rest[rest.length - 1], pitch = base.cube.w + PANEL
     if (overlap(near) >= pitch / 2) {
@@ -256,6 +256,8 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
           <button className="remove" disabled={!unit} onClick={remove} aria-label="Remove the selected unit" title="Remove the selected unit">−</button>
           <svg ref={svg} viewBox={drag?.box ?? viewBox} role="img" aria-label="The shelf front" className={drag ? 'dragging' : ''}
             onClickCapture={(e) => { if (justDragged.current) { e.stopPropagation(); justDragged.current = false } }}>
+            {/* The floor, so a unit on the wall shows as lifted. */}
+            <rect className="floor" x={left - M} y={0} width={right - left + 2 * M} height={2} rx={1} />
             {columns.filter((st) => st.hang).map((st, k) => {
               // Two wall brackets under a hanging stack.
               const b = unitBox(st.units[st.units.length - 1])
