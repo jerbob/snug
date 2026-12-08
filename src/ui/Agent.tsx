@@ -44,7 +44,7 @@ export function Agent({ onClose }: { onClose: () => void }) {
         Add Snug to an AI app such as Claude once. Then send it a photo of your shelves, and it gives you a link to the same shelves in Snug. It is free, with no sign-in.
       </p>
       <ol className="agent-steps">
-        <Step n={1} title="Copy Snug's address" picture={
+        <Step n={1} title="Copy Snug's MCP address" picture={
           <div className="mock">
             <div className="mock-field"><code>{URL}</code></div>
             <button className="primary" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
