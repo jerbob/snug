@@ -10,9 +10,12 @@ export interface TextCube { shelf?: number; row: number; col: number }
 export interface TextAt { x: number; y: number; z?: number; w: number; h: number; d: number }
 /**
  * A game in a plan. Its place in the cube, if the plan gives one: `at`, exact. Or `pile` (from the left, 1 up),
- * `level` (from the bottom of the pile, 1 up) and `upright` (stands on its edge with its thin side to the front; else it lies flat).
+ * `level` (from the bottom of the pile, 1 up), and its turn: where its thinnest side (`thin`) and its longest side (`long`)
+ * point. `thin`: "up" lies flat (the default), "across" stands like a book, "deep" faces out. `upright: true` is `thin: "across"`.
  */
-export interface TextGame { name: string; size?: Dims; expands?: string; bggId?: string; color?: string; excluded?: boolean; cube?: TextCube; at?: TextAt; pile?: number; level?: number; upright?: boolean }
+export interface TextGame { name: string; size?: Dims; expands?: string; bggId?: string; color?: string; excluded?: boolean; cube?: TextCube; at?: TextAt; pile?: number; level?: number; upright?: boolean; thin?: Way; long?: Way }
+export type Way = 'up' | 'across' | 'deep'
+const WAYS: Way[] = ['up', 'across', 'deep']
 
 /** The six ways to turn a box: which of its three sizes goes across, up and deep. */
 const TURNS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]
@@ -85,7 +88,7 @@ export function readPlan(text: string, known: Game[], current: ShelfConfig): { s
   const ids = new Set<string>()
   // Games with a place in their cube: `at` goes straight in; piles are built below.
   const placed: Placed[] = []
-  const piles: { id: string; dims: Dims; cube: string; room: { w: number; h: number }; pile: number; level: number; upright: boolean }[] = []
+  const piles: { id: string; dims: Dims; cube: string; room: { w: number; h: number; d: number }; pile: number; level: number; thin: Way; long?: Way }[] = []
   p.games.forEach((g, i) => {
     if (!g || typeof g.name !== 'string' || !g.name.trim()) throw new Error(`Game ${i + 1} has no name.`)
     const name = g.name.trim().slice(0, 120)
@@ -101,6 +104,10 @@ export function readPlan(text: string, known: Game[], current: ShelfConfig): { s
       throw new Error(`${name}: "at" needs x, y, w, h and d in cm (and z for the back row).`)
     for (const k of ['pile', 'level'] as const)
       if (g[k] !== undefined && !(Number.isInteger(g[k]) && num(g[k], 1, 100))) throw new Error(`${name}: "${k}" must be a whole number from 1.`)
+    for (const k of ['thin', 'long'] as const)
+      if (g[k] !== undefined && !WAYS.includes(g[k]!)) throw new Error(`${name}: "${k}" must be "up", "across" or "deep".`)
+    const thin: Way = g.thin ?? (g.upright === true ? 'across' : 'up')
+    if (g.long !== undefined && g.long === thin) throw new Error(`${name}: "thin" and "long" must point different ways.`)
     const dims = g.size ?? byName.get(name.toLowerCase())?.dims
     if (!dims) { missing.push(name); return }
     let id = typeof g.bggId === 'string' && /^\d{1,9}$/.test(g.bggId) ? g.bggId : `text-${i + 1}`
@@ -111,7 +118,7 @@ export function readPlan(text: string, known: Game[], current: ShelfConfig): { s
     if (cube && g.at) placed.push({ gameId: id, cubeId: cube, x: g.at.x, y: g.at.y, ...(g.at.z ? { z: g.at.z } : {}), ...turned(dims as Dims, turnOf(dims as Dims, g.at)) })
     else if (cube && g.pile) {
       const u = shelf.units[(g.cube!.shelf ?? 1) - 1]
-      piles.push({ id, dims: dims as Dims, cube, room: u.cube, pile: g.pile, level: g.level ?? 1e9, upright: g.upright === true })
+      piles.push({ id, dims: dims as Dims, cube, room: u.cube, pile: g.pile, level: g.level ?? 1e9, thin, ...(g.long ? { long: g.long } : {}) })
     }
   })
   // "expands" names the base game: swap the name for its id. An unknown base game is ignored.
@@ -119,7 +126,8 @@ export function readPlan(text: string, known: Game[], current: ShelfConfig): { s
   for (const g of games) if (g.baseId) { const id = idOf.get(g.baseId.toLowerCase()); if (id && id !== g.id) g.baseId = id; else delete g.baseId }
   if (!games.length) throw new Error('The plan has no game with a box size.')
   // Piles: side by side from the left wall, each as wide as its widest box. Boxes in a pile sit on each other.
-  // A box that lies flat shows its longest side to the front; an upright box stands as tall as the cube allows.
+  // The thinnest side points where `thin` says. The longest side points where `long` says, else: up for a box that
+  // stands, when the cube is tall enough; across for a flat box, when the cube is wide enough; else the other way.
   for (const cube of new Set(piles.map((e) => e.cube))) {
     const inCube = piles.filter((e) => e.cube === cube)
     let x = 0
@@ -127,9 +135,15 @@ export function readPlan(text: string, known: Game[], current: ShelfConfig): { s
       let y = 0, wide = 0
       for (const e of inCube.filter((e) => e.pile === n).sort((a, b) => a.level - b.level)) {
         const [big, mid, small] = [...e.dims].sort((a, b) => b - a)
-        const s = e.upright
-          ? (big <= e.room.h ? { w: small, h: big, d: mid } : { w: small, h: mid, d: big })
-          : (big <= e.room.w ? { w: big, h: small, d: mid } : { w: mid, h: small, d: big })
+        const axis = { up: 'h', across: 'w', deep: 'd' } as const
+        const room = { up: e.room.h, across: e.room.w, deep: e.room.d }
+        // The default for the longest side: up before across before deep.
+        const [first, second] = WAYS.filter((w) => w !== e.thin)
+        const long = e.long ?? (big <= room[first] ? first : second)
+        const s = { w: 0, h: 0, d: 0 }
+        s[axis[e.thin]] = small
+        s[axis[long]] = big
+        s[axis[WAYS.find((w) => w !== e.thin && w !== long)!]] = mid
         placed.push({ gameId: e.id, cubeId: cube, x, y, ...s })
         y += s.h
         wide = Math.max(wide, s.w)

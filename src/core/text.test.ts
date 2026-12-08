@@ -36,6 +36,8 @@ describe('places in a plan', () => {
       { name: 'Top', size: [30, 30, 7], cube: { row: 1, col: 1 }, pile: 1, level: 2 },
       { name: 'Bottom', size: [20, 29, 6], cube: { row: 1, col: 1 }, pile: 1, level: 1 },
       { name: 'Book', size: [25, 31, 4], cube: { row: 1, col: 1 }, pile: 2, upright: true },
+      { name: 'Long side deep', size: [25, 31, 4], cube: { row: 1, col: 1 }, pile: 3, upright: true, long: 'deep' },
+      { name: 'Face out', size: [25, 31, 4], cube: { row: 1, col: 1 }, pile: 4, thin: 'deep' },
       { name: 'Loose', size: [10, 10, 10] },
     ] }), [], DEFAULT_SHELF)
     const at = Object.fromEntries(r.placed.map((p) => [r.collection.added.find((g) => g.id === p.gameId)!.name, [p.x, p.y, p.w, p.h, p.d]]))
@@ -43,6 +45,8 @@ describe('places in a plan', () => {
       Exact: [1, 2, 20, 5, 10],
       Bottom: [0, 0, 29, 6, 20], Top: [0, 6, 30, 7, 30],
       Book: [30, 0, 4, 31, 25],
+      'Long side deep': [34, 0, 4, 25, 31],
+      'Face out': [38, 0, 25, 31, 4],
     })
   })
 })
@@ -79,7 +83,8 @@ describe('plan in a link', async () => {
       games: [
         { name: 'Arcs', size: [22.5, 29, 7], bggId: '359871', cube: { shelf: 2, row: 4, col: 1 }, at: { x: 3.5, y: 0, w: 29, h: 7, d: 22.5 } },
         { name: 'Behind', size: [10, 20, 5], cube: { shelf: 2, row: 4, col: 1 }, at: { x: 0, y: 0, z: 22.5, w: 5, h: 20, d: 10 } },
-        { name: 'In a pile', size: [10, 20, 5], cube: { shelf: 1, row: 1, col: 1 }, pile: 2, level: 3, upright: true },
+        { name: 'In a pile', size: [10, 20, 5], cube: { shelf: 1, row: 1, col: 1 }, pile: 2, level: 3, thin: 'across', long: 'deep' },
+        { name: 'Facing out', size: [10, 20, 5], cube: { shelf: 1, row: 1, col: 1 }, pile: 3, thin: 'deep' },
         { name: 'Arcs Expansion', size: [22.9, 30.5, 7.6], bggId: '359871', expands: 'Arcs', excluded: true },
         { name: 'Own game', size: [30, 30, 7], color: '#17282a', cube: { shelf: 1, row: 1, col: 2 } },
         { name: 'Unknown to the store', size: [10, 15, 3], bggId: '42', expands: 'Not here' },

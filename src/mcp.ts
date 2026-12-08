@@ -121,7 +121,7 @@ export async function mcp(req: Request, bgg: Bgg): Promise<Response> {
         protocolVersion: VERSIONS.includes(asked) ? asked : VERSIONS[0],
         capabilities: { tools: {} },
         serverInfo: { name: 'snug', title: 'Snug: board game shelf planner', version: '1.0.0', websiteUrl: 'https://snug.jerbob.me/connector/' },
-        instructions: 'Snug plans board game shelves. To turn a photo or list of games into a plan: read snug_plan_format, write the plan with the full name of each game as it is on the box (or its bggId), then call make_snug_link and give the person the link. Leave out box sizes: make_snug_link finds each game on BGG and uses its size. From a photo of shelves, give every game on the shelves its cube, pile and level, and upright: true for each box that stands on its edge, so that the plan matches the photo. Give games that are in the photo but not on the shelves \"excluded\": true.',
+        instructions: 'Snug plans board game shelves. To turn a photo or list of games into a plan: read snug_plan_format, write the plan with the full name of each game as it is on the box (or its bggId), then call make_snug_link and give the person the link. Leave out box sizes: make_snug_link finds each game on BGG and uses its size. From a photo of shelves, give every game on the shelves its cube, pile and level, and its turn: thin (where its thinnest side points: up when it lies flat, across when it stands like a book, deep when its lid faces out) and long (where its longest side points), so that the plan matches the photo. Give games that are in the photo but not on the shelves \"excluded\": true.',
       })
     }
     case 'ping': return ok({})
