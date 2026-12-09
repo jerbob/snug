@@ -225,8 +225,21 @@ export function App() {
   }, [result, shownShelf, shownGameById])
   const behind = shownLayout?.placed.filter((p) => p.z) ?? []
   // The open cube, or the cube under the pointer: the scores box shows its facts instead of the whole shelf's.
+  // When the pointer leaves a cube, its facts stay a moment, and for as long as the pointer is on the box, so
+  // that you can reach the genre links in it.
   const [activeCube, setActiveCube] = useState<string | null>(null)
-  const facts = activeCube && shownLayout && shelf.cubes.some((c) => c.id === activeCube) ? cubeFacts(shelf, activeCube, shownLayout.placed, shownGameById) : null
+  const [onBox, setOnBox] = useState(false)
+  const leave = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const onActive = (id: string | null) => {
+    clearTimeout(leave.current)
+    if (id) setActiveCube(id)
+    else leave.current = setTimeout(() => setActiveCube(null), 400)
+  }
+  // A genre under the pointer: every game outside it turns see-through.
+  const [hoverGenre, setHoverGenre] = useState<string | null>(null)
+  const genreLink = (g: string) => <a className="link" href="#" title="Point here to see every game of this genre" onClick={(e) => e.preventDefault()}
+    onMouseEnter={() => setHoverGenre(g)} onMouseLeave={() => setHoverGenre(null)}>{g}</a>
+  const facts = activeCube && shownLayout && shelf.cubes.some((c) => c.id === activeCube) ? cubeFacts(shelf, activeCube, shownLayout.placed, shownGameById, genreLink) : null
   // The cube that a score is about: the first cube with that value.
   const cubeWith = (values: Record<string, number> | undefined, v: number | undefined) =>
     Object.entries(values ?? {}).find(([, x]) => x === v)?.[0]
@@ -285,7 +298,7 @@ export function App() {
           </div>
         )}
         {result && shelf.cubes.length > 0 && (
-          <View3D shelf={shelf} layout={shownLayout!} rules={rules} gameById={shownGameById} progress={running ? result?.progress ?? 0 : undefined} picked={view.cube} reveal={view.game} peek={hover} peekCube={hoverCube} onPick={(cube, game = null) => setView({ cube, game })} onActive={setActiveCube}>
+          <View3D shelf={shelf} layout={shownLayout!} rules={rules} gameById={shownGameById} progress={running ? result?.progress ?? 0 : undefined} picked={view.cube} reveal={view.game} peek={hover} peekCube={hoverCube} onPick={(cube, game = null) => setView({ cube, game })} peekGenre={hoverGenre} onActive={(id) => { if (!onBox || id) onActive(id) }}>
             <div className="search">
               {find === null
                 ? <button className="search-open" onClick={() => setFind('')} aria-label="Find a game" title="Find a game">
@@ -316,12 +329,10 @@ export function App() {
             {s && (
               <div className="corner">
               {facts
-                ? <dl className="stats cube">
+                ? <dl className="stats cube" onMouseEnter={() => { clearTimeout(leave.current); setOnBox(true) }} onMouseLeave={() => { setOnBox(false); setHoverGenre(null); if (!view.cube) onActive(null) }}>
                     <dt className="title">{facts.title}</dt>
                     {/* A long value (a list of genres) goes under its label. */}
-                    {facts.facts.map(([k, v]) => v.length > 16
-                      ? <Fragment key={k}><dt className="wide">{k}</dt><dd className="wide">{v}</dd></Fragment>
-                      : <Fragment key={k}><dt>{k}</dt><dd>{v}</dd></Fragment>)}
+                    {facts.facts.map(({ k, v, wide }) => <Fragment key={k}><dt className={wide ? 'wide' : undefined}>{k}</dt><dd className={wide ? 'wide' : undefined}>{v}</dd></Fragment>)}
                   </dl>
                 : <dl className="stats">
                 <dt>{to(worst, 'Worst cube')}</dt><dd>{to(worst, pct(s.minFill))}</dd>

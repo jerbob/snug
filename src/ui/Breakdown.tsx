@@ -2,6 +2,7 @@
 // Bonuses are blue and costs are orange, with a + or − beside each value, so the color is never the only sign.
 import { frontRow, gapCorners, genreCounts, type Score } from '../core/rules'
 import type { Game, Layout, Placed, Shelf } from '../core/types'
+import { Fragment, type ReactNode } from 'react'
 import { count, type Tuning } from './config'
 
 /** One row: a label, a bar from the middle (costs go left, bonuses right), and the value. */
@@ -113,8 +114,14 @@ export function Changes({ before, now }: { before: { score: Score; layout: Layou
   )
 }
 
-/** Facts about one cube, for the scores box while the cube is active: its games, fill, gap corners and genres. */
-export function cubeFacts(shelf: Shelf, cubeId: string, placed: Placed[], gameById: Map<string, Game>): { title: string; facts: [string, string][] } {
+/** One fact: a label and its value. Wide: the value goes under the label (lists of genres). */
+export interface Fact { k: string; v: ReactNode; wide?: boolean }
+
+/**
+ * Facts about one cube, for the scores box while the cube is active: its games, fill, gap corners and genres.
+ * `genre` draws a genre's name: a link that shows the games of that genre.
+ */
+export function cubeFacts(shelf: Shelf, cubeId: string, placed: Placed[], gameById: Map<string, Game>, genre: (name: string) => ReactNode): { title: string; facts: Fact[] } {
   const cube = shelf.cubes.find((c) => c.id === cubeId)!
   const unit = shelf.units.find((u) => u.id === cube.unitId)
   const boxes = placed.filter((p) => p.cubeId === cubeId && gameById.has(p.gameId))
@@ -127,17 +134,21 @@ export function cubeFacts(shelf: Shelf, cubeId: string, placed: Placed[], gameBy
   // Genres in a tie for the most games are all main.
   const main = genres.filter(([, n]) => n === genres[0]?.[1])
   const families = games.filter((g) => g.baseId && boxes.some((p) => p.gameId === g.baseId)).length
+  // Genre names, each a link, split by commas.
+  const list = (xs: [string, number][], n: boolean) => xs.map(([g, k], i) => <Fragment key={g}>{i ? ', ' : ''}{genre(g)}{n ? ` ${k}` : ''}</Fragment>)
   return {
     title: `${unit?.name ?? 'Cube'} · row ${cube.row + 1}, column ${cube.col + 1}`,
     facts: [
-      ['Fill', `${Math.round(fill * 100)}%`],
-      ['Games', String(boxes.length)],
-      ['Back row', String(boxes.length - front.length)],
-      ['Extra corners', String(corners)],
-      ...(families ? [['With their base game', String(families)] as [string, string]] : []),
-      ['With a genre', `${known} of ${boxes.length}`],
-      [main.length > 1 ? 'Main genres' : 'Main genre', main.length ? `${main.map(([g]) => g).join(', ')} (${main.length > 1 ? `${main[0][1]} each` : count(main[0][1], 'game')})` : 'Not known'],
-      ...(genres.length > main.length ? [['Other genres', genres.slice(main.length).map(([g, n]) => `${g} ${n}`).join(', ')] as [string, string]] : []),
+      { k: 'Fill', v: `${Math.round(fill * 100)}%` },
+      { k: 'Games', v: boxes.length },
+      { k: 'Back row', v: boxes.length - front.length },
+      { k: 'Extra corners', v: corners },
+      ...(families ? [{ k: 'With their base game', v: families }] : []),
+      { k: 'With a genre', v: `${known} of ${boxes.length}` },
+      main.length
+        ? { k: main.length > 1 ? 'Main genres' : 'Main genre', v: <>{list(main, false)} ({main.length > 1 ? `${main[0][1]} each` : count(main[0][1], 'game')})</>, wide: true }
+        : { k: 'Main genre', v: 'Not known' },
+      ...(genres.length > main.length ? [{ k: 'Other genres', v: list(genres.slice(main.length), true), wide: true }] : []),
     ],
   }
 }
