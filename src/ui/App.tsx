@@ -350,7 +350,7 @@ export function App() {
             <Slider label={`One cube front of hidden games costs ${t.hidden}% fill`} value={t.hidden} max={20} step={1} onChange={set('hidden')} />
             <Slider label={t.steps ? `Each step in the side of a pile costs ${t.steps}% fill` : 'Steps in the sides of piles cost nothing'} value={t.steps} max={10} step={0.5} onChange={set('steps')} />
             <h4 className="group">Stability</h4>
-            <Slider label={`A box rests on at least ${t.support}% of its bottom`} value={t.support} min={30} max={100} limit={100} step={5} onChange={set('support')} />
+            <Slider label={t.support ? `A box rests on at least ${t.support}% of its bottom` : 'A box only has to touch a box under it'} value={t.support} min={0} max={100} limit={100} step={5} onChange={set('support')} />
             <Slider label={`The boxes under a box are at least ${t.supportWeight}% of its size`} value={t.supportWeight} max={100} limit={100} step={5} onChange={set('supportWeight')} />
           </div>
         </div>
