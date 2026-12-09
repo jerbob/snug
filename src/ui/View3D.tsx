@@ -61,7 +61,8 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
   const lit = !target && !focus && peekCube && origins.has(peekCube) ? peekCube : null
   const covers = new Set(target ? layout.placed.filter((p) => (!focus || p.cubeId === focus) && p.gameId !== target.gameId).map((p) => p.gameId)
     : lit ? layout.placed.filter((p) => p.cubeId !== lit).map((p) => p.gameId)
-    : peekGenre ? layout.placed.filter((p) => !gameById.get(p.gameId)?.genres?.includes(peekGenre)).map((p) => p.gameId) : [])
+    // In an open cube, only its own games: the other cubes stay hidden.
+    : peekGenre ? layout.placed.filter((p) => (!focus || p.cubeId === focus) && !gameById.get(p.gameId)?.genres?.includes(peekGenre)).map((p) => p.gameId) : [])
   // Opacity of the other boxes: 1, fading to SEE_THROUGH while a game is shown.
   const veil = useRef(1)
   // A phone: no person for scale, so the shelf gets the whole width.

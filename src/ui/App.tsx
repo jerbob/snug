@@ -52,6 +52,11 @@ const pct = (v: number) => `${Math.round(v * 100)}%`
 /** The score weights from the sliders, as the planner takes them. */
 const weightsOf = (t: Tuning) => ({ worst: t.worst, minShown: t.minShown, few: t.few / 100, hidden: t.hidden / 100, together: t.together / 100, each: t.each / 100, steps: t.steps / 100, genre: t.genre / 100 })
 
+/** The side panel's width in px: the default, and the narrowest that its settings fit in. */
+const SIDE_DEFAULT = 400, SIDE_MIN = 380
+/** The widest side panel: the 3D view keeps at least 400 px. */
+const sideMax = () => Math.max(SIDE_MIN, innerWidth - 400 - 48)
+
 /** Seeds that run at once, one worker each. The best result wins: seeds differ more than extra steps help. */
 const PARALLEL = Math.max(1, Math.min(4, (navigator.hardwareConcurrency ?? 2) - 1))
 
@@ -283,10 +288,25 @@ export function App() {
     : []
   // The active result looks and acts like a link under the pointer: it lights up its game in the 3D view.
   const activeGame = found[Math.min(active, Math.min(found.length, 12) - 1)]?.p.gameId ?? null
+  // The side panel's width, from the splitter. Kept in this browser: a view setting, not part of a plan.
+  const [sideWidth, setSideWidth] = useStored('snug-side-width', SIDE_DEFAULT)
+  const setSide = (w: number) => setSideWidth(Math.round(Math.min(sideMax(), Math.max(SIDE_MIN, w))))
   useEffect(() => { if (find !== null) setHover(activeGame) }, [activeGame, find !== null])
   useEffect(() => { if (find === null) setHover(null) }, [find === null])
   return (
-    <main className="app">
+    <main className="app" style={{ '--side': `${sideWidth}px` } as React.CSSProperties}>
+      {/* The gap between the 3D view and the side panel: drag it to share the width. Double-click: the default. */}
+      <div className="splitter" role="separator" aria-orientation="vertical" aria-label="Width of the side panel" tabIndex={0}
+        aria-valuenow={sideWidth} aria-valuemin={SIDE_MIN} aria-valuemax={sideMax()}
+        onPointerDown={(e) => {
+          e.preventDefault()
+          // The pointer leaves the thin gap while it drags: follow it on the whole window until it is let go.
+          const move = (m: PointerEvent) => setSide(innerWidth - m.clientX - 16 - 8)
+          const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); document.body.classList.remove('resizing') }
+          addEventListener('pointermove', move); addEventListener('pointerup', up); document.body.classList.add('resizing')
+        }}
+        onDoubleClick={() => setSide(SIDE_DEFAULT)}
+        onKeyDown={(e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setSide(sideWidth + (e.key === 'ArrowLeft' ? 20 : -20)) } }} />
       {/* For search engines and screen readers: the page's main heading. */}
       <h1 className="sr-only">Snug: board game shelf planner</h1>
       {running && <progress className="progress" value={result?.progress ?? 0} aria-label="Progress" />}
@@ -383,7 +403,7 @@ export function App() {
         <h4 className="group">Score</h4>
         <Slider label={`Tidiness: one extra gap corner costs ${tidy}% fill`} value={tidy} max={5} step={0.5} onChange={set('tidy')} />
         <Slider label={`An expansion with its base game adds ${t.together}% fill`} value={t.together} max={50} step={0.1} onChange={set('together')} />
-        <Slider label={t.genre ? `Each game outside the main genre of its cube costs ${t.genre}% fill` : 'Games of different genres can share a cube at no cost'} value={t.genre} max={20} step={0.5} onChange={set('genre')} />
+        <Slider label={t.genre ? `A game outside its cube's main genre costs ${t.genre}% fill` : 'Genres can mix in a cube at no cost'} value={t.genre} max={20} step={0.5} onChange={set('genre')} />
         <Slider label={`Each cube shows at least ${count(t.minShown, 'game')}`} value={t.minShown} min={1} max={6} step={1} onChange={set('minShown')} />
         {/* Settings that most people leave alone. New settings go here unless the user says otherwise. */}
         <button className="more-open" popoverTarget="more">More options…</button>

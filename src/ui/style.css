@@ -28,7 +28,7 @@ body {
   background-image: radial-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px);
   background-size: 18px 18px;
 }
-.app { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: minmax(0, 1fr); gap: 16px; height: 100vh; padding: 16px; }
+.app { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) min(var(--side, 400px), calc(100vw - 448px)); grid-template-rows: minmax(0, 1fr); gap: 16px; height: 100vh; padding: 16px; }
 .stage { min-width: 0; }
 /* The 3D view with no shelves: a short note and a button, in the middle. */
 .no-shelves { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border-radius: 6px; background: var(--panel); color: var(--muted); font-size: 13px; }
@@ -59,7 +59,21 @@ body {
   .side > .shelf-map { grid-template-rows: minmax(0, 150px); min-height: 48px; }
   .side > .shelf-map span { display: none; }
 }
+/* Shortest screens: tighter still, so a narrow side panel fits too. */
+@media (min-width: 901px) and (max-height: 760px) {
+  .side { gap: 5px; padding-top: 14px; padding-bottom: 14px; }
+}
+/* The splitter fills the 16px gap between the 3D view and the side panel. It shows a bar on hover and while dragged. */
+.splitter { position: absolute; top: 16px; bottom: 16px; right: calc(16px + min(var(--side, 400px), calc(100vw - 448px))); width: 16px; cursor: col-resize; touch-action: none; z-index: 2; }
+.splitter::after { content: ''; position: absolute; top: 0; bottom: 0; left: 6px; width: 4px; border-radius: 2px; background: transparent; transition: background 0.15s; }
+.splitter:hover::after, .splitter:active::after, .splitter:focus-visible::after { background: var(--hover); }
+.splitter:focus-visible { outline: none; }
+/* While dragging: the col-resize cursor everywhere, and the 3D view does not turn or highlight under the pointer. */
+body.resizing { cursor: col-resize; user-select: none; }
+body.resizing .stage { pointer-events: none; }
+body.resizing .splitter::after { background: var(--hover); }
 @media (max-width: 900px) {
+  .splitter { display: none; }
   .app { grid-template-columns: 1fr; height: auto; }
   .stage { height: 75vh; }
 }
