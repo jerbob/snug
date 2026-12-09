@@ -152,7 +152,7 @@ describe('genres', () => {
   })
 
   it('groups each game in its rarest genre in the collection, so a broad genre does not hide a telling one', () => {
-    const g = (id: string, genres: string[], excluded = false) => ({ id, name: id, dims: [1, 1, 1] as [number, number, number], genres, excluded })
+    const g = (id: string, genres: string[], excluded = false): Game & { excluded: boolean } => ({ id, name: id, dims: [1, 1, 1], genres, excluded })
     const out = withGenres([g('catan', ['Family Game', 'Strategy Game']), g('sky', ['Family Game', 'Thematic']), g('fam', ['Family Game']),
       g('arcs', ['Strategy Game']), g('x', ['Thematic'], true), g('y', ['Thematic'], true), g('z', ['Thematic'], true)], {})
     // Family Game: 3 games, Strategy Game: 2, Thematic: 1 (left-out games do not count).
