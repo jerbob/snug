@@ -10,9 +10,23 @@ export function parseSizes(tsv: string, exclude: string[] = []): Game[] {
     .slice(1)
     .map((line) => line.split('\t'))
     .filter(([, name]) => !exclude.includes(name))
-    .map(([id, name, size, baseId, , color]) => ({
+    .map(([id, name, size, baseId, , color, genres]) => ({
       id, name, dims: size.split('x').map((v) => +v * INCH) as Dims, ...(baseId ? { baseId } : {}), ...(color ? { color } : {}),
+      ...(genres ? { genres: genres.split(',') } : {}),
     }))
+}
+
+/**
+ * The games with their genres: their own, else from `known` (by BGG id), else their base game's. A game that the
+ * user added by hand has none.
+ */
+export function withGenres<G extends Game>(games: G[], known: Record<string, string[]>): G[] {
+  const own = (g: G) => g.genres ?? known[g.id]
+  const byId = new Map(games.map((g) => [g.id, g]))
+  return games.map((g) => {
+    const genres = own(g) ?? (g.baseId && byId.has(g.baseId) ? own(byId.get(g.baseId)!) : undefined)
+    return genres && !g.genres ? { ...g, genres } : g
+  })
 }
 
 export const KALLAX = { w: 33.5, h: 33.5, d: 39 }

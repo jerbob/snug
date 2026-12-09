@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { applyCollection, buildShelf, DEFAULT_SHELF, KALLAX, MY_RULES, myShelf, parseSizes, rulesFor } from './data'
+import { applyCollection, buildShelf, DEFAULT_SHELF, KALLAX, MY_RULES, myShelf, parseSizes, rulesFor, withGenres } from './data'
+import { genresOf } from './bgg'
 import { shortOutside } from './pack'
 import { algorithms } from './algorithms'
-import { checkBox, EACH_SHOWN, pileSteps, FEW_COST, gapCorners, HIDDEN_COST, orientations, score, validate } from './rules'
+import { checkBox, EACH_SHOWN, pileSteps, FEW_COST, gapCorners, HIDDEN_COST, offGenre, orientations, score, validate } from './rules'
 import type { Game, Placed } from './types'
 
 const shelf = myShelf()
@@ -120,6 +121,38 @@ describe('score', () => {
     const behind = score({ placed: [...front, { ...big(10), gameId: 'hid' }], unplaced: [] }, shelf, [])
     expect(behind.hidden).toBeCloseTo(1)
     expect(plain.value - behind.value).toBeCloseTo(HIDDEN_COST)
+  })
+
+  it('costs each game outside the main genre of its cube, and counts games of no known genre as nothing', () => {
+    expect(offGenre([['Party Game'], ['Party Game', 'Family Game'], ['Strategy Game'], undefined])).toBe(1)
+    // Root is a war game and a strategy game: it shares a cube with strategy games at no cost.
+    expect(offGenre([['War Game', 'Strategy Game'], ['Strategy Game'], ['Strategy Game']])).toBe(0)
+    expect(offGenre([undefined, []])).toBe(0)
+    const games: Game[] = [0, 1, 2].map((n) => ({ id: `g${n}`, name: `G${n}`, dims: [1, 1, 1], genres: [n < 2 ? 'Party Game' : 'Thematic'] }))
+    const layout = { placed: [at(0), at(1), at(2)], unplaced: [] }
+    const off = score(layout, shelf, games, 0.01, { genre: 0.05 })
+    expect(off.offGenre).toBe(1)
+    expect(score(layout, shelf, games).value - off.value).toBeCloseTo(0.05 / shelf.cubes.length * 1.5)
+  })
+})
+
+describe('genres', () => {
+  it('reads the family ranks of a BGG game, the best rank first, without " Rank"', () => {
+    const xml = `<rank type="subtype" id="1" name="boardgame" friendlyname="Board Game Rank" value="34" />
+      <rank type="family" id="4664" name="wargames" friendlyname="War Game Rank" value="12" />
+      <rank type="family" id="5497" name="strategygames" friendlyname="Strategy Game Rank" value="38" />
+      <rank type="family" id="5499" name="familygames" friendlyname="Children&#039;s Game Rank" value="Not Ranked" />`
+    expect(genresOf(xml)).toEqual(['War Game', 'Strategy Game', "Children's Game"])
+  })
+
+  it('gives an expansion with no genres those of its base game', () => {
+    const g = (id: string, more: Partial<Game> = {}): Game => ({ id, name: id, dims: [1, 1, 1], ...more })
+    const out = withGenres([g('1', { genres: ['Thematic'] }), g('2', { baseId: '1' }), g('3'), g('4')], { '4': ['Party Game'] })
+    expect(out.map((x) => x.genres)).toEqual([['Thematic'], ['Thematic'], undefined, ['Party Game']])
+  })
+
+  it('the built-in collection has genres', () => {
+    expect(withGenres(parseSizes(readFileSync('data/jerblob-sizes.tsv', 'utf8')), {}).filter((x) => x.genres).length).toBeGreaterThan(70)
   })
 })
 
@@ -380,7 +413,7 @@ describe('algorithms on the real collection', () => {
       const s = score(layout, shelf, games)
       expect(s.avgFill).toBeGreaterThan(0)
       // The breakdown in the side panel adds up to the score, with every weight on.
-      const t = score(layout, shelf, games, 0.03, { steps: 0.02, together: 0.2, hidden: 0.1 })
+      const t = score(layout, shelf, games, 0.03, { steps: 0.02, together: 0.2, hidden: 0.1, genre: 0.05 })
       expect(Object.values(t.parts!).reduce((a, b) => a + b)).toBeCloseTo(t.value, 9)
     })
   }

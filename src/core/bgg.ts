@@ -15,6 +15,8 @@ export interface BggGame {
   /** Versions with a size / all versions, for example "3/7". */
   versions: string
   thumb?: string
+  /** BGG's genres for the game (Thing.genres). */
+  genres?: string[]
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -79,6 +81,18 @@ export interface Thing {
   bases: string[]
   editions: Edition[]
   thumb?: string
+  /**
+   * BGG's genres: the families that BGG ranks the game in ("Party Game", "Strategy Game", "Thematic"...), the best
+   * rank first. Expansions have them too, unranked. Left out: not read yet (stored before genres were read).
+   */
+  genres?: string[]
+}
+
+/** A game's genres from its <statistics>: each family rank's friendly name, without " Rank", the best rank first. */
+export function genresOf(xml: string): string[] {
+  const ranks = [...xml.matchAll(/<rank type="family"[^>]*friendlyname="([^"]*)"[^>]*value="([^"]*)"/g)]
+    .map(([, name, value]) => ({ name: unescape(name).replace(/ Rank$/, ''), n: Number(value) || Infinity }))
+  return ranks.sort((a, b) => a.n - b.n).map((r) => r.name)
 }
 
 /** Games' facts from BGG, 20 games per request. */
@@ -86,12 +100,13 @@ export async function fetchThings(ids: string[], get: (path: string) => Promise<
   const things: Thing[] = []
   for (let i = 0; i < ids.length; i += 20) {
     if (i > 0) await sleep(1000)
-    const xml = await get(`/thing?id=${ids.slice(i, i + 20).join(',')}&versions=1`)
-    for (const thing of blocks(xml, /<item type="boardgame(?:expansion)?"/, '</versions>')) {
+    const xml = await get(`/thing?id=${ids.slice(i, i + 20).join(',')}&versions=1&stats=1`)
+    // Each game runs to the next one: its <statistics> come after its </versions>.
+    for (const thing of xml.split(/<item type="boardgame(?:expansion)?"/).slice(1)) {
       const id = thing.match(/^\s*id="(\d+)"/)![1]
       const v = thing.indexOf('<versions>')
       const head = v < 0 ? thing : thing.slice(0, v)
-      const all = blocks(thing, /<item type="boardgameversion"/, '</item>')
+      const all = blocks(thing.split('</versions>')[0], /<item type="boardgameversion"/, '</item>')
       const editions = all.map((x) => ({ id: x.match(/^\s*id="(\d+)"/)?.[1] ?? '', name: unescape(attr(x, 'name') ?? ''), size: size3(x) ?? '' })).filter((e) => e.id && e.size)
       const counts = new Map<string, number>()
       for (const e of editions) counts.set(e.size, (counts.get(e.size) ?? 0) + 1)
@@ -102,7 +117,7 @@ export async function fetchThings(ids: string[], get: (path: string) => Promise<
         versions: `${editions.length}/${all.length}`,
         // Base games: inbound expansion links.
         bases: [...head.matchAll(/<link type="boardgameexpansion" id="(\d+)"[^>]*inbound="true"/g)].map((m) => m[1]),
-        editions, ...(thumb ? { thumb: unescape(thumb.trim()) } : {}),
+        editions, ...(thumb ? { thumb: unescape(thumb.trim()) } : {}), genres: genresOf(thing),
       })
     }
   }
@@ -125,7 +140,7 @@ export async function readThings(owned: { id: string; name: string; mine?: strin
       // Fallback: the owned game whose name starts this name, for example a base game that BGG links to an older edition.
       ?? owned.filter((g) => g.id !== game.id && game.name.startsWith(g.name + ' ')).sort((x, y) => y.name.length - x.name.length)[0]?.id
       ?? ''
-    return [{ id: game.id, name: game.name, mine: game.mine, baseId, common: t.common, versions: t.versions, ...(t.thumb ? { thumb: t.thumb } : {}) }]
+    return [{ id: game.id, name: game.name, mine: game.mine, baseId, common: t.common, versions: t.versions, ...(t.thumb ? { thumb: t.thumb } : {}), ...(t.genres ? { genres: t.genres } : {}) }]
   })
 }
 /**

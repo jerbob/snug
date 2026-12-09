@@ -6,9 +6,9 @@
 // a person in a browser (secret TURNSTILE_SECRET). /mcp is open to AI apps, so the BGG cache and limits below
 // guard both routes. The D1 database GAMES keeps public facts about games (src/games.ts): BGG is asked only for new
 // or old facts, and /api/games gives pages what a short link leaves out.
-import { bggGet, readCollection } from './core/bgg'
+import { bggGet, fetchThings, readCollection } from './core/bgg'
 import type { Known } from './core/link'
-import { type D1, findGame, storedThings, thingLoader } from './games'
+import { type D1, findGame, saveThings, storedThings, thingLoader } from './games'
 import { mcp } from './mcp'
 
 interface Env {
@@ -45,6 +45,9 @@ export class BggBudget {
     return new Response('ok')
   }
 }
+
+/** Games without genres that one /api/games request reads from BGG again: 5 BGG requests of 20 games. */
+const GENRE_READS = 100
 
 const GOOGLE = 'googledf72502e776b8fbe'
 
@@ -139,8 +142,10 @@ async function lookup(names: string[], ids: string[], req: Request, env: Env, ct
 /**
  * What D1 knows about these games, by BGG ids or by link codes, for links. Any age: a link must open for as long as
  * the store has the game. `assign` gives a code to each known game that has none (migrations/0002_codes.sql).
+ * With `get`, games stored before Snug read genres are read from BGG again, up to GENRE_READS of them, so that the
+ * page always gets genres. If BGG does not answer, they come without genres.
  */
-async function known(env: Env, q: { ids?: string[]; codes?: number[]; assign?: boolean }): Promise<Known[]> {
+async function known(env: Env, q: { ids?: string[]; codes?: number[]; assign?: boolean }, get?: (path: string) => Promise<string>, ctx?: Ctx): Promise<Known[]> {
   const db = env.GAMES
   let ids = q.ids ?? []
   if (q.codes?.length) ids = (await db.prepare('SELECT game_id FROM codes WHERE n IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(q.codes)).all<{ game_id: string }>()).results.map((r) => r.game_id)
@@ -149,8 +154,18 @@ async function known(env: Env, q: { ids?: string[]; codes?: number[]; assign?: b
   if (q.assign) await db.prepare('INSERT OR IGNORE INTO codes (game_id) SELECT id FROM games WHERE id IN (SELECT value FROM json_each(?1))').bind(list).run()
   const { results } = await db.prepare('SELECT n, game_id FROM codes WHERE game_id IN (SELECT value FROM json_each(?1))').bind(list).all<{ n: number; game_id: string }>()
   const code = new Map(results.map((r) => [r.game_id, r.n]))
-  return (await storedThings(db, ids)).map((t) => ({
+  let things = await storedThings(db, ids)
+  const old = things.filter((t) => !t.genres).map((t) => t.id).slice(0, GENRE_READS)
+  if (get && ctx && old.length) {
+    try {
+      const read = new Map((await fetchThings(old, get)).map((t) => [t.id, t]))
+      ctx.waitUntil(saveThings(db, [...read.values()]))
+      things = things.map((t) => read.get(t.id) ?? t)
+    } catch { /* the stored facts, without genres */ }
+  }
+  return things.map((t) => ({
     id: t.id, name: t.name, ...(t.common ? { common: t.common } : {}), editions: t.editions.map(({ id, size }) => ({ id, size })), ...(code.has(t.id) ? { code: code.get(t.id) } : {}),
+    ...(t.genres ? { genres: t.genres } : {}),
   }))
 }
 
@@ -171,8 +186,8 @@ async function bggCollection(user: string, req: Request, env: Env, ctx: Ctx): Pr
     // Workers limit on requests (50 on the free plan): about 800 games.
     const games = await readCollection(user, get, thingLoader(env.GAMES, get, ctx))
     const sized = games.filter((g) => g.mine ?? g.common)
-    const tsv = ['bgg_id\tname\tsize_in\tbase_id\tversions_with_size\tcolor',
-      ...sized.map((g) => [g.id, g.name, g.mine ?? g.common, g.baseId, g.versions, ''].join('\t'))].join('\n')
+    const tsv = ['bgg_id\tname\tsize_in\tbase_id\tversions_with_size\tcolor\tgenres',
+      ...sized.map((g) => [g.id, g.name, g.mine ?? g.common, g.baseId, g.versions, '', g.genres?.join(',') ?? ''].join('\t'))].join('\n')
     const body: Collection = { user, tsv, missing: games.filter((g) => !(g.mine ?? g.common)).map((g) => g.name) }
     ctx.waitUntil(cache.put(key, json(body, 200, 'public, max-age=3600')))
     return body
@@ -196,7 +211,7 @@ export default {
       const ids = q.ids ?? [], codes = q.codes ?? []
       if (!Array.isArray(ids) || !Array.isArray(codes) || ids.length + codes.length > 2000
         || !ids.every((id) => typeof id === 'string' && /^\d{1,9}$/.test(id)) || !codes.every((n) => Number.isInteger(n) && n > 0)) return json({ error: 'Send up to 2000 BGG ids or codes.' }, 400)
-      return json({ games: await known(env, { ids, codes, assign: q.assign === true }) })
+      return json({ games: await known(env, { ids, codes, assign: q.assign === true }, bggAccess(req, env), ctx) })
     }
     if (url.pathname !== '/api/bgg') return json({ error: 'Not found' }, 404)
     const user = url.searchParams.get('user')?.trim() ?? ''

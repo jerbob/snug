@@ -33,6 +33,15 @@ const steps: ((s: Store) => void)[] = [
       if (k?.tuning) x.result.key = canonical({ ...k, tuning: { steps: 0, ...k.tuning } })
     }
   }),
+  // 3 → 4 (2026-12-09): the new setting "genre" (cost of a game outside the main genre of its cube), 0 = off.
+  // The same as step 3: each tuning and the tuning in each plan's key.
+  (s) => eachSetup(s, (x) => {
+    if (x.tuning && typeof x.tuning === 'object') x.tuning = { genre: 0, ...x.tuning }
+    if (typeof x.result?.key === 'string') {
+      const k = JSON.parse(x.result.key)
+      if (k?.tuning) x.result.key = canonical({ ...k, tuning: { genre: 0, ...k.tuning } })
+    }
+  }),
 ]
 
 export const VERSION = steps.length

@@ -14,7 +14,7 @@ export const SITE = 'https://snug.jerbob.me'
  * What the game store knows about a BGG game: enough to rebuild a plan's game from its id. Sizes are in inches.
  * `code` is the game's short number for tiny links, once it has one.
  */
-export interface Known { id: string; name: string; common?: string; editions: { id: string; size: string }[]; code?: number }
+export interface Known { id: string; name: string; common?: string; editions: { id: string; size: string }[]; code?: number; genres?: string[] }
 /** Reads the game store by BGG ids or codes. `assign` gives codes to known games that have none. Answers only the games that it knows. */
 export type Lookup = (q: { ids?: string[]; codes?: number[]; assign?: boolean }) => Promise<Known[]>
 
