@@ -138,7 +138,7 @@ function settle(front: Placed[], cube: Cube, rules: Rules): Placed[] {
  */
 function reorderPiles(
   baseId: string | null, front: Placed[], on: Map<string, (string | null)[]>, cube: Cube, side: number, rules: Rules,
-  family?: Map<string, string>,
+  family?: Map<string, string>, deep = true,
 ): Placed[] | null {
   // Everything above the base.
   const above = new Set<string>()
@@ -185,28 +185,64 @@ function reorderPiles(
     return front.map((o) => (shift.has(o.gameId) ? { ...o, x: o.x + shift.get(o.gameId)! } : o))
   }
   // The inner side (toward the middle of the unit) first, so that it wins ties. The outer side can close a slot.
-  const aligns = side ? [side, -side] : [0, 1, -1]
+  // Not deep: only line the piles up on the inner side (centered in a middle cube), in their order.
+  const aligns = !deep ? [side] : side ? [side, -side] : [0, 1, -1]
   // ponytail: every order up to 5 piles (120), else only the sorted order; enough for one cube.
-  const orders = piles.length <= 5 ? permutations(piles) : [sortedByRule(piles, side)]
+  const orders = !deep ? [piles] : piles.length <= 5 ? permutations(piles) : [sortedByRule(piles, side)]
   // Best: the fewest clearly-taller piles on the outer side, then the fewest slots between boxes.
   // The current order and the inner side come first, so they win ties.
   // Families count only when the cube holds two boxes of one family.
   const fams = family && front.map((o) => family.get(o.gameId) ?? o.gameId)
   const together = fams && new Set(fams).size < fams.length ? (next: Placed[]) => familyPairs(next, family!) : () => 0
-  // Best: the fewest shorter piles inside, then the most family contacts, then the fewest slots.
-  // The current order and the inner side come first, so they win ties.
+  // Best: the fewest shorter piles inside, then the most family contacts, then the fewest slots, then the fewest
+  // steps that face the inner side. The current order and the inner side come first, so they win ties.
+  // Each order is judged as it is, and with every level above it lined up on the inner side (not deep): else a swap
+  // looks worse than it is, with the boxes higher up still lined up for the old order.
   let best: { key: number[]; front: Placed[] } | null = null
   const beats = (a: number[], b: number[]) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false }
   for (const order of orders) {
     const w = wrong(order)
     if (best && w > best.key[0]) continue
     for (const align of aligns) {
-      const next = lay(order, align)
-      const key = [w, -together(next), slots(next)]
-      if ((!best || beats(key, best.key)) && !next.some((o) => checkBox(o, next, cube, rules))) best = { key, front: next }
+      const laid = lay(order, align)
+      for (const next of deep ? [laid, lineUpAbove(laid, above, on, cube, side, rules, family)] : [laid]) {
+        const key = [w, -together(next), slots(next), innerSteps(next, on, side)]
+        if ((!best || beats(key, best.key)) && !next.some((o) => checkBox(o, next, cube, rules))) best = { key, front: next }
+      }
     }
   }
   return best && best.front.some((o, i) => Math.abs(o.x - front[i].x) > 1e-6) ? best.front : null
+}
+
+/** Lines up the piles on each box in `ids` that carries boxes on its inner side, from the bottom up. A move that breaks a rule is skipped. */
+function lineUpAbove(front: Placed[], ids: Set<string>, on: Map<string, (string | null)[]>, cube: Cube, side: number, rules: Rules, family?: Map<string, string>): Placed[] {
+  // Again until nothing moves (up to 3 passes): a box wider than the one under it lines its pile up first, and
+  // only the next pass moves the narrower box under it flush.
+  const bases = [...front].filter((o) => ids.has(o.gameId) && [...on.values()].some((ss) => ss.includes(o.gameId))).sort((a, c) => a.y - c.y).map((o) => o.gameId)
+  for (let pass = 0, moved = true; moved && pass < 3; pass++) {
+    moved = false
+    for (const id of bases) {
+      const next = reorderPiles(id, front, on, cube, side, rules, family, false)
+      if (next) { front = next; moved = true }
+    }
+  }
+  return front
+}
+
+/**
+ * Steps that face the inner side: a box whose boxes on top stop more than 1 cm short of its inner edge.
+ * Flat boxes of different widths look neat flush against a standing box, with their uneven ends at the outer wall.
+ */
+function innerSteps(front: Placed[], on: Map<string, (string | null)[]>, side: number): number {
+  if (!side) return 0
+  let n = 0
+  for (const b of front) {
+    const top = front.filter((o) => on.get(o.gameId)!.includes(b.gameId))
+    if (!top.length) continue
+    const short = side < 0 ? b.x + b.w - Math.max(...top.map((o) => o.x + o.w)) : Math.min(...top.map((o) => o.x)) - b.x
+    if (short > 1) n++
+  }
+  return n
 }
 
 /** Boxes that touch: one on the other, or side by side, with some overlap. */

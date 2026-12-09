@@ -313,6 +313,26 @@ describe('shortOutside on real cases', () => {
     expect(x('clockwork')).toBeLessThan(x('root'))
   })
 
+  it('left cube: a standing box as tall as a stack of flat boxes goes inside, with the flat boxes flush against it', () => {
+    // The screenshots: Escape the Dark Castle beside Tsuro and the Root expansions, on Root; and The Collector's Box
+    // beside a stack on Parks, in the top unit. The heights tie, so the uneven ends of the flat boxes go to the outer wall.
+    const x = run('main-r2c1', [
+      ['focus', 0.4, 0, 4.09, 11.71, 11.71], ['root', 4.49, 0, 29.01, 7.01, 22.5], ['castle', 4.49, 7.01, 5, 26.01, 24.99],
+      ['tsuro', 9.5, 7.01, 24, 5.31, 24], ['riverfolk', 9.5, 12.32, 22.5, 5.11, 29.01], ['underworld', 9.5, 17.43, 22.5, 5.51, 29.01],
+      ['marauder', 9.5, 22.94, 22.5, 5, 29.01], ['clockwork', 9.5, 27.94, 22.5, 5.31, 29.01],
+    ])
+    expect(x('castle')).toBeGreaterThan(x('tsuro'))
+    expect(x('riverfolk') + 22.5).toBeCloseTo(x('castle'))
+    expect(x('tsuro') + 24).toBeCloseTo(x('castle'))
+    const y = run('top-r1c1', [
+      ['collectors', 0.3, 0, 11.71, 33.3, 36.6], ['parks', 12.01, 0, 21.49, 5.99, 21.49], ['boss', 12.01, 5.99, 21.29, 3.81, 12.7],
+      ['poetry', 12.01, 9.8, 20.19, 8, 13], ['spots', 12.01, 17.81, 17.78, 5.08, 12.7], ['crew', 12.01, 22.89, 18.01, 3.99, 13],
+      ['moreCards', 12.01, 26.88, 17.48, 6.35, 7.37],
+    ])
+    expect(y('collectors')).toBeGreaterThan(y('parks'))
+    for (const g of ['parks', 'boss', 'poetry', 'spots', 'crew', 'moreCards']) expect(y(g) + ({ parks: 21.49, boss: 21.29, poetry: 20.19, spots: 17.78, crew: 18.01, moreCards: 17.48 } as Record<string, number>)[g]).toBeCloseTo(y('collectors'))
+  })
+
   it('left cube: a pile of flat boxes lines up on the right, toward the middle of the unit', () => {
     const x = run('main-r1c1', [
       ['quacks', 0, 0, 30, 5, 30], ['mysterium', 0, 5, 29, 6, 29], ['terraforming', 0, 11, 28, 5, 28], ['castle', 0, 16, 24, 4, 24],
