@@ -53,11 +53,6 @@ function unplacedReason(game: Game, shelf: Shelf, rules: Rules): string {
 
 /** A pile counts as shorter only when it is at least this much lower, in cm. Piles of almost the same height keep their order. */
 const SHORTER = 0.5
-/**
- * A pile at least this share of the cube height is full. Between full piles, the one with the taller bottom box goes inside.
- * Battleship (26.7 of 33.5 cm) goes inside a full pile of flat boxes. Just One (23 cm) goes outside.
- */
-const FULL = 0.75
 
 // The help window (src/ui/Help.tsx) explains this in plain English. When this changes, update it in the same commit.
 /**
@@ -161,21 +156,16 @@ function reorderPiles(
   const groups = new Map<string, Placed[]>()
   for (const o of front) if (above.has(o.gameId)) groups.set(find(o.gameId), [...(groups.get(find(o.gameId)) ?? []), o])
   const piles = [...groups.values()].map((boxes) => {
+    // How tall the pile is: only its top counts, not the boxes it is made of.
     const top = Math.max(...boxes.map((o) => o.y + o.h))
-    // How tall the pile looks. A full pile counts as taller than any other, then by its bottom box:
-    // a tall standing box beside a full pile of flat boxes goes inside.
-    const foot = Math.max(...boxes.filter((o) => on.get(o.gameId)!.includes(baseId)).map((o) => o.h))
-    const full = top >= FULL * cube.h
-    return { boxes, lo: Math.min(...boxes.map((o) => o.x)), hi: Math.max(...boxes.map((o) => o.x + o.w)), top: full ? cube.h : top, foot: full ? foot : 0, rank: full ? cube.h + foot : top }
+    return { boxes, lo: Math.min(...boxes.map((o) => o.x)), hi: Math.max(...boxes.map((o) => o.x + o.w)), top }
   }).sort((a, b) => a.lo - b.lo)
   if (!piles.length || piles.some((p, i) => i && p.lo < piles[i - 1].hi - 1e-6)) return null // piles that reach over each other
 
   type Pile = (typeof piles)[number]
-  const outside = (key: 'top' | 'foot') => (order: Pile[]) =>
-    !side ? 0 : order.reduce((n, l, i) => n + order.slice(i + 1).filter((r) => side * (r[key] - l[key]) > SHORTER).length, 0)
-  // Shorter piles that are not on the outer side. Then, between full piles, a taller bottom box on the outer side:
-  // it counts less than a family that touches.
-  const wrong = outside('top'), wrongFoot = outside('foot')
+  // Shorter piles that are not on the outer side.
+  const wrong = (order: Pile[]) =>
+    !side ? 0 : order.reduce((n, l, i) => n + order.slice(i + 1).filter((r) => side * (r.top - l.top) > SHORTER).length, 0)
   // Line the piles up on one side of the base: 1 left, -1 right, 0 centered.
   const base = front.find((o) => o.gameId === baseId)
   let [lo, hi] = base ? [base.x, base.x + base.w] : [0, cube.w]
@@ -203,16 +193,16 @@ function reorderPiles(
   // Families count only when the cube holds two boxes of one family.
   const fams = family && front.map((o) => family.get(o.gameId) ?? o.gameId)
   const together = fams && new Set(fams).size < fams.length ? (next: Placed[]) => familyPairs(next, family!) : () => 0
-  // Best: the fewest shorter piles inside, then the most family contacts, then the fewest taller bottom boxes
-  // outside, then the fewest slots. The current order and the inner side come first, so they win ties.
+  // Best: the fewest shorter piles inside, then the most family contacts, then the fewest slots.
+  // The current order and the inner side come first, so they win ties.
   let best: { key: number[]; front: Placed[] } | null = null
   const beats = (a: number[], b: number[]) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false }
   for (const order of orders) {
-    const w = wrong(order), wf = wrongFoot(order)
+    const w = wrong(order)
     if (best && w > best.key[0]) continue
     for (const align of aligns) {
       const next = lay(order, align)
-      const key = [w, -together(next), wf, slots(next)]
+      const key = [w, -together(next), slots(next)]
       if ((!best || beats(key, best.key)) && !next.some((o) => checkBox(o, next, cube, rules))) best = { key, front: next }
     }
   }
@@ -299,12 +289,12 @@ function permutations<T>(xs: T[]): T[][] {
 }
 
 /** Swaps neighbors until no pile is clearly taller than the one on its inner side. */
-function sortedByRule<T extends { rank: number }>(piles: T[], side: number): T[] {
+function sortedByRule<T extends { top: number }>(piles: T[], side: number): T[] {
   const order = [...piles]
   for (let swapped = true; swapped;) {
     swapped = false
     for (let i = 0; i + 1 < order.length; i++)
-      if (side * (order[i + 1].rank - order[i].rank) > SHORTER) { [order[i], order[i + 1]] = [order[i + 1], order[i]]; swapped = true }
+      if (side * (order[i + 1].top - order[i].top) > SHORTER) { [order[i], order[i + 1]] = [order[i + 1], order[i]]; swapped = true }
   }
   return order
 }

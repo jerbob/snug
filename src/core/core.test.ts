@@ -259,21 +259,18 @@ describe('shortOutside on real cases', () => {
     ;[[x('justOne'), 0.5], [x('quoridor'), 5.5], [x('tsuro'), 5.5]].forEach(([got, want]) => expect(got).toBeCloseTo(want))
   })
 
-  it('left cube: Decrypto against its neighbor, tall standing boxes inside', () => {
+  it('left cube: the stacks on Bomb Busters go by height, shortest outside', () => {
     const x = run('main-r1c1', [
       ['tsuro', 0.2, 0, 5.3, 24, 24], ['quoridor', 5.5, 0, 28, 6, 28], ['bombBusters', 6.5, 6, 27, 5, 27],
       ['codenames', 6.5, 11, 5, 16.2, 23.2], ['galaxyTrucker', 11.8, 11, 6.5, 19, 27.5], ['secretHitler', 18.3, 11, 15.2, 5.4, 38.1],
       ['childrenOfBlood', 18.3, 16.4, 9.4, 16, 23], ['decrypto', 28.5, 16.4, 5, 16, 23],
     ])
-    // Bomb Busters closes the gap to Tsuro. Codenames and Galaxy Trucker are standing boxes in full piles,
-    // so they go inside the Secret Hitler pile of flat boxes, the taller one innermost.
-    // On Secret Hitler, 0.8 cm is left over between two taller neighbors either way: it goes outside, Decrypto against Codenames.
+    // Bomb Busters closes the gap to Tsuro. Only the height of each stack counts: Codenames (27.2 cm), then
+    // Galaxy Trucker (30 cm), then the Secret Hitler stack (32.4 cm), from the outer (left) side in.
     expect(x('bombBusters')).toBeCloseTo(0.2 + 5.3)
-    expect(x('secretHitler')).toBeCloseTo(x('bombBusters'))
-    expect(x('codenames')).toBeCloseTo(x('secretHitler') + 15.2)
+    expect(x('codenames')).toBeCloseTo(x('bombBusters'))
     expect(x('galaxyTrucker')).toBeCloseTo(x('codenames') + 5)
-    expect(x('decrypto') + 5).toBeCloseTo(x('codenames'))
-    expect(x('childrenOfBlood') + 9.4).toBeCloseTo(x('decrypto'))
+    expect(x('secretHitler')).toBeCloseTo(x('galaxyTrucker') + 6.5)
   })
 
   it('right cube: My Favourite Things closes the gap to Battle Line; left cube: Avalon goes inside, shorter UNO outside', () => {
@@ -287,21 +284,33 @@ describe('shortOutside on real cases', () => {
     expect(y('avalon') + 20).toBeCloseTo(y('arkham') + 29.2)
   })
 
-  it('left cube: a tall standing box beside a full pile of flat boxes goes inside (Clockwork, Collector\'s Box)', () => {
+  it('left cube: a standing box shorter than a stack of flat boxes goes outside; a taller one goes inside', () => {
     const x = run('main-r1c1', [
       ['clockwork', 0.2, 0, 5.3, 29, 22.5], ['quoridor', 5.5, 0, 28, 6, 28], ['bombBusters', 5.5, 6, 27, 5, 27],
       ['arkham', 5.5, 11, 25.3, 8, 29.4], ['onitama', 5.5, 19, 9.5, 9.5, 27], ['children', 15, 19, 16, 9.4, 23], ['codenames', 15, 28.4, 16.2, 5, 23.2],
     ])
-    expect(x('clockwork')).toBeCloseTo(33.5 - 5.3)
-    expect(x('quoridor') + 28).toBeCloseTo(x('clockwork'))
-    expect(x('bombBusters') + 27).toBeCloseTo(x('clockwork'))
+    // Clockwork (29 cm) is shorter than the stack on Quoridor (33.4 cm): it stays outside, on the left.
+    expect(x('clockwork')).toBeCloseTo(0.2)
+    expect(x('quoridor')).toBeCloseTo(5.5)
     const b = run('main-r1c1', [
       ['battleship', 0.1, 0, 6.4, 26.7, 40], ['bombBusters', 6.5, 0, 27, 5, 27], ['sheriff', 6.5, 5, 26, 8.5, 26], ['decrypto', 6.5, 13.5, 23, 5, 16],
       ['children', 6.5, 18.5, 23, 9.4, 16], ['justOne', 6.5, 27.9, 23, 5, 16],
     ])
-    expect(b('battleship')).toBeCloseTo(33.5 - 6.4)
+    // Battleship (26.7 cm) is shorter than the stack on Bomb Busters (32.9 cm).
+    expect(b('battleship')).toBeCloseTo(0.1)
     const y = run('main-r1c1', [['collectors', 0.3, 0, 11.7, 33.3, 36.6], ['parks', 12, 0, 21.5, 6, 21.5], ['poetry', 12, 6, 20.2, 8, 13]])
     expect(y('collectors')).toBeCloseTo(33.5 - 11.7)
+  })
+
+  it('left cube: Lord of the Rings and Clockwork, shorter than the Root stack, go outside (the screenshot)', () => {
+    const x = run('main-r2c1', [
+      ['puertoRico', 2, 0, 31.5, 5.59, 22.61], ['root', 1.7, 5.59, 22.5, 7.01, 29.01], ['riverfolk', 1.7, 12.6, 22.5, 5.11, 29.01],
+      ['underworld', 1.7, 17.71, 22.5, 5.51, 29.01], ['marauder', 1.7, 23.22, 22.5, 5, 29.01], ['focus', 2, 28.22, 11.71, 4.09, 11.71],
+      ['flip7', 13.71, 28.22, 10.49, 3.81, 15.01], ['clockwork', 24.2, 5.59, 5.31, 22.5, 29.01], ['lotr', 29.51, 5.59, 3.99, 21.89, 10.39],
+    ])
+    // From the outer (left) side in: Lord of the Rings (27.5 cm), Clockwork (28.1 cm), then the Root stack (32.3 cm).
+    expect(x('lotr')).toBeLessThan(x('clockwork'))
+    expect(x('clockwork')).toBeLessThan(x('root'))
   })
 
   it('left cube: a pile of flat boxes lines up on the right, toward the middle of the unit', () => {
