@@ -1,8 +1,8 @@
 // What the score is made of, as bars: the price of each rule, and each rule's share of a plan's score.
 // Bonuses are blue and costs are orange, with a + or − beside each value, so the color is never the only sign.
-import type { Score } from '../core/rules'
-import type { Layout } from '../core/types'
-import type { Tuning } from './config'
+import { frontRow, gapCorners, genreCounts, type Score } from '../core/rules'
+import type { Game, Layout, Placed, Shelf } from '../core/types'
+import { count, type Tuning } from './config'
 
 /** One row: a label, a bar from the middle (costs go left, bonuses right), and the value. */
 function Bars({ rows, unit = '' }: { rows: [string, number][]; unit?: string }) {
@@ -111,4 +111,33 @@ export function Changes({ before, now }: { before: { score: Score; layout: Layou
         : <p className="hint">No change in fill, corners or games.</p>}
     </div>
   )
+}
+
+/** Facts about one cube, for the scores box while the cube is active: its games, fill, gap corners and genres. */
+export function cubeFacts(shelf: Shelf, cubeId: string, placed: Placed[], gameById: Map<string, Game>): { title: string; facts: [string, string][] } {
+  const cube = shelf.cubes.find((c) => c.id === cubeId)!
+  const unit = shelf.units.find((u) => u.id === cube.unitId)
+  const boxes = placed.filter((p) => p.cubeId === cubeId && gameById.has(p.gameId))
+  const front = frontRow(boxes)
+  const fill = front.reduce((a, b) => a + b.w * b.h, 0) / (cube.w * cube.h)
+  const corners = boxes.length ? Math.max(0, gapCorners(cube, front) - 4) : 0
+  const games = boxes.map((p) => gameById.get(p.gameId)!)
+  const genres = genreCounts(games.map((g) => g.genres))
+  const known = games.filter((g) => g.genres?.length).length
+  // Genres in a tie for the most games are all main.
+  const main = genres.filter(([, n]) => n === genres[0]?.[1])
+  const families = games.filter((g) => g.baseId && boxes.some((p) => p.gameId === g.baseId)).length
+  return {
+    title: `${unit?.name ?? 'Cube'} · row ${cube.row + 1}, column ${cube.col + 1}`,
+    facts: [
+      ['Fill', `${Math.round(fill * 100)}%`],
+      ['Games', String(boxes.length)],
+      ['Back row', String(boxes.length - front.length)],
+      ['Extra corners', String(corners)],
+      ...(families ? [['With their base game', String(families)] as [string, string]] : []),
+      ['With a genre', `${known} of ${boxes.length}`],
+      [main.length > 1 ? 'Main genres' : 'Main genre', main.length ? `${main.map(([g]) => g).join(', ')} (${main.length > 1 ? `${main[0][1]} each` : count(main[0][1], 'game')})` : 'Not known'],
+      ...(genres.length > main.length ? [['Other genres', genres.slice(main.length).map(([g, n]) => `${g} ${n}`).join(', ')] as [string, string]] : []),
+    ],
+  }
 }

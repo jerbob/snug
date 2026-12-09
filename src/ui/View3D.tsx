@@ -3,8 +3,6 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { type RefObject, type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { CanvasTexture, Mesh as ThreeMesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, type Group, type Material, type Mesh, type MeshStandardMaterial, type PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import { frontRow, gapCorners, genreCounts } from '../core/rules'
-import { count } from './config'
 import type { Game, Layout, Placed, Rules, Shelf } from '../core/types'
 import { unitBoxes, cubeOrigins, gameColor, GHOST, isLight, onStand, PANEL, stacks } from './geometry'
 import { Human } from './Human'
@@ -28,10 +26,12 @@ interface Props {
   peekCube?: string | null
   /** Open a cube, and show a game in it if one is given. Null goes back to the whole shelf. */
   onPick: (cubeId: string | null, gameId?: string | null) => void
+  /** The active cube: the open one, else the one under the pointer. The scores box shows its facts. */
+  onActive?: (cubeId: string | null) => void
 }
 
 /** The shelves in 3D. The front is at z = 0, and the wall is behind the units. Drag to turn. */
-export function View3D({ shelf, layout, rules, gameById, progress, children, picked, reveal, peek, peekCube, onPick }: Props) {
+export function View3D({ shelf, layout, rules, gameById, progress, children, picked, reveal, peek, peekCube, onPick, onActive }: Props) {
   const origins = cubeOrigins(shelf)
   const all = [...origins.values()]
   const top = Math.max(...all.map((o) => o.y + o.cube.h))
@@ -74,6 +74,8 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
   }
   // The box under the pointer can fade away: forget its name when the view changes.
   useEffect(() => { setHover(null); setOverCube(null) }, [focus])
+  const active = focus ?? overCube
+  useEffect(() => onActive?.(active), [active])
   useEffect(() => {
     if (!focus) return
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onPick(null) }
@@ -188,40 +190,6 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
       {children}
       {focus && <button className="back" onClick={() => onPick(null)}>← Whole shelf</button>}
       {hover && <div className="hover">{hover}</div>}
-      {/* In an open cube, always that cube's facts. On the whole shelf, the cube under the pointer. */}
-      {(focus ?? overCube) && origins.has((focus ?? overCube)!) && <CubeFacts shelf={shelf} cubeId={(focus ?? overCube)!} placed={layout.placed} gameById={gameById} />}
-    </div>
-  )
-}
-
-/** Facts about one cube, at the bottom right of the view: its games, fill, gap corners and genres. */
-function CubeFacts({ shelf, cubeId, placed, gameById }: { shelf: Shelf; cubeId: string; placed: Placed[]; gameById: Map<string, Game> }) {
-  const cube = shelf.cubes.find((c) => c.id === cubeId)!
-  const unit = shelf.units.find((u) => u.id === cube.unitId)
-  const boxes = placed.filter((p) => p.cubeId === cubeId && gameById.has(p.gameId))
-  const front = frontRow(boxes)
-  const fill = front.reduce((a, b) => a + b.w * b.h, 0) / (cube.w * cube.h)
-  const corners = boxes.length ? Math.max(0, gapCorners(cube, front) - 4) : 0
-  const games = boxes.map((p) => gameById.get(p.gameId)!)
-  const genres = genreCounts(games.map((g) => g.genres))
-  const known = games.filter((g) => g.genres?.length).length
-  // Genres in a tie for the most games are all main.
-  const main = genres.filter(([, n]) => n === genres[0]?.[1])
-  const families = games.filter((g) => g.baseId && boxes.some((p) => p.gameId === g.baseId)).length
-  const facts: [string, string][] = [
-    ['Games', `${boxes.length}${boxes.length > front.length ? ` (${boxes.length - front.length} in the back row)` : ''}`],
-    ['Fill of the front', `${Math.round(fill * 100)}%`],
-    ['Extra gap corners', String(corners)],
-    ['Games with a genre', `${known} of ${boxes.length}`],
-    [main.length > 1 ? 'Main genres' : 'Main genre', main.length ? `${main.map(([g]) => g).join(', ')} (${main.length > 1 ? `${main[0][1]} each` : count(main[0][1], 'game')})` : 'Not known'],
-    ...(genres.length > main.length ? [['Other genres', genres.slice(main.length).map(([g, n]) => `${g} ${n}`).join(', ')] as [string, string]] : []),
-    ...(families ? [['Expansions with their base game', String(families)] as [string, string]] : []),
-  ]
-  return (
-    <div className="cube-facts">
-      <p className="title">{unit?.name ?? 'Cube'} · row {cube.row + 1}, column {cube.col + 1}</p>
-      {/* A long value (a list of genres) goes under its label. */}
-      <dl>{facts.map(([k, v]) => <div key={k} className={v.length > 24 ? 'wide' : undefined}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     </div>
   )
 }
