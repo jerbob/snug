@@ -188,7 +188,8 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
       {children}
       {focus && <button className="back" onClick={() => onPick(null)}>← Whole shelf</button>}
       {hover && <div className="hover">{hover}</div>}
-      {overCube && origins.has(overCube) && <CubeFacts shelf={shelf} cubeId={overCube} placed={layout.placed} gameById={gameById} />}
+      {/* In an open cube, always that cube's facts. On the whole shelf, the cube under the pointer. */}
+      {(focus ?? overCube) && origins.has((focus ?? overCube)!) && <CubeFacts shelf={shelf} cubeId={(focus ?? overCube)!} placed={layout.placed} gameById={gameById} />}
     </div>
   )
 }
