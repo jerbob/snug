@@ -334,7 +334,10 @@ export function Shelves({ shelf, onChange, onClose }: { shelf: ShelfConfig; onCh
 /** A small drawing of the shelf front, as a button that opens the shelf editor. */
 export function ShelfMap({ shelf, onClick }: { shelf: Shelf; onClick: () => void }) {
   const columns = stacks(shelf)
-  if (!columns.length) return <button className="shelf-map" onClick={onClick}><span>No shelves yet. Click to add a unit.</span></button>
+  // A div that acts as a button: a <button> does not pass its height to the layout inside it, so the drawing could not
+  // shrink to fit the side panel.
+  const press = { role: 'button', tabIndex: 0, onClick, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick() } } }
+  if (!columns.length) return <div className="shelf-map" {...press}><span>No shelves yet. Click to add a unit.</span></div>
   const stand = shelf.standHeight ?? 0
   const boxes = columns.flatMap((st) => [...unitBoxes(st).values()])
   const cubes = [...cubeOrigins(shelf).values()]
@@ -343,7 +346,7 @@ export function ShelfMap({ shelf, onClick }: { shelf: Shelf; onClick: () => void
   // Height of the drawing in pixels. The width follows the shape of the shelf.
   const H = 150
   return (
-    <button className="shelf-map" onClick={onClick} title="Open the shelf editor">
+    <div className="shelf-map" {...press} title="Open the shelf editor">
       <svg viewBox={`${left - M} ${-top - M} ${right - left + 2 * M} ${top + 2 * M}`} aria-hidden
         height={H} width={(H * (right - left + 2 * M)) / (top + 2 * M)}>
         {stand > 0 && columns.filter(onStand).map((st, k) => {
@@ -363,6 +366,6 @@ export function ShelfMap({ shelf, onClick }: { shelf: Shelf; onClick: () => void
         ))}
       </svg>
       <span>Edit the shelves: drag units, resize them, hang them on the wall</span>
-    </button>
+    </div>
   )
 }

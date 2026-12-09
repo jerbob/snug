@@ -38,6 +38,27 @@ body {
   display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
   background: var(--panel); border-radius: 6px; padding: 18px;
 }
+/* Beside the shelves, the side panel never scrolls: everything fits. Its parts keep their size, and the drawing in
+   the shelf map shrinks to fit what is left, down to nothing. An open list of back-row games scrolls inside itself. */
+@media (min-width: 901px) {
+  .side { overflow: hidden; }
+  .side > * { flex-shrink: 0; }
+  .side > .behind { flex-shrink: 1; min-height: 1.5em; overflow-y: auto; }
+  .side > .shelf-map { display: grid; grid-template-rows: minmax(0, 150px) auto; justify-items: center; flex-shrink: 1; min-height: 78px; }
+  /* 78px: the padding, the gap and the two lines of text under the drawing. The drawing alone shrinks. */
+  .side > .shelf-map svg { height: 100%; width: auto; min-height: 0; }
+}
+/* Short screens: less space between the parts, and the agent button is one line. */
+@media (min-width: 901px) and (max-height: 900px) {
+  .side { gap: 8px; }
+  button.agent .agent-text { display: none; }
+}
+/* Very short screens: no group headings, and the shelf map is only its drawing (its title still says what it does). */
+@media (min-width: 901px) and (max-height: 800px) {
+  .side .sub { display: none; }
+  .side > .shelf-map { grid-template-rows: minmax(0, 150px); min-height: 48px; }
+  .side > .shelf-map span { display: none; }
+}
 @media (max-width: 900px) {
   .app { grid-template-columns: 1fr; height: auto; }
   .stage { height: 75vh; }
@@ -268,7 +289,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .shelf-edit .drop-area { fill: rgb(232 238 247 / 0.25); }
 .shelf-edit .bracket path { fill: #4a5464; }
 /* The shelf minimap at the bottom of the side panel: a button that opens the shelf editor. */
-.shelf-map { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 14px 14px; background: var(--tile); border-radius: 6px; text-align: left; flex: none; }
+.shelf-map { cursor: pointer; transition: background 0.15s; margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 14px 14px; background: var(--tile); border-radius: 6px; text-align: left; flex: none; }
 .shelf-map:hover { background: var(--hover); }
 .shelf-map svg { max-width: 100%; height: auto; flex: none; }
 .shelf-map span { font-size: 12px; line-height: 1.5; color: var(--muted); text-align: center; }
