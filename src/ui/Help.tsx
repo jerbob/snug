@@ -123,7 +123,7 @@ export function Help({ onClose }: { onClose: () => void }) {
         <h3>The final touches</h3>
         <div className="cards">
           <Card title="Short piles outside" art={<><Cube boxes={[[0, 36, 18, 16, C.a], [18, 6, 34, 46, C.c]]} /><Cube boxes={[[0, 6, 34, 46, C.d], [34, 36, 18, 16, C.b]]} /></>}>
-            Shorter piles go to the outer side of each unit, and taller piles go toward the middle. A pile that reaches ¾ of the cube height counts as full. Between two full piles, the taller bottom box goes toward the middle.
+            Shorter piles go to the outer side of each unit, and taller piles go toward the middle. Only the height of the whole pile counts, not the boxes in it.
           </Card>
           <Card title="Flush boxes" art={<><Cube boxes={[[0, 36, 16, 16, C.a], [22, 30, 14, 22, C.b]]} label="narrow gap" bad /><Cube boxes={[[0, 36, 16, 16, C.a], [16, 30, 14, 22, C.b]]} label="space at the wall" /></>}>
             Boxes go flush against their neighbors. Free space goes to the wall, not into narrow gaps between boxes.
