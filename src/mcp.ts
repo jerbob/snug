@@ -3,7 +3,7 @@
 // ponytail: tools only, no streaming or sessions. Use an MCP library if Snug needs prompts, resources or long tasks.
 import format from '../public/llms.txt?raw'
 import { DEFAULT_SHELF, parseSizes } from './core/data'
-import { cm, type Known, type Lookup, planLink, same } from './core/link'
+import { cm, type Known, type Lookup, planLink, readLink, same } from './core/link'
 import { readPlan, type TextPlan } from './core/text'
 import type { Found } from './worker'
 
@@ -46,6 +46,13 @@ const TOOLS = [
     description: 'Checks a Snug plan and returns a link that opens it in Snug (https://snug.jerbob.me). The plan uses the Snug plan format. Snug finds each game on BoardGameGeek by its bggId or name, and uses the box size from BGG. In Snug, the person sees where each box goes, and can change the plan.',
     inputSchema: { type: 'object', properties: { plan: { type: 'object', description: 'The Snug plan, as JSON in the Snug plan format.' } }, required: ['plan'] },
     annotations: { title: 'Make a Snug link', readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  },
+  {
+    name: 'check_snug_link',
+    title: 'Check a Snug link',
+    description: 'Opens a Snug link the way Snug does, and says whether it works and which games it holds. Call it with the exact link that you will give the person.',
+    inputSchema: { type: 'object', properties: { link: { type: 'string', description: 'The whole Snug link.' } }, required: ['link'] },
+    annotations: { title: 'Check a Snug link', readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
 ]
 
@@ -101,6 +108,13 @@ async function call(name: string, args: Record<string, unknown>, bgg: Bgg) {
       + (noSize.length ? ` No size for: ${noSize.join('; ')}. Snug leaves these out unless the person has them in Snug already. Check the names, or give measured sizes in cm, and make the link again.` : '')
       + (short ? ' Snug reached its BGG lookup limit, so some games were not looked up. Try again in an hour.' : ''))
   }
+  if (name === 'check_snug_link') {
+    const link = String(args.link ?? '').trim()
+    const plan = await readLink(link.slice(link.indexOf('#')), bgg.known).catch(() => undefined)
+    const games = plan ? (JSON.parse(plan) as TextPlan).games : undefined
+    if (!link.includes('#') || !games) return text('This link is damaged: Snug cannot open it. Make the link again with make_snug_link, and give the person that link exactly as it is, without retyping it.', true)
+    return text(`The link works. It holds ${games.length} game${games.length === 1 ? "" : "s"}: ${games.map((g) => g.name).join('; ')}`)
+  }
   throw new Error(`There is no tool "${name}".`)
 }
 
@@ -121,7 +135,7 @@ export async function mcp(req: Request, bgg: Bgg): Promise<Response> {
         protocolVersion: VERSIONS.includes(asked) ? asked : VERSIONS[0],
         capabilities: { tools: {} },
         serverInfo: { name: 'snug', title: 'Snug: board game shelf planner', version: '1.0.0', websiteUrl: 'https://snug.jerbob.me/connector/' },
-        instructions: 'Snug plans board game shelves. To turn a photo or list of games into a plan: read snug_plan_format, write the plan with the full name of each game as it is on the box (or its bggId), then call make_snug_link and give the person the link. Leave out box sizes: make_snug_link finds each game on BGG and uses its size. From a photo of shelves, give every game on the shelves its cube, pile and level, and its turn: thin (where its thinnest side points: up when it lies flat, across when it stands like a book, deep when its lid faces out) and long (where its longest side points), so that the plan matches the photo. Give games that are in the photo but not on the shelves \"excluded\": true.',
+        instructions: 'Snug plans board game shelves. To turn a photo or list of games into a plan: read snug_plan_format, write the plan with the full name of each game as it is on the box (or its bggId), then call make_snug_link. Never write or change a Snug link yourself: links that are not from make_snug_link are damaged. Before you show a link, call check_snug_link with the exact link that you will show, and give the person that link with no change. Leave out box sizes: make_snug_link finds each game on BGG and uses its size. From a photo of shelves, give every game on the shelves its cube, pile and level, and its turn: thin (where its thinnest side points: up when it lies flat, across when it stands like a book, deep when its lid faces out) and long (where its longest side points), so that the plan matches the photo. Give games that are in the photo but not on the shelves \"excluded\": true.',
       })
     }
     case 'ping': return ok({})

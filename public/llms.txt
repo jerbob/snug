@@ -19,6 +19,7 @@ Setup and examples: https://snug.jerbob.me/connector/ . Privacy: https://snug.je
   - find_box_sizes(names): box sizes in cm for up to 10 game names, from BoardGameGeek. No BGG account needed.
   - get_bgg_collection(username): the games that a BoardGameGeek user owns, with box sizes in cm. Only for people with a BGG account.
   - make_snug_link(plan): checks a plan and returns a short link to it.
+  - check_snug_link(link): says whether a link works and which games it holds. Call it with the exact link before you show it. Never write or change a link yourself.
 
 ## The format
 
