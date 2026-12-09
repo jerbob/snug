@@ -129,6 +129,30 @@ export interface Score {
   fewestShown: number
   /** Front faces of back-row games, hidden by the front row, in cube fronts: 1.0 is one whole cube front. */
   hidden: number
+  /** What each rule adds to `value`: the parts add up to it. Results saved before this field have none. */
+  parts?: ScoreParts
+}
+
+/** Each rule's share of the score, in fill (0.01 is 1%). Costs are negative. */
+export interface ScoreParts {
+  /** The average fill of the main cubes. */
+  fill: number
+  /** The extra gap corners, at the tidiness price. */
+  corners: number
+  /** Games below the minimum a cube should show. */
+  few: number
+  /** The bonus for each game a cube shows. */
+  each: number
+  /** Steps in the sides of piles. */
+  steps: number
+  /** The emptiest cube, at its weight. */
+  worst: number
+  /** Expansions in the same cube as their base game. */
+  together: number
+  /** Back-row games that the front row hides. */
+  hidden: number
+  /** Games that did not fit. */
+  unplaced: number
 }
 
 /**
@@ -220,14 +244,16 @@ export function score(layout: Layout, shelf: Shelf, games: Game[], tidy = 0.01, 
   const extraCorners: Record<string, number> = {}
   const quality: Record<string, number> = {}
   const shown: Record<string, number> = {}
+  const parts = { corners: 0, few: 0, each: 0, steps: 0 }
   for (const cube of shelf.cubes) {
     const boxes = frontRow(layout.placed.filter((p) => p.cubeId === cube.id))
     fills[cube.id] = boxes.reduce((a, b) => a + b.w * b.h, 0) / (cube.w * cube.h)
     extraCorners[cube.id] = Math.max(0, gapCorners(cube, boxes) - 4)
     shown[cube.id] = boxes.length
     const few = Math.max(0, w.minShown - boxes.length)
-    quality[cube.id] = fills[cube.id] - tidy * extraCorners[cube.id] - w.few * few + w.each * boxes.length
-      - (w.steps ? w.steps * pileSteps(boxes) : 0)
+    const part = { corners: -tidy * extraCorners[cube.id], few: -w.few * few, each: w.each * boxes.length, steps: w.steps ? -w.steps * pileSteps(boxes) : 0 }
+    quality[cube.id] = fills[cube.id] + part.corners + part.few + part.each + part.steps
+    for (const k of Object.keys(parts) as (keyof typeof parts)[]) parts[k] += part[k] / shelf.cubes.length
   }
   const main = shelf.cubes.map((c) => c.id)
   const min = (r: Record<string, number>) => Math.min(...main.map((id) => r[id]))
@@ -242,7 +268,7 @@ export function score(layout: Layout, shelf: Shelf, games: Game[], tidy = 0.01, 
   const hidden = layout.placed.filter((p) => p.z).reduce((a, p) => a + p.w * p.h, 0) / area
   const value = avgQuality + w.worst * minQuality + w.together * together - w.hidden * hidden - UNPLACED_COST * layout.unplaced.length
   return {
-    value, fills, extraCorners, quality, minFill: min(fills), avgFill: avg(fills), minQuality, avgQuality,
+    value, parts: { fill: avg(fills), ...parts, worst: w.worst * minQuality, together: w.together * together, hidden: -w.hidden * hidden, unplaced: -UNPLACED_COST * layout.unplaced.length }, fills, extraCorners, quality, minFill: min(fills), avgFill: avg(fills), minQuality, avgQuality,
     totalExtraCorners: main.reduce((a, id) => a + extraCorners[id], 0), together, shown, fewestShown: min(shown), hidden,
   }
 }

@@ -322,6 +322,9 @@ describe('algorithms on the real collection', () => {
       expect(ids).toEqual(games.map((g) => g.id).sort())
       const s = score(layout, shelf, games)
       expect(s.avgFill).toBeGreaterThan(0)
+      // The breakdown in the side panel adds up to the score, with every weight on.
+      const t = score(layout, shelf, games, 0.03, { steps: 0.02, together: 0.2, hidden: 0.1 })
+      expect(Object.values(t.parts!).reduce((a, b) => a + b)).toBeCloseTo(t.value, 9)
     })
   }
 

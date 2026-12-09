@@ -403,3 +403,22 @@ button.primary.stale:hover { background: #4ea56b; box-shadow: 0 0 22px rgb(78 16
   .top .help { width: 36px; height: 36px; min-height: 36px; }
   .view3d .search-open { width: 40px; height: 40px; }
 }
+
+/* The kind of the settings under it: prices, a weight and a target, or rules. */
+.sub { margin: 0 0 -6px; font-size: 11px; color: var(--muted); }
+/* Bars from the middle: costs (orange) to the left, bonuses (blue) to the right. Each row: label, bar, value. */
+.breakdown .hint { margin-bottom: 8px; }
+.bars { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--muted); }
+.behind .bars { padding: 0; margin-top: 10px; gap: 4px; line-height: normal; }
+.bars li { display: grid; grid-template-columns: minmax(0, 1fr) 80px 40px; gap: 8px; align-items: center; }
+.bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { position: relative; height: 8px; background: var(--tile); border-radius: 2px; }
+.bar { position: absolute; top: 0; bottom: 0; }
+.bar.bonus { left: 50%; background: #338ced; border-radius: 0 4px 4px 0; }
+.bar.cost { right: 50%; background: #e76624; border-radius: 4px 0 0 4px; }
+.bar-value { text-align: right; font-variant-numeric: tabular-nums; color: #d5dbe3; }
+.changes { margin-top: 12px; }
+.changes .hint { margin-bottom: 6px; }
+.behind .changes ul { padding: 0; margin: 0; gap: 4px; font-size: 11px; }
+.changes li { display: flex; justify-content: space-between; gap: 8px; }
+.changes li span:last-child { color: #d5dbe3; font-variant-numeric: tabular-nums; }
