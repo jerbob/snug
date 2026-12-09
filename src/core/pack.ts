@@ -194,8 +194,8 @@ function reorderPiles(
   // Families count only when the cube holds two boxes of one family.
   const fams = family && front.map((o) => family.get(o.gameId) ?? o.gameId)
   const together = fams && new Set(fams).size < fams.length ? (next: Placed[]) => familyPairs(next, family!) : () => 0
-  // Best: the fewest shorter piles inside, then the most family contacts, then the fewest slots, then the fewest
-  // steps that face the inner side. The current order and the inner side come first, so they win ties.
+  // Best: the fewest shorter piles inside, then the most family contacts, then the fewest steps that face the inner
+  // side (a straight inner edge matters more than a slot at the other end), then the fewest slots. The current order and the inner side come first, so they win ties.
   // Each order is judged as it is, and with every level above it lined up on the inner side (not deep): else a swap
   // looks worse than it is, with the boxes higher up still lined up for the old order.
   let best: { key: number[]; front: Placed[] } | null = null
@@ -206,7 +206,7 @@ function reorderPiles(
     for (const align of aligns) {
       const laid = lay(order, align)
       for (const next of deep ? [laid, lineUpAbove(laid, above, on, cube, side, rules, family)] : [laid]) {
-        const key = [w, -together(next), slots(next), innerSteps(next, on, side)]
+        const key = [w, -together(next), innerSteps(next, on, side), slots(next)]
         if ((!best || beats(key, best.key)) && !next.some((o) => checkBox(o, next, cube, rules))) best = { key, front: next }
       }
     }
@@ -230,17 +230,20 @@ function lineUpAbove(front: Placed[], ids: Set<string>, on: Map<string, (string 
 }
 
 /**
- * Steps that face the inner side: a box whose boxes on top stop more than 1 cm short of its inner edge.
+ * Steps that face the inner side: a box whose boxes on top stop more than STEP short of its inner edge.
  * Flat boxes of different widths look neat flush against a standing box, with their uneven ends at the outer wall.
+ * Small steps add up: Tsuro 0.9 cm in from Modern Art, Battleship 0.5 cm more, then 0.5 cm more, by the wall.
  */
+const STEP = 0.3
 function innerSteps(front: Placed[], on: Map<string, (string | null)[]>, side: number): number {
   if (!side) return 0
   let n = 0
   for (const b of front) {
     const top = front.filter((o) => on.get(o.gameId)!.includes(b.gameId))
-    if (!top.length) continue
+    // The top of a pile counts nothing: one box on top can go flush against its neighbor (Deep Sea Adventure against Startups).
+    if (!top.some((t) => front.some((o) => on.get(o.gameId)!.includes(t.gameId)))) continue
     const short = side < 0 ? b.x + b.w - Math.max(...top.map((o) => o.x + o.w)) : Math.min(...top.map((o) => o.x)) - b.x
-    if (short > 1) n++
+    if (short > STEP) n++
   }
   return n
 }

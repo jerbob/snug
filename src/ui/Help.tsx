@@ -123,7 +123,7 @@ export function Help({ onClose }: { onClose: () => void }) {
         <h3>The final touches</h3>
         <div className="cards">
           <Card title="Short piles outside" art={<><Cube boxes={[[0, 36, 18, 16, C.a], [18, 6, 34, 46, C.c]]} /><Cube boxes={[[0, 6, 34, 46, C.d], [34, 36, 18, 16, C.b]]} /></>}>
-            Shorter piles go to the outer side of each unit, and taller piles go toward the middle. Only the height of the whole pile counts, not the boxes in it. When two piles are about the same height, the flat boxes line up flush against their neighbor, and their uneven ends face the outer wall.
+            Shorter piles go to the outer side of each unit, and taller piles go toward the middle. Only the height of the whole pile counts, not the boxes in it. A stack of flat boxes keeps a straight edge on the side toward the middle, and its uneven ends face the outer wall.
           </Card>
           <Card title="Flush boxes" art={<><Cube boxes={[[0, 36, 16, 16, C.a], [22, 30, 14, 22, C.b]]} label="narrow gap" bad /><Cube boxes={[[0, 36, 16, 16, C.a], [16, 30, 14, 22, C.b]]} label="space at the wall" /></>}>
             Boxes go flush against their neighbors. Free space goes to the wall, not into narrow gaps between boxes.

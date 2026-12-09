@@ -259,18 +259,19 @@ describe('shortOutside on real cases', () => {
     ;[[x('justOne'), 0.5], [x('quoridor'), 5.5], [x('tsuro'), 5.5]].forEach(([got, want]) => expect(got).toBeCloseTo(want))
   })
 
-  it('left cube: the stacks on Bomb Busters go by height, shortest outside', () => {
+  it('left cube: the stacks on Bomb Busters go by height, shortest outside, with a straight inner edge', () => {
     const x = run('main-r1c1', [
       ['tsuro', 0.2, 0, 5.3, 24, 24], ['quoridor', 5.5, 0, 28, 6, 28], ['bombBusters', 6.5, 6, 27, 5, 27],
       ['codenames', 6.5, 11, 5, 16.2, 23.2], ['galaxyTrucker', 11.8, 11, 6.5, 19, 27.5], ['secretHitler', 18.3, 11, 15.2, 5.4, 38.1],
       ['childrenOfBlood', 18.3, 16.4, 9.4, 16, 23], ['decrypto', 28.5, 16.4, 5, 16, 23],
     ])
-    // Bomb Busters closes the gap to Tsuro. Only the height of each stack counts: Codenames (27.2 cm), then
-    // Galaxy Trucker (30 cm), then the Secret Hitler stack (32.4 cm), from the outer (left) side in.
-    expect(x('bombBusters')).toBeCloseTo(0.2 + 5.3)
-    expect(x('codenames')).toBeCloseTo(x('bombBusters'))
-    expect(x('galaxyTrucker')).toBeCloseTo(x('codenames') + 5)
-    expect(x('secretHitler')).toBeCloseTo(x('galaxyTrucker') + 6.5)
+    // Bomb Busters keeps a straight edge with Quoridor at the inner (right) wall, so it leaves 1 cm by Tsuro.
+    // Only the height of each stack counts: Codenames (27.2 cm), then Galaxy Trucker (30 cm), then the
+    // Secret Hitler stack (32.4 cm), from the outer (left) side in, the last flush at the inner wall.
+    expect(x('bombBusters') + 27).toBeCloseTo(33.5)
+    expect(x('codenames')).toBeLessThan(x('galaxyTrucker'))
+    expect(x('galaxyTrucker') + 6.5).toBeCloseTo(x('secretHitler'))
+    expect(x('secretHitler') + 15.2).toBeCloseTo(33.5)
   })
 
   it('right cube: My Favourite Things closes the gap to Battle Line; left cube: Avalon goes inside, shorter UNO outside', () => {
@@ -331,6 +332,17 @@ describe('shortOutside on real cases', () => {
     ])
     expect(y('collectors')).toBeGreaterThan(y('parks'))
     for (const g of ['parks', 'boss', 'poetry', 'spots', 'crew', 'moreCards']) expect(y(g) + ({ parks: 21.49, boss: 21.29, poetry: 20.19, spots: 17.78, crew: 18.01, moreCards: 17.48 } as Record<string, number>)[g]).toBeCloseTo(y('collectors'))
+  })
+
+  it('right cube: a stack of flat boxes keeps a straight edge at the inner (left) wall, even with slots by a standing box', () => {
+    // The screenshot: the stack on Modern Art stepped in from the left wall (0.9, 1.4, 1.9 cm), flush against Galaxy Trucker.
+    const x = run('top-r1c2', [
+      ['modernArt', 0, 0, 24.89, 5.08, 24.89], ['tsuro', 0.89, 5.08, 24, 5.31, 24], ['battleship', 1.39, 10.39, 23.5, 4.5, 16],
+      ['justOne', 1.88, 14.89, 23.01, 5, 16], ['decrypto', 1.88, 19.89, 23.01, 5, 16], ['avalon', 1.88, 24.89, 19.99, 4.5, 19.99],
+      ['lotr', 1.88, 29.39, 10.39, 3.99, 21.89], ['uno', 12.27, 29.39, 9.53, 3.81, 11.76],
+      ['trucker', 24.89, 0, 6.5, 27.51, 19], ['rafter', 24.89, 27.51, 6.35, 3.3, 10.92],
+    ])
+    for (const g of ['modernArt', 'tsuro', 'battleship', 'justOne', 'decrypto', 'avalon']) expect(x(g)).toBeCloseTo(0)
   })
 
   it('left cube: a pile of flat boxes lines up on the right, toward the middle of the unit', () => {
