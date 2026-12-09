@@ -40,8 +40,10 @@ class Reader {
   private i = 0
   constructor(private b: Uint8Array) {}
   get(width: number) {
+    // A damaged link reads past its end: stop there, before a huge count builds a huge plan.
+    if (this.i + width > this.b.length * 8) throw new Error('The link ends too soon.')
     let v = 0
-    for (let k = 0; k < width; k++, this.i++) v = v * 2 + (((this.b[this.i >> 3] ?? 0) >> (7 - (this.i & 7))) & 1)
+    for (let k = 0; k < width; k++, this.i++) v = v * 2 + ((this.b[this.i >> 3] >> (7 - (this.i & 7))) & 1)
     return v
   }
   flag() { return this.get(1) === 1 }
