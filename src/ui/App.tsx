@@ -359,24 +359,20 @@ export function App() {
         </div>
 
         <h4 className="group">Score</h4>
-        {/* Three kinds of setting: prices in % fill, a weight and a target, and (in More options) pass-or-fail rules. */}
-        <p className="sub">Prices, in % fill</p>
         <Slider label={`Tidiness: one extra gap corner costs ${tidy}% fill`} value={tidy} max={5} step={0.5} onChange={set('tidy')} />
         <Slider label={`An expansion with its base game adds ${t.together}% fill`} value={t.together} max={50} step={0.1} onChange={set('together')} />
-        <p className="sub">Weight and target</p>
-        <Slider label={`The emptiest cube counts ×${t.worst} next to the average`} value={t.worst} max={2} step={0.1} onChange={set('worst')} />
+        <Slider label={t.genre ? `Each game outside the main genre of its cube costs ${t.genre}% fill` : 'Games of different genres can share a cube at no cost'} value={t.genre} max={20} step={0.5} onChange={set('genre')} />
         <Slider label={`Each cube shows at least ${count(t.minShown, 'game')}`} value={t.minShown} min={1} max={6} step={1} onChange={set('minShown')} />
         {/* Settings that most people leave alone. New settings go here unless the user says otherwise. */}
         <button className="more-open" popoverTarget="more">More options…</button>
         {/* A popover: no backdrop, so the shelves stay in view. A click outside or Escape closes it. */}
         <div id="more" popover="auto" className="more-pop">
           <div className="more-body">
-            <p className="sub">Prices, in % fill</p>
+            <Slider label={`The emptiest cube counts ×${t.worst} next to the average`} value={t.worst} max={2} step={0.1} onChange={set('worst')} />
             <Slider label={`Each game a cube shows below the minimum costs ${t.few}% fill`} value={t.few} max={20} step={1} onChange={set('few')} />
             <Slider label={`Each game a cube shows adds ${t.each}% fill: more games in view against a fuller cube`} value={t.each} max={5} step={0.5} onChange={set('each')} />
             <Slider label={`One cube front of hidden games costs ${t.hidden}% fill`} value={t.hidden} max={20} step={1} onChange={set('hidden')} />
             <Slider label={t.steps ? `Each step in the side of a pile costs ${t.steps}% fill` : 'Steps in the sides of piles cost nothing'} value={t.steps} max={10} step={0.5} onChange={set('steps')} />
-            <Slider label={t.genre ? `Each game outside the main genre of its cube costs ${t.genre}% fill` : 'Games of different genres can share a cube at no cost'} value={t.genre} max={20} step={0.5} onChange={set('genre')} />
             <h4 className="group">Stability</h4>
             <p className="sub">Rules: a plan passes or fails them</p>
             <Slider label={t.support ? `A box rests on at least ${t.support}% of its bottom` : 'A box only has to touch a box under it'} value={t.support} min={0} max={100} limit={100} step={5} onChange={set('support')} />
