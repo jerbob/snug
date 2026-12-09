@@ -129,8 +129,9 @@ export function cubeFacts(shelf: Shelf, cubeId: string, placed: Placed[], gameBy
   const fill = front.reduce((a, b) => a + b.w * b.h, 0) / (cube.w * cube.h)
   const corners = boxes.length ? Math.max(0, gapCorners(cube, front) - 4) : 0
   const games = boxes.map((p) => gameById.get(p.gameId)!)
-  const genres = genreCounts(games.map((g) => g.genres))
-  const known = games.filter((g) => g.genres?.length).length
+  // Each game in the genre that it counts in for grouping (Game.group).
+  const genres = genreCounts(games.map((g) => (g.group ? [g.group] : undefined)))
+  const known = games.filter((g) => g.group).length
   // Genres in a tie for the most games are all main.
   const main = genres.filter(([, n]) => n === genres[0]?.[1])
   const families = games.filter((g) => g.baseId && boxes.some((p) => p.gameId === g.baseId)).length

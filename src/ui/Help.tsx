@@ -90,7 +90,7 @@ export function Help({ onClose }: { onClose: () => void }) {
             A step is where boxes on top stop more than 1 cm short of a side. Each step costs {T.steps}% fill (in More options).
           </Card>
           <Card title="8. Games grouped by genre" art={<><Cube boxes={[[0, 38, 52, 14, C.a], [0, 26, 52, 12, C.e], [0, 16, 52, 10, C.a]]} label="mixed" bad /><Cube boxes={[[0, 38, 52, 14, C.a], [0, 26, 52, 12, C.a], [0, 16, 52, 10, C.a]]} label="one genre" /></>}>
-            Off at first. BGG gives each game its genres, such as party game, strategy game or family game. The main genre of a cube is the one that most of its games share. The genre slider in the side panel makes each game outside it cost some fill.
+            Off at first. BGG gives each game its genres, such as party game, strategy game or family game. Each game counts in its rarest genre in your collection, so a broad genre such as family game does not hide a more telling one. The main genre of a cube is the one that most of its games count in. The genre slider in the side panel makes each game outside it cost some fill.
           </Card>
         </div>
 

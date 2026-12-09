@@ -128,7 +128,7 @@ describe('score', () => {
     // Root is a war game and a strategy game: it shares a cube with strategy games at no cost.
     expect(offGenre([['War Game', 'Strategy Game'], ['Strategy Game'], ['Strategy Game']])).toBe(0)
     expect(offGenre([undefined, []])).toBe(0)
-    const games: Game[] = [0, 1, 2].map((n) => ({ id: `g${n}`, name: `G${n}`, dims: [1, 1, 1], genres: [n < 2 ? 'Party Game' : 'Thematic'] }))
+    const games: Game[] = withGenres([0, 1, 2].map((n) => ({ id: `g${n}`, name: `G${n}`, dims: [1, 1, 1], genres: [n < 2 ? 'Party Game' : 'Thematic'] })), {})
     const layout = { placed: [at(0), at(1), at(2)], unplaced: [] }
     const off = score(layout, shelf, games, 0.01, { genre: 0.05 })
     expect(off.offGenre).toBe(1)
@@ -149,6 +149,14 @@ describe('genres', () => {
     const g = (id: string, more: Partial<Game> = {}): Game => ({ id, name: id, dims: [1, 1, 1], ...more })
     const out = withGenres([g('1', { genres: ['Thematic'] }), g('2', { baseId: '1' }), g('3'), g('4')], { '4': ['Party Game'] })
     expect(out.map((x) => x.genres)).toEqual([['Thematic'], ['Thematic'], undefined, ['Party Game']])
+  })
+
+  it('groups each game in its rarest genre in the collection, so a broad genre does not hide a telling one', () => {
+    const g = (id: string, genres: string[], excluded = false) => ({ id, name: id, dims: [1, 1, 1] as [number, number, number], genres, excluded })
+    const out = withGenres([g('catan', ['Family Game', 'Strategy Game']), g('sky', ['Family Game', 'Thematic']), g('fam', ['Family Game']),
+      g('arcs', ['Strategy Game']), g('x', ['Thematic'], true), g('y', ['Thematic'], true), g('z', ['Thematic'], true)], {})
+    // Family Game: 3 games, Strategy Game: 2, Thematic: 1 (left-out games do not count).
+    expect(out.map((x) => x.group)).toEqual(['Strategy Game', 'Thematic', 'Family Game', 'Strategy Game', 'Thematic', 'Thematic', 'Thematic'])
   })
 
   it('the built-in collection has genres', () => {

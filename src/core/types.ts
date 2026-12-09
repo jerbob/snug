@@ -24,6 +24,11 @@ export interface Game {
   cube?: string
   /** BGG's genres for the game, the best rank first (src/core/bgg.ts genresOf). Left out: not known. */
   genres?: string[]
+  /**
+   * The one genre that the game counts in for grouping: its rarest genre in the collection (withGenres). A broad
+   * genre that most games share (Family Game) does not hide a more telling one (Thematic, Party Game).
+   */
+  group?: string
 }
 
 export interface Cube {
