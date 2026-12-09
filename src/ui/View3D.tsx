@@ -26,12 +26,14 @@ interface Props {
   peekCube?: string | null
   /** Open a cube, and show a game in it if one is given. Null goes back to the whole shelf. */
   onPick: (cubeId: string | null, gameId?: string | null) => void
+  /** A genre under the pointer in a link: every game outside it turns see-through. */
+  peekGenre?: string | null
   /** The active cube: the open one, else the one under the pointer. The scores box shows its facts. */
   onActive?: (cubeId: string | null) => void
 }
 
 /** The shelves in 3D. The front is at z = 0, and the wall is behind the units. Drag to turn. */
-export function View3D({ shelf, layout, rules, gameById, progress, children, picked, reveal, peek, peekCube, onPick, onActive }: Props) {
+export function View3D({ shelf, layout, rules, gameById, progress, children, picked, reveal, peek, peekCube, peekGenre, onPick, onActive }: Props) {
   const origins = cubeOrigins(shelf)
   const all = [...origins.values()]
   const top = Math.max(...all.map((o) => o.y + o.cube.h))
@@ -58,7 +60,8 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
   const target = shown ? layout.placed.find((p) => p.gameId === shown && (!focus || p.cubeId === focus)) : undefined
   const lit = !target && !focus && peekCube && origins.has(peekCube) ? peekCube : null
   const covers = new Set(target ? layout.placed.filter((p) => (!focus || p.cubeId === focus) && p.gameId !== target.gameId).map((p) => p.gameId)
-    : lit ? layout.placed.filter((p) => p.cubeId !== lit).map((p) => p.gameId) : [])
+    : lit ? layout.placed.filter((p) => p.cubeId !== lit).map((p) => p.gameId)
+    : peekGenre ? layout.placed.filter((p) => !gameById.get(p.gameId)?.genres?.includes(peekGenre)).map((p) => p.gameId) : [])
   // Opacity of the other boxes: 1, fading to SEE_THROUGH while a game is shown.
   const veil = useRef(1)
   // A phone: no person for scale, so the shelf gets the whole width.
@@ -67,8 +70,10 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
   const live = (cubeId: string) => !focus || cubeId === focus
   // A click opens the cube. A drag (to turn the view) is not a click. In the open cube, the click goes on through the
   // see-through walls (and the invisible front) to the game behind them.
-  const open = (cubeId: string) => (e: { delta: number; stopPropagation: () => void }) => {
-    if (e.delta > 4 || !live(cubeId) || cubeId === focus) return
+  // A click on the empty open cube (no game behind the wall) hides the shown game again.
+  const open = (cubeId: string) => (e: { delta: number; stopPropagation: () => void; intersections: { object: { userData: Record<string, unknown> } }[] }) => {
+    if (e.delta > 4 || !live(cubeId)) return
+    if (cubeId === focus) { if (!e.intersections.some((i) => i.object.userData.ownFade)) onPick(cubeId); return }
     e.stopPropagation()
     onPick(cubeId)
   }
@@ -188,7 +193,7 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
         })}
       </Canvas>
       {children}
-      {focus && <button className="back" onClick={() => onPick(null)}>← Whole shelf</button>}
+      {focus && <button className="back" onClick={() => onPick(null)}>Whole shelf</button>}
       {hover && <div className="hover">{hover}</div>}
     </div>
   )
