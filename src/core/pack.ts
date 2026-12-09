@@ -178,7 +178,15 @@ function reorderPiles(
   const wrong = outside('top'), wrongFoot = outside('foot')
   // Line the piles up on one side of the base: 1 left, -1 right, 0 centered.
   const base = front.find((o) => o.gameId === baseId)
-  const [lo, hi] = base ? [base.x, base.x + base.w] : [0, cube.w]
+  let [lo, hi] = base ? [base.x, base.x + base.w] : [0, cube.w]
+  // A box beside the base that sticks out over it, above the base, is the edge: the piles go flush against it.
+  // Monikers (10.11 cm) on My Favourite Things (10.01 cm) reaches 1 mm over Galaxy Trucker beside it.
+  const floor = base ? base.y + base.h : 0
+  for (const o of front) {
+    if (o === base || above.has(o.gameId) || o.y + o.h <= floor + 1e-6) continue
+    if (o.x < lo - 1e-6 && o.x + o.w > lo) lo = o.x + o.w
+    if (o.x + o.w > hi + 1e-6 && o.x < hi) hi = o.x
+  }
   const total = piles.reduce((a, p) => a + p.hi - p.lo, 0)
   const lay = (order: Pile[], align: number) => {
     let x = align === 1 ? lo : align === -1 ? hi - total : (lo + hi - total) / 2
@@ -268,15 +276,17 @@ function familiesTogether(front: Placed[], on: Map<string, (string | null)[]>, f
 
 /** A gap wider than this is open space, not a slot. */
 const SLOT = 3
+/** A slot shorter than this does not show, for example the 1 mm notch under a box that reaches over its neighbor. */
+const LOW_SLOT = 1
 
-/** Narrow gaps between boxes side by side at the same height, with no box between them. A gap at a wall is fine. */
+/** Narrow gaps between boxes side by side at the same height, with no box between them. A gap at a wall is fine, and so is one too low to show (LOW_SLOT). */
 function slots(front: Placed[]): number {
   const ys = (a: Placed, b: Placed) => [Math.max(a.y, b.y), Math.min(a.y + a.h, b.y + b.h)]
   let n = 0
   for (const l of front)
     for (const r of front) {
       const gap = r.x - (l.x + l.w), [y0, y1] = ys(l, r)
-      if (gap <= 0.05 || gap > SLOT || y1 - y0 < 1e-6) continue
+      if (gap <= 0.05 || gap > SLOT || y1 - y0 < LOW_SLOT) continue
       // Another box in the gap, at the same height, closes it.
       if (!front.some((c) => c.x < r.x - 1e-6 && c.x + c.w > l.x + l.w + 1e-6 && c.y < y1 - 1e-6 && c.y + c.h > y0 + 1e-6)) n++
     }
