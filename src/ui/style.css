@@ -111,6 +111,11 @@ button.primary:hover { background: #8b96a6; color: #fff; box-shadow: 0 0 16px rg
 }
 .view3d .stats dt { color: var(--muted); }
 .view3d .stats dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+/* The active cube's facts, in the same box: its name on top, and long values (genres) under their label. */
+.view3d .stats.cube { width: 240px; }
+.view3d .stats .title { grid-column: 1 / -1; color: #d5dbe3; margin-bottom: 4px; }
+.view3d .stats .wide { grid-column: 1 / -1; }
+.view3d .stats dd.wide { text-align: left; margin-top: -2px; }
 .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .top .help { width: 26px; height: 26px; padding: 0; border-radius: 50%; flex: none; margin: -8px -6px 0 0; }
 .dialog.narrow { width: min(680px, 95vw); }
@@ -123,18 +128,6 @@ button.primary:hover { background: #8b96a6; color: #fff; box-shadow: 0 0 16px rg
   position: absolute; left: 12px; bottom: 12px; padding: 10px 14px; border-radius: 6px;
   background: var(--panel); color: var(--muted); font-size: 12px;
 }
-/* Facts about the cube under the pointer. pointer-events: none, so it never takes the hover from the cube. */
-.view3d .cube-facts {
-  position: absolute; right: 12px; bottom: 12px; width: 300px; padding: 12px 14px; border-radius: 6px;
-  background: var(--panel); color: var(--muted); font-size: 12px; pointer-events: none;
-}
-.view3d .cube-facts .title { color: #d5dbe3; margin-bottom: 8px; }
-.view3d .cube-facts dl { display: grid; gap: 4px; }
-.view3d .cube-facts dl > div { display: grid; grid-template-columns: auto 1fr; gap: 12px; }
-.view3d .cube-facts dt { white-space: nowrap; }
-.view3d .cube-facts dl > div.wide { grid-template-columns: 1fr; gap: 2px; }
-.view3d .cube-facts dd { margin: 0; color: #d5dbe3; text-align: right; white-space: nowrap; }
-.view3d .cube-facts .wide dd { text-align: left; white-space: normal; }
 
 button.unplaced-open { anchor-name: --unplaced; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; border-radius: 6px; background: #3a1d24; color: var(--warn); font-size: 12px; }
 button.unplaced-open:hover { background: #4a222c; color: #ff8a9c; }

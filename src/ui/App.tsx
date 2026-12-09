@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { applyCollection, buildShelf, rulesFor, withGenres } from '../core/data'
 import { algorithms } from '../core/algorithms'
 import { fitPlan } from '../core/pack'
@@ -9,7 +9,7 @@ import { readPlan, writePlan } from '../core/text'
 import { canonical, type Config, count, DEFAULT_CONFIG, DEFAULT_TUNING, imported, type Save, type Tuning, useConfig, useGenres, useStored, useTuning } from './config'
 import { Games } from './Games'
 import { Agent } from './Agent'
-import { Changes, Prices, ScoreBars } from './Breakdown'
+import { Changes, cubeFacts, Prices, ScoreBars } from './Breakdown'
 import { Help } from './Help'
 import { Saves } from './Saves'
 import { ShelfMap, Shelves } from './Shelves'
@@ -224,6 +224,9 @@ export function App() {
     return score(result.layout, shownShelf, shownGames, tuning.tidy / 100, weightsOf({ ...DEFAULT_TUNING, ...tuning }))
   }, [result, shownShelf, shownGameById])
   const behind = shownLayout?.placed.filter((p) => p.z) ?? []
+  // The open cube, or the cube under the pointer: the scores box shows its facts instead of the whole shelf's.
+  const [activeCube, setActiveCube] = useState<string | null>(null)
+  const facts = activeCube && shownLayout && shelf.cubes.some((c) => c.id === activeCube) ? cubeFacts(shelf, activeCube, shownLayout.placed, shownGameById) : null
   // The cube that a score is about: the first cube with that value.
   const cubeWith = (values: Record<string, number> | undefined, v: number | undefined) =>
     Object.entries(values ?? {}).find(([, x]) => x === v)?.[0]
@@ -282,7 +285,7 @@ export function App() {
           </div>
         )}
         {result && shelf.cubes.length > 0 && (
-          <View3D shelf={shelf} layout={shownLayout!} rules={rules} gameById={shownGameById} progress={running ? result?.progress ?? 0 : undefined} picked={view.cube} reveal={view.game} peek={hover} peekCube={hoverCube} onPick={(cube, game = null) => setView({ cube, game })}>
+          <View3D shelf={shelf} layout={shownLayout!} rules={rules} gameById={shownGameById} progress={running ? result?.progress ?? 0 : undefined} picked={view.cube} reveal={view.game} peek={hover} peekCube={hoverCube} onPick={(cube, game = null) => setView({ cube, game })} onActive={setActiveCube}>
             <div className="search">
               {find === null
                 ? <button className="search-open" onClick={() => setFind('')} aria-label="Find a game" title="Find a game">
@@ -312,14 +315,22 @@ export function App() {
             </div>
             {s && (
               <div className="corner">
-              <dl className="stats">
+              {facts
+                ? <dl className="stats cube">
+                    <dt className="title">{facts.title}</dt>
+                    {/* A long value (a list of genres) goes under its label. */}
+                    {facts.facts.map(([k, v]) => v.length > 16
+                      ? <Fragment key={k}><dt className="wide">{k}</dt><dd className="wide">{v}</dd></Fragment>
+                      : <Fragment key={k}><dt>{k}</dt><dd>{v}</dd></Fragment>)}
+                  </dl>
+                : <dl className="stats">
                 <dt>{to(worst, 'Worst cube')}</dt><dd>{to(worst, pct(s.minFill))}</dd>
                 <dt>Average</dt><dd>{pct(s.avgFill)}</dd>
                 <dt>Extra corners</dt><dd>{s.totalExtraCorners}</dd>
                 <dt>Back row</dt><dd>{behind.length}</dd>
                 <dt>{to(fewest, 'Fewest games in a cube')}</dt><dd>{to(fewest, s.fewestShown)}</dd>
                 <dt>Time</dt><dd>{running ? `${pct(result.progress ?? 0)} done` : result.ms ? `${(result.ms / 1000).toFixed(1)} s` : '…'}</dd>
-              </dl>
+              </dl>}
               {/* The score by rule, what changed since the plan before, and the prices. Manual, so it stays open while the sliders move. */}
               {scored?.parts && <>
                 <button className="score-open" popoverTarget="score">Score breakdown</button>
