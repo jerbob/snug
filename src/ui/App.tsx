@@ -319,6 +319,16 @@ export function App() {
                 <dt>{to(fewest, 'Fewest games in a cube')}</dt><dd>{to(fewest, s.fewestShown)}</dd>
                 <dt>Time</dt><dd>{running ? `${pct(result.progress ?? 0)} done` : result.ms ? `${(result.ms / 1000).toFixed(1)} s` : '…'}</dd>
               </dl>
+              {/* The score by rule, what changed since the plan before, and the prices. Manual, so it stays open while the sliders move. */}
+              {scored?.parts && <>
+                <button className="score-open" popoverTarget="score">Score breakdown</button>
+                <div id="score" popover="manual" className="score-pop">
+                  <h4>Score {scored.value.toFixed(3)}, by rule, in % fill</h4>
+                  <ScoreBars score={scored} />
+                  {before && result.key && before.key !== result.key && <Changes before={before} now={result} />}
+                  <Prices t={t} />
+                </div>
+              </>}
               {/* Games that did not fit: a warning under the numbers. Its list is a popover, so nothing moves. */}
               {result.layout.unplaced.length > 0 && <>
                 <button className="unplaced-open" popoverTarget="unplaced">
@@ -355,7 +365,6 @@ export function App() {
         <p className="sub">Weight and target</p>
         <Slider label={`The emptiest cube counts ×${t.worst} next to the average`} value={t.worst} max={2} step={0.1} onChange={set('worst')} />
         <Slider label={`Each cube shows at least ${count(t.minShown, 'game')}`} value={t.minShown} min={1} max={6} step={1} onChange={set('minShown')} />
-        <Prices t={t} />
         {/* Settings that most people leave alone. New settings go here unless the user says otherwise. */}
         <button className="more-open" popoverTarget="more">More options…</button>
         {/* A popover: no backdrop, so the shelves stay in view. A click outside or Escape closes it. */}
@@ -385,13 +394,6 @@ export function App() {
           <button onClick={() => { more.current = true; setRunId((n) => n + 1) }} title="Runs the next seeds, and keeps the plan with the higher score">Try {PARALLEL} more seeds</button>
         )}
         {outcome && <p className="hint">{outcome}</p>}
-        {scored?.parts && result && (
-          <details className="behind" open>
-            <summary>Score {scored.value.toFixed(3)}, by rule, in % fill</summary>
-            <ScoreBars score={scored} />
-            {before && result.key && before.key !== result.key && <Changes before={before} now={result} />}
-          </details>
-        )}
         <button onClick={() => setT(DEFAULT_TUNING)}>Reset all settings to the defaults</button>
 
         {behind.length > 0 && (
