@@ -172,6 +172,22 @@ describe('shortOutside', () => {
     expect(validate({ placed: out, unplaced: [] }, shelf, rules)).toEqual([])
   })
 
+  it('puts a box flush against a neighbor that reaches over its base, even with a gap too small to see', () => {
+    // The screenshot: Monikers (10.11 cm) on My Favourite Things (10.01 cm) reaches 1 mm over Galaxy Trucker.
+    // Secret Hitler on Galaxy Trucker goes to the inner side (left, in a right cube), flush against Monikers.
+    const id = 'main-r2c2'
+    const placed: Placed[] = [
+      { gameId: 'gloomhaven', cubeId: id, x: 0, y: 0, w: 29.21, h: 19.05, d: 40.64 },
+      { gameId: 'favourite', cubeId: id, x: 0, y: 19.05, w: 10.01, h: 7.01, d: 15.01 },
+      { gameId: 'trucker', cubeId: id, x: 10.01, y: 19.05, w: 19, h: 6.5, d: 27.51 },
+      { gameId: 'monikers', cubeId: id, x: 0, y: 26.06, w: 10.11, h: 6.3, d: 11.1 },
+      { gameId: 'hitler', cubeId: id, x: 13.77, y: 25.55, w: 15.24, h: 5.41, d: 38.1 },
+    ]
+    const out = shortOutside({ placed, unplaced: [] }, shelf, rules).placed
+    expect(out.find((p) => p.gameId === 'hitler')!.x).toBeCloseTo(10.11, 6)
+    expect(validate({ placed: out, unplaced: [] }, shelf, rules)).toEqual([])
+  })
+
   it('between piles of the same height, puts the order where a family touches first', () => {
     // The screenshot: Riverfolk (a Root expansion) stands beside Quoridor. On Quoridor: Onitama, then Root with
     // Tiny Epic Mechs across it. Both piles reach 29 cm, so only the family decides: Root goes next to Riverfolk.
