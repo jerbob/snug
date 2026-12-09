@@ -143,12 +143,12 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
         {all.map(({ cube, x, y }) => (
           <Fade key={cube.id} amount={cube.id === kept ? undefined : others}>
             <mesh position={[x + cube.w / 2, y + cube.h / 2, -cube.d / 2]} onClick={open(cube.id)}>
-              {/* The fill is 2 mm inside the cube on each side. At full size its front is in the same plane as the box fronts, and it flickers over them in tiles. */}
-              <boxGeometry args={[cube.w - 0.4, cube.h - 0.4, cube.d - 0.4]} />
-              {/* Faces: +x, -x, +y, -y, +z, -z. The front (+z) and back (-z) are open, like a Kallax. */}
+              {/* The cube's walls and their edges, 1 mm outside the cube: a box that is flush with a wall is not in the same plane, so it
+                  does not flicker, and it does not cover the edges. A box that sticks out does. Faces: +x, -x, +y, -y, +z, -z.
+                  The front (+z) and back (-z) are open, like a Kallax. */}
+              <boxGeometry args={[cube.w + 0.2, cube.h + 0.2, cube.d + 0.2]} />
               {[0, 1, 2, 3, 4, 5].map((i) => <meshBasicMaterial key={i} attach={`material-${i}`} transparent opacity={0.04} depthWrite={false} visible={i < 4} />)}
-              {/* The edges are 1 mm outside the cube, so a box that is flush with the front or a side does not cover them. A box that sticks out does. */}
-              <Edges color={cube.id === lit ? '#d5dbe3' : '#3a4250'} scale={[(cube.w + 0.2) / (cube.w - 0.4), (cube.h + 0.2) / (cube.h - 0.4), (cube.d + 0.2) / (cube.d - 0.4)]} />
+              <Edges color={cube.id === lit ? '#d5dbe3' : '#3a4250'} />
             </mesh>
           </Fade>
         ))}
