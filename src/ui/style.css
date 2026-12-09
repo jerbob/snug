@@ -443,11 +443,21 @@ button.primary.stale:hover { background: #4ea56b; box-shadow: 0 0 22px rgb(78 16
 .bars { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--muted); }
 .bars li { display: grid; grid-template-columns: minmax(0, 1fr) 80px 40px; gap: 8px; align-items: center; }
 .bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bar-track { position: relative; height: 8px; background: var(--tile); border-radius: 2px; }
+.bar-track { position: relative; height: 8px; background: var(--tile); }
 .bar { position: absolute; top: 0; bottom: 0; }
-.bar.bonus { left: 50%; background: #338ced; border-radius: 0 4px 4px 0; }
-.bar.cost { right: 50%; background: #e76624; border-radius: 4px 0 0 4px; }
+.bar.bonus { left: 50%; background: #338ced; }
+.bar.cost { right: 50%; background: #e76624; }
 .bar-value { text-align: right; font-variant-numeric: tabular-nums; color: #d5dbe3; }
+/* The waterfall: floating bars on one scale, and the score in full under them. Bars slide when the plan changes. */
+.waterfall { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); }
+.waterfall li { display: grid; grid-template-columns: minmax(0, 1fr) 120px 40px; gap: 8px; align-items: center; }
+.waterfall .bar-track { height: 12px; background: none; }
+.waterfall .bar { transition: left 0.5s ease, width 0.5s ease; }
+.waterfall .bar.bonus { background: #338ced; }
+.waterfall .bar.cost { right: auto; background: #e76624; }
+.waterfall li.total { margin-top: 6px; color: #d5dbe3; }
+.waterfall .bar.sum { background: #d5dbe3; }
+.bars .bar { transition: width 0.3s ease; }
 .changes { margin-top: 12px; }
 .changes .hint { margin-bottom: 6px; }
 .changes li { display: flex; justify-content: space-between; gap: 8px; }

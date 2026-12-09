@@ -40,11 +40,14 @@ export function Prices({ t }: { t: Tuning }) {
   )
 }
 
-/** Each rule's share of the plan's score, in % fill. The rows add up to the score. */
+/**
+ * Each rule's share of the plan's score, in % fill, as a waterfall: each bar starts where the one above it ends,
+ * so the bonuses climb and the costs come back down. The last bar is the score. The bars slide when the plan changes.
+ */
 export function ScoreBars({ score }: { score: Score }) {
   const p = score.parts
   if (!p) return null
-  const rows: [string, number][] = [
+  const rows: [string, number][] = ([
     ['Average fill', p.fill],
     ['The emptiest cube', p.worst],
     ['Games in view', p.each],
@@ -53,9 +56,31 @@ export function ScoreBars({ score }: { score: Score }) {
     ['Cubes with too few games', p.few],
     ['Hidden games', p.hidden],
     ['Steps in pile sides', p.steps],
-    ...(p.unplaced ? [['Games not placed', p.unplaced] as [string, number]] : []),
-  ]
-  return <Bars rows={rows.map(([l, v]) => [l, v * 100])} />
+    ['Games not placed', p.unplaced],
+  ] as [string, number][]).filter(([, v]) => v).map(([l, v]) => [l, v * 100])
+  let run = 0
+  const steps = rows.map(([label, v]) => { const from = run; run += v; return { label, v, from, to: run } })
+  const lo = Math.min(0, ...steps.map((x) => x.to)), hi = Math.max(...steps.map((x) => Math.max(x.from, x.to)), 1e-9)
+  const at = (v: number) => ((v - lo) / (hi - lo)) * 100
+  const fmt = (v: number) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(Math.abs(v) < 10 ? 1 : 0)}`
+  return (
+    <ul className="waterfall">
+      {steps.map(({ label, v, from, to }) => (
+        <li key={label} title={`${label}: ${fmt(v)}, from ${from.toFixed(1)} to ${to.toFixed(1)}`}>
+          <span className="bar-label">{label}</span>
+          <span className="bar-track">
+            <span className={v < 0 ? 'bar cost' : 'bar bonus'} style={{ left: `${at(Math.min(from, to))}%`, width: `max(2px, ${at(Math.max(from, to)) - at(Math.min(from, to))}%)` }} />
+          </span>
+          <span className="bar-value">{fmt(v)}</span>
+        </li>
+      ))}
+      <li className="total" title={`Score: ${run.toFixed(1)}`}>
+        <span className="bar-label">Score</span>
+        <span className="bar-track"><span className="bar sum" style={{ left: `${at(Math.min(0, run))}%`, width: `${Math.abs(at(run) - at(0))}%` }} /></span>
+        <span className="bar-value">{run.toFixed(1)}</span>
+      </li>
+    </ul>
+  )
 }
 
 const pct = (v: number) => `${Math.round(v * 100)}%`

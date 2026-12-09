@@ -323,7 +323,7 @@ export function App() {
               {scored?.parts && <>
                 <button className="score-open" popoverTarget="score">Score breakdown</button>
                 <div id="score" popover="manual" className="score-pop">
-                  <h4>Score {scored.value.toFixed(3)}, by rule, in % fill</h4>
+                  <h4>How the score adds up, in % fill</h4>
                   <ScoreBars score={scored} />
                   {before && result.key && before.key !== result.key && <Changes before={before} now={result} />}
                   <Prices t={t} />

@@ -35,14 +35,16 @@ const floor: Box[] = [[0, 40, 26, 12, C.a], [26, 40, 26, 12, C.b]]
 
 /** The score over the search: 4 seeds, each climbing with dips early on. The best one is bright. */
 function SearchChart() {
-  const line = (seed: number) => {
-    let y = 46, s = seed
+  // Each search climbs fast and levels off at its own height. The noise (the worse changes it keeps) is big early
+  // and dies away. y is down the drawing, so a high score is a small y.
+  const line = (seed: number, end: number) => {
+    let s = seed * 7919
     const pts: string[] = []
-    for (let i = 0; i <= 40; i++) {
+    for (let i = 0; i <= 60; i++) {
       s = (s * 9301 + 49297) % 233280
-      const noise = (s / 233280 - 0.5) * 14 * (1 - i / 40) // big jumps early, calm at the end
-      y = Math.max(seed === 1 ? 6 : 10 + seed, Math.min(50, y - (seed === 1 ? 1 : 0.75) + noise * 0.6)) // seed 1 is the best search
-      pts.push(`${(i * 5).toFixed(0)},${y.toFixed(1)}`)
+      const t = i / 60, noise = (s / 233280 - 0.5) * 16 * (1 - t) ** 2
+      const y = 50 - (50 - end) * (1 - Math.exp(-4 * t)) + noise
+      pts.push(`${(t * 200).toFixed(1)},${Math.max(4, Math.min(52, y)).toFixed(1)}`)
     }
     return pts.join(' ')
   }
@@ -50,8 +52,9 @@ function SearchChart() {
     // Stretched to the height of the steps beside it: the lines keep their width.
     <svg className="chart" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden>
       <rect width="200" height="56" rx="3" fill={C.inside} />
-      {[4, 7, 10].map((s) => <polyline key={s} points={line(s)} fill="none" stroke={C.back} strokeWidth="1.2" vectorEffect="non-scaling-stroke" />)}
-      <polyline points={line(1)} fill="none" stroke="#d5dbe3" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+      {[[2, 16], [3, 20], [4, 24]].map(([seed, end]) => <polyline key={seed} points={line(seed, end)} fill="none" stroke={C.back} strokeWidth="1.2" vectorEffect="non-scaling-stroke" />)}
+      {/* The best search ends highest. */}
+      <polyline points={line(1, 10)} fill="none" stroke="#d5dbe3" strokeWidth="2" vectorEffect="non-scaling-stroke" />
     </svg>
   )
 }
