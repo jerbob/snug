@@ -143,12 +143,11 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
         {all.map(({ cube, x, y }) => (
           <Fade key={cube.id} amount={cube.id === kept ? undefined : others}>
             <mesh position={[x + cube.w / 2, y + cube.h / 2, -cube.d / 2]} onClick={open(cube.id)}>
-              {/* The cube's walls, 1 mm outside the cube, so a box that is flush with a wall stays behind it. Only the walls
-                  that face the camera are drawn: they hide the sides of the boxes, and the walls that face away let you see in.
-                  The front is open. Faces: +x, -x, +y, -y, +z, -z. */}
-              <boxGeometry args={[cube.w + 0.2, cube.h + 0.2, cube.d + 0.2]} />
-              {[0, 1, 2, 3, 4, 5].map((i) => <meshStandardMaterial key={i} attach={`material-${i}`} color={WALL} visible={i !== 4} />)}
-              <Edges color={cube.id === lit ? '#d5dbe3' : '#3a4250'} />
+              {/* The fill is 2 mm inside the cube on each side. At full size its front is in the same plane as the box fronts, and it flickers over them in tiles. */}
+              <boxGeometry args={[cube.w - 0.4, cube.h - 0.4, cube.d - 0.4]} />
+              <meshBasicMaterial transparent opacity={0.04} depthWrite={false} />
+              {/* The edges are 1 mm outside the cube, so a box that is flush with the front or a side does not cover them. A box that sticks out does. */}
+              <Edges color={cube.id === lit ? '#d5dbe3' : '#3a4250'} scale={[(cube.w + 0.2) / (cube.w - 0.4), (cube.h + 0.2) / (cube.h - 0.4), (cube.d + 0.2) / (cube.d - 0.4)]} />
             </mesh>
           </Fade>
         ))}
@@ -423,8 +422,6 @@ const TEXT_MASK = (shader: { fragmentShader: string }) => {
 const TEXT_MASK_KEY = () => 'text-mask'
 
 const PX_PER_CM = 16
-/** The color of the cube walls. */
-const WALL = '#161a21'
 /** In the cube view, the boxes fill the screen: draw them 4 times as sharp. Only the open cube, to keep graphics memory low. */
 const SHARP_PX_PER_CM = 64
 const FONT = "'Archivo Black', 'Avenir Next Condensed', 'Arial Narrow', sans-serif"
