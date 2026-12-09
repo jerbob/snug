@@ -1,0 +1,86 @@
+// What the score is made of, as bars: the price of each rule, and each rule's share of a plan's score.
+// Bonuses are blue and costs are orange, with a + or − beside each value, so the color is never the only sign.
+import type { Score } from '../core/rules'
+import type { Layout } from '../core/types'
+import type { Tuning } from './config'
+
+/** One row: a label, a bar from the middle (costs go left, bonuses right), and the value. */
+function Bars({ rows, unit = '' }: { rows: [string, number][]; unit?: string }) {
+  const top = Math.max(...rows.map(([, v]) => Math.abs(v)), 1e-9)
+  const fmt = (v: number) => `${v < 0 ? '−' : v > 0 ? '+' : ''}${Math.abs(v).toFixed(Math.abs(v) < 10 ? 1 : 0)}${unit}`
+  return (
+    <ul className="bars">
+      {rows.map(([label, v]) => (
+        <li key={label} title={`${label}: ${fmt(v)}`}>
+          <span className="bar-label">{label}</span>
+          <span className="bar-track">
+            {v !== 0 && <span className={v < 0 ? 'bar cost' : 'bar bonus'} style={{ width: `max(2px, ${(Math.abs(v) / top) * 50}%)` }} />}
+          </span>
+          <span className="bar-value">{fmt(v)}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** The price of each trade-off in % fill, all on one scale: as one slider goes up, its bar grows next to the others. */
+export function Prices({ t }: { t: Tuning }) {
+  return (
+    <div className="breakdown">
+      <p className="hint">Prices side by side, in % fill</p>
+      <Bars unit="%" rows={[
+        ['Expansion with its base game', t.together],
+        ['Each game in view', t.each],
+        ['Extra gap corner', -t.tidy],
+        ['Game below the minimum', -t.few],
+        ['Cube front of hidden games', -t.hidden],
+        ['Step in a pile side', -t.steps],
+      ]} />
+    </div>
+  )
+}
+
+/** Each rule's share of the plan's score, in % fill. The rows add up to the score. */
+export function ScoreBars({ score }: { score: Score }) {
+  const p = score.parts
+  if (!p) return null
+  const rows: [string, number][] = [
+    ['Average fill', p.fill],
+    ['The emptiest cube', p.worst],
+    ['Games in view', p.each],
+    ['Expansions with base game', p.together],
+    ['Extra gap corners', p.corners],
+    ['Cubes with too few games', p.few],
+    ['Hidden games', p.hidden],
+    ['Steps in pile sides', p.steps],
+    ...(p.unplaced ? [['Games not placed', p.unplaced] as [string, number]] : []),
+  ]
+  return <Bars rows={rows.map(([l, v]) => [l, v * 100])} />
+}
+
+const pct = (v: number) => `${Math.round(v * 100)}%`
+
+/** The facts of a plan that a slider can change, to compare two plans. */
+const facts = (s: Score, l: Layout): [string, number, (v: number) => string][] => [
+  ['Average fill', s.avgFill, pct],
+  ['Emptiest cube', s.minFill, pct],
+  ['Extra gap corners', s.totalExtraCorners, String],
+  ['Games in view', Object.values(s.shown).reduce((a, b) => a + b, 0), String],
+  ['Games in the back row', l.placed.filter((p) => p.z).length, String],
+  ['Expansions with their base game', s.together, String],
+  ['Games not placed', l.unplaced.length, String],
+]
+
+/** What changed from the plan before to this one. Only the facts that changed. */
+export function Changes({ before, now }: { before: { score: Score; layout: Layout }; now: { score: Score; layout: Layout } }) {
+  const a = facts(before.score, before.layout), b = facts(now.score, now.layout)
+  const changed = b.filter(([, v, f], i) => f(v) !== f(a[i][1]))
+  return (
+    <div className="changes">
+      <p className="hint">Since the plan before</p>
+      {changed.length
+        ? <ul>{changed.map(([label, v, f]) => { const i = b.findIndex((x) => x[0] === label); return <li key={label}><span>{label}</span><span>{f(a[i][1])} → {f(v)}</span></li> })}</ul>
+        : <p className="hint">No change in fill, corners or games.</p>}
+    </div>
+  )
+}

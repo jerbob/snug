@@ -9,6 +9,7 @@ import { readPlan, writePlan } from '../core/text'
 import { canonical, type Config, count, DEFAULT_CONFIG, DEFAULT_TUNING, imported, type Save, type Tuning, useConfig, useStored, useTuning } from './config'
 import { Games } from './Games'
 import { Agent } from './Agent'
+import { Changes, Prices, ScoreBars } from './Breakdown'
 import { Help } from './Help'
 import { Saves } from './Saves'
 import { ShelfMap, Shelves } from './Shelves'
@@ -69,6 +70,8 @@ export function App() {
   const [outcome, setOutcome] = useState<string | null>(null)
   // The next run keeps the plan on the screen unless a new seed beats it.
   const more = useRef(false)
+  // The plan before the last Generate, to show what the new settings changed.
+  const [before, setBefore] = useState<Result | null>(null)
   const workers = useRef<Worker[]>([])
   const [config, setConfig] = useConfig()
   const [editing, setEditing] = useState<'games' | 'shelves' | 'help' | 'saves' | 'agent' | null>(null)
@@ -130,6 +133,8 @@ export function App() {
     const prev = keep && result?.key === settingsKey ? result : null
     const first = prev ? seed + PARALLEL : seed
     if (prev) setSeed(first)
+    // More seeds keep the settings: the plan to compare with stays.
+    else if (result?.key) setBefore(result)
     stop()
     setRunning(true)
     setOutcome(null)
@@ -175,7 +180,7 @@ export function App() {
   const shownPlan = useMemo(() => canonical(result?.key ? result.layout : null), [result])
   const same = (s: Save<Result>) => canonical([s.config, s.tuning]) === canonical([config, t]) && canonical(s.result?.layout ?? null) === shownPlan
   const save = (name: string) => setSaves((xs) => [snapshot(name), ...xs])
-  const load = (s: Save<Result>) => { stop(); setConfig(s.config); setT({ ...DEFAULT_TUNING, ...s.tuning }); setResult(s.result); setEditing(null) }
+  const load = (s: Save<Result>) => { stop(); setBefore(null); setConfig(s.config); setT({ ...DEFAULT_TUNING, ...s.tuning }); setResult(s.result); setEditing(null) }
   // A copy goes just below its save.
   const copy = (s: Save<Result>) => setSaves((xs) => { const i = xs.indexOf(s); return [...xs.slice(0, i + 1), { ...s, name: `${s.name} (copy)`, at: Date.now() }, ...xs.slice(i + 1)] })
   // Only on request: replaces a save's contents with the current configuration. The name stays.
@@ -202,7 +207,7 @@ export function App() {
     const layout = given.length
       ? fitPlan(given, nextShelf, nextGames, nextRules)
       : algorithms.stacks.pack({ games: nextGames, shelf: nextShelf, rules: nextRules, seed: 1, iterations: 0, tidy: tidy / 100, weights: weightsOf(t) })
-    stop(); setConfig(next)
+    stop(); setBefore(null); setConfig(next)
     setResult({ layout, score: score(layout, nextShelf, nextGames, tidy / 100, weightsOf(t)), key: canonical({ config: next, tuning: { ...t, seed: 0, iterations: 0 } }) })
     return `Snug shows the ${count(r.collection.added.length, 'game')} of the plan as they are, each game in its cube, and where the plan says in it. Save it to keep it. Generate moves any game to find a better plan.`
       + (r.missing.length ? ` These games have no size, so they are left out: ${r.missing.join(', ')}. Add them in the Games window.` : '')
@@ -210,6 +215,13 @@ export function App() {
   const resetAll = () => { keepCurrent('Before the reset'); setConfig(DEFAULT_CONFIG); setT(DEFAULT_TUNING); setEditing(null) }
 
   const s = result?.score
+  // Results saved before the score had parts: score them again, with the settings that made them.
+  const scored = useMemo(() => {
+    if (!result || result.score.parts || !result.key) return result?.score
+    const { tuning } = JSON.parse(result.key) as { tuning: Tuning }
+    const shownGames = [...shownGameById.values()].filter((g) => !g.excluded)
+    return score(result.layout, shownShelf, shownGames, tuning.tidy / 100, weightsOf({ ...DEFAULT_TUNING, ...tuning }))
+  }, [result, shownShelf, shownGameById])
   const behind = shownLayout?.placed.filter((p) => p.z) ?? []
   // The cube that a score is about: the first cube with that value.
   const cubeWith = (values: Record<string, number> | undefined, v: number | undefined) =>
@@ -336,20 +348,26 @@ export function App() {
         </div>
 
         <h4 className="group">Score</h4>
+        {/* Three kinds of setting: prices in % fill, a weight and a target, and (in More options) pass-or-fail rules. */}
+        <p className="sub">Prices, in % fill</p>
         <Slider label={`Tidiness: one extra gap corner costs ${tidy}% fill`} value={tidy} max={5} step={0.5} onChange={set('tidy')} />
+        <Slider label={`An expansion with its base game adds ${t.together}% fill`} value={t.together} max={50} step={0.1} onChange={set('together')} />
+        <p className="sub">Weight and target</p>
         <Slider label={`The emptiest cube counts ×${t.worst} next to the average`} value={t.worst} max={2} step={0.1} onChange={set('worst')} />
         <Slider label={`Each cube shows at least ${count(t.minShown, 'game')}`} value={t.minShown} min={1} max={6} step={1} onChange={set('minShown')} />
-        <Slider label={`An expansion with its base game adds ${t.together}% fill`} value={t.together} max={50} step={0.1} onChange={set('together')} />
+        <Prices t={t} />
         {/* Settings that most people leave alone. New settings go here unless the user says otherwise. */}
         <button className="more-open" popoverTarget="more">More options…</button>
         {/* A popover: no backdrop, so the shelves stay in view. A click outside or Escape closes it. */}
         <div id="more" popover="auto" className="more-pop">
           <div className="more-body">
+            <p className="sub">Prices, in % fill</p>
             <Slider label={`Each game a cube shows below the minimum costs ${t.few}% fill`} value={t.few} max={20} step={1} onChange={set('few')} />
             <Slider label={`Each game a cube shows adds ${t.each}% fill: more games in view against a fuller cube`} value={t.each} max={5} step={0.5} onChange={set('each')} />
             <Slider label={`One cube front of hidden games costs ${t.hidden}% fill`} value={t.hidden} max={20} step={1} onChange={set('hidden')} />
             <Slider label={t.steps ? `Each step in the side of a pile costs ${t.steps}% fill` : 'Steps in the sides of piles cost nothing'} value={t.steps} max={10} step={0.5} onChange={set('steps')} />
             <h4 className="group">Stability</h4>
+            <p className="sub">Rules: a plan passes or fails them</p>
             <Slider label={t.support ? `A box rests on at least ${t.support}% of its bottom` : 'A box only has to touch a box under it'} value={t.support} min={0} max={100} limit={100} step={5} onChange={set('support')} />
             <Slider label={`The boxes under a box are at least ${t.supportWeight}% of its size`} value={t.supportWeight} max={100} limit={100} step={5} onChange={set('supportWeight')} />
           </div>
@@ -367,6 +385,13 @@ export function App() {
           <button onClick={() => { more.current = true; setRunId((n) => n + 1) }} title="Runs the next seeds, and keeps the plan with the higher score">Try {PARALLEL} more seeds</button>
         )}
         {outcome && <p className="hint">{outcome}</p>}
+        {scored?.parts && result && (
+          <details className="behind" open>
+            <summary>Score {scored.value.toFixed(3)}, by rule, in % fill</summary>
+            <ScoreBars score={scored} />
+            {before && result.key && before.key !== result.key && <Changes before={before} now={result} />}
+          </details>
+        )}
         <button onClick={() => setT(DEFAULT_TUNING)}>Reset all settings to the defaults</button>
 
         {behind.length > 0 && (
