@@ -129,6 +129,8 @@ export interface Score {
   fewestShown: number
   /** Front faces of back-row games, hidden by the front row, in cube fronts: 1.0 is one whole cube front. */
   hidden: number
+  /** Games outside the main genre of their cube, in all cubes. 0 when the genre setting is off. */
+  offGenre?: number
   /** What each rule adds to `value`: the parts add up to it. Results saved before this field have none. */
   parts?: ScoreParts
 }
@@ -149,6 +151,8 @@ export interface ScoreParts {
   worst: number
   /** Expansions in the same cube as their base game. */
   together: number
+  /** Games outside the main genre of their cube. */
+  genre: number
   /** Back-row games that the front row hides. */
   hidden: number
   /** Games that did not fit. */
@@ -234,8 +238,21 @@ export interface Weights {
   each: number
   /** Fill that each step in the side of a pile costs its cube (pileSteps). 0: off. */
   steps: number
+  /** Fill that each game outside the main genre of its cube costs the cube (offGenre). 0: off. */
+  genre: number
 }
-export const DEFAULT_WEIGHTS: Weights = { worst: 0.5, minShown: MIN_SHOWN, few: FEW_COST, hidden: HIDDEN_COST, together: 0.001, each: EACH_SHOWN, steps: 0 }
+export const DEFAULT_WEIGHTS: Weights = { worst: 0.5, minShown: MIN_SHOWN, few: FEW_COST, hidden: HIDDEN_COST, together: 0.001, each: EACH_SHOWN, steps: 0, genre: 0 }
+
+/**
+ * Games outside the main genre of their cube: the genre that the most of its games have (any of their genres).
+ * Games with no known genre count nothing. A cube of party games and one strategy game has 1.
+ */
+export function offGenre(cube: (string[] | undefined)[]): number {
+  const known = cube.filter((g): g is string[] => !!g?.length)
+  const n = new Map<string, number>()
+  for (const g of known) for (const x of new Set(g)) n.set(x, (n.get(x) ?? 0) + 1)
+  return known.length - Math.max(0, ...n.values())
+}
 
 // The help window (src/ui/Help.tsx) explains this in plain English. When this changes, update it in the same commit.
 export function score(layout: Layout, shelf: Shelf, games: Game[], tidy = 0.01, weights: Partial<Weights> = {}): Score {
@@ -244,15 +261,20 @@ export function score(layout: Layout, shelf: Shelf, games: Game[], tidy = 0.01, 
   const extraCorners: Record<string, number> = {}
   const quality: Record<string, number> = {}
   const shown: Record<string, number> = {}
-  const parts = { corners: 0, few: 0, each: 0, steps: 0 }
+  const parts = { corners: 0, few: 0, each: 0, steps: 0, genre: 0 }
+  let offGenres = 0
+  const genres = w.genre ? new Map(games.filter((g) => g.genres?.length).map((g) => [g.id, g.genres!])) : null
   for (const cube of shelf.cubes) {
-    const boxes = frontRow(layout.placed.filter((p) => p.cubeId === cube.id))
+    const inCube = layout.placed.filter((p) => p.cubeId === cube.id)
+    const boxes = frontRow(inCube)
     fills[cube.id] = boxes.reduce((a, b) => a + b.w * b.h, 0) / (cube.w * cube.h)
     extraCorners[cube.id] = Math.max(0, gapCorners(cube, boxes) - 4)
     shown[cube.id] = boxes.length
     const few = Math.max(0, w.minShown - boxes.length)
-    const part = { corners: -tidy * extraCorners[cube.id], few: -w.few * few, each: w.each * boxes.length, steps: w.steps ? -w.steps * pileSteps(boxes) : 0 }
-    quality[cube.id] = fills[cube.id] + part.corners + part.few + part.each + part.steps
+    const part = { corners: -tidy * extraCorners[cube.id], few: -w.few * few, each: w.each * boxes.length, steps: w.steps ? -w.steps * pileSteps(boxes) : 0,
+      genre: 0 }
+    if (genres) { const off = offGenre(inCube.map((p) => genres.get(p.gameId))); offGenres += off; part.genre = -w.genre * off }
+    quality[cube.id] = fills[cube.id] + part.corners + part.few + part.each + part.steps + part.genre
     for (const k of Object.keys(parts) as (keyof typeof parts)[]) parts[k] += part[k] / shelf.cubes.length
   }
   const main = shelf.cubes.map((c) => c.id)
@@ -269,6 +291,6 @@ export function score(layout: Layout, shelf: Shelf, games: Game[], tidy = 0.01, 
   const value = avgQuality + w.worst * minQuality + w.together * together - w.hidden * hidden - UNPLACED_COST * layout.unplaced.length
   return {
     value, parts: { fill: avg(fills), ...parts, worst: w.worst * minQuality, together: w.together * together, hidden: -w.hidden * hidden, unplaced: -UNPLACED_COST * layout.unplaced.length }, fills, extraCorners, quality, minFill: min(fills), avgFill: avg(fills), minQuality, avgQuality,
-    totalExtraCorners: main.reduce((a, id) => a + extraCorners[id], 0), together, shown, fewestShown: min(shown), hidden,
+    totalExtraCorners: main.reduce((a, id) => a + extraCorners[id], 0), together, shown, fewestShown: min(shown), hidden, offGenre: offGenres,
   }
 }

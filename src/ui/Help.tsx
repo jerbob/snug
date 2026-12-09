@@ -89,6 +89,9 @@ export function Help({ onClose }: { onClose: () => void }) {
           <Card title="7. Straight sides on piles" art={<><Cube boxes={[[0, 38, 52, 14, C.a], [10, 26, 32, 12, C.b], [16, 16, 20, 10, C.c]]} label="4 steps" bad /><Cube boxes={[[0, 38, 52, 14, C.a], [0, 26, 52, 12, C.b], [0, 16, 52, 10, C.c]]} label="no steps" /></>}>
             A step is where boxes on top stop more than 1 cm short of a side. Each step costs {T.steps}% fill (in More options).
           </Card>
+          <Card title="8. Games grouped by genre" art={<><Cube boxes={[[0, 38, 52, 14, C.a], [0, 26, 52, 12, C.e], [0, 16, 52, 10, C.a]]} label="mixed" bad /><Cube boxes={[[0, 38, 52, 14, C.a], [0, 26, 52, 12, C.a], [0, 16, 52, 10, C.a]]} label="one genre" /></>}>
+            Off at first. BGG gives each game its genres, such as party game, strategy game or family game. The main genre of a cube is the one that most of its games share. In More options, each game outside it can cost some fill.
+          </Card>
         </div>
 
         <h3>What it never does</h3>

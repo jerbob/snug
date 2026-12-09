@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { applyCollection, buildShelf, rulesFor } from '../core/data'
+import { applyCollection, buildShelf, rulesFor, withGenres } from '../core/data'
 import { algorithms } from '../core/algorithms'
 import { fitPlan } from '../core/pack'
 import { score, type Score } from '../core/rules'
 import type { Layout } from '../core/types'
 import { readLink, siteLookup } from '../core/link'
 import { readPlan, writePlan } from '../core/text'
-import { canonical, type Config, count, DEFAULT_CONFIG, DEFAULT_TUNING, imported, type Save, type Tuning, useConfig, useStored, useTuning } from './config'
+import { canonical, type Config, count, DEFAULT_CONFIG, DEFAULT_TUNING, imported, type Save, type Tuning, useConfig, useGenres, useStored, useTuning } from './config'
 import { Games } from './Games'
 import { Agent } from './Agent'
 import { Changes, Prices, ScoreBars } from './Breakdown'
@@ -50,7 +50,7 @@ function Slider({ label, value, min = 0, max: fallback, limit = Infinity, step, 
 const pct = (v: number) => `${Math.round(v * 100)}%`
 
 /** The score weights from the sliders, as the planner takes them. */
-const weightsOf = (t: Tuning) => ({ worst: t.worst, minShown: t.minShown, few: t.few / 100, hidden: t.hidden / 100, together: t.together / 100, each: t.each / 100, steps: t.steps / 100 })
+const weightsOf = (t: Tuning) => ({ worst: t.worst, minShown: t.minShown, few: t.few / 100, hidden: t.hidden / 100, together: t.together / 100, each: t.each / 100, steps: t.steps / 100, genre: t.genre / 100 })
 
 /** Seeds that run at once, one worker each. The best result wins: seeds differ more than extra steps help. */
 const PARALLEL = Math.max(1, Math.min(4, (navigator.hardwareConcurrency ?? 2) - 1))
@@ -95,7 +95,8 @@ export function App() {
   const [hoverCube, setHoverCube] = useState<string | null>(null)
 
   const all = useMemo(() => applyCollection(imported, config.collection), [config.collection])
-  const games = useMemo(() => all.filter((g) => !g.excluded), [all])
+  const genres = useGenres(all)
+  const games = useMemo(() => withGenres(all, genres).filter((g) => !g.excluded), [all, genres])
   const shelf = useMemo(() => buildShelf(config.shelf), [config.shelf])
   const rules = useMemo(() => ({ ...rulesFor(config.shelf), minSupport: t.support / 100, minSupportVolume: t.supportWeight / 100 }), [config.shelf, t.support, t.supportWeight])
 
@@ -122,7 +123,7 @@ export function App() {
     }
     return { ...result.layout, placed: result.layout.placed.filter((p) => kept(p.cubeId)) }
   }, [result, shelf, shownShelf])
-  const shownGameById = useMemo(() => new Map(applyCollection(imported, shownConfig.collection).map((g) => [g.id, g])), [shownConfig.collection])
+  const shownGameById = useMemo(() => new Map(withGenres(applyCollection(imported, shownConfig.collection), genres).map((g) => [g.id, g])), [shownConfig.collection, genres])
 
   const stop = () => { workers.current.forEach((w) => w.terminate()); workers.current = []; setRunning(false) }
 
@@ -197,7 +198,7 @@ export function App() {
     // no pins afterwards, so Generate can move every game.
     const pinned: Config = { shelf: r.shelf, collection: r.collection }
     const next: Config = { shelf: r.shelf, collection: { ...r.collection, added: r.collection.added.map(({ cube: _, ...g }) => g) } }
-    const nextGames = applyCollection(imported, pinned.collection).filter((g) => !g.excluded)
+    const nextGames = withGenres(applyCollection(imported, pinned.collection), genres).filter((g) => !g.excluded)
     const nextShelf = buildShelf(next.shelf)
     const nextRules = { ...rulesFor(next.shelf), minSupport: t.support / 100, minSupportVolume: t.supportWeight / 100 }
     // A plan that places its games: each where the plan puts it, turned or moved where it does not fit (fitPlan),
@@ -375,6 +376,7 @@ export function App() {
             <Slider label={`Each game a cube shows adds ${t.each}% fill: more games in view against a fuller cube`} value={t.each} max={5} step={0.5} onChange={set('each')} />
             <Slider label={`One cube front of hidden games costs ${t.hidden}% fill`} value={t.hidden} max={20} step={1} onChange={set('hidden')} />
             <Slider label={t.steps ? `Each step in the side of a pile costs ${t.steps}% fill` : 'Steps in the sides of piles cost nothing'} value={t.steps} max={10} step={0.5} onChange={set('steps')} />
+            <Slider label={t.genre ? `Each game outside the main genre of its cube costs ${t.genre}% fill` : 'Games of different genres can share a cube at no cost'} value={t.genre} max={20} step={0.5} onChange={set('genre')} />
             <h4 className="group">Stability</h4>
             <p className="sub">Rules: a plan passes or fails them</p>
             <Slider label={t.support ? `A box rests on at least ${t.support}% of its bottom` : 'A box only has to touch a box under it'} value={t.support} min={0} max={100} limit={100} step={5} onChange={set('support')} />

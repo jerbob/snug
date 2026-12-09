@@ -50,10 +50,10 @@ for (const g of games) {
   const size = g.mine ?? known.get(g.id) ?? g.common
   if (!size) { console.warn(`no box size: ${g.name} (${g.id})`); continue }
   const color = knownColor.get(g.id) ?? (g.thumb ? await coverColor(g.thumb) : '')
-  rows.push([g.id, g.name, size, g.baseId, g.versions, color].join('\t'))
+  rows.push([g.id, g.name, size, g.baseId, g.versions, color, g.genres?.join(',') ?? ''].join('\t'))
 }
 
 rows.sort((a, b) => a.split('\t')[1].localeCompare(b.split('\t')[1]))
 rmSync(tmp, { recursive: true })
-writeFileSync(out, ['bgg_id\tname\tsize_in\tbase_id\tversions_with_size\tcolor', ...rows].join('\n') + '\n')
+writeFileSync(out, ['bgg_id\tname\tsize_in\tbase_id\tversions_with_size\tcolor\tgenres', ...rows].join('\n') + '\n')
 console.log(`wrote ${rows.length} games to ${out}`)

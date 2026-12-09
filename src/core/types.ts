@@ -22,6 +22,8 @@ export interface Game {
   noStackOn?: boolean
   /** The id of the cube that the game must go in. A cube that the shelves do not have counts as none. */
   cube?: string
+  /** BGG's genres for the game, the best rank first (src/core/bgg.ts genresOf). Left out: not known. */
+  genres?: string[]
 }
 
 export interface Cube {

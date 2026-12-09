@@ -35,6 +35,7 @@ export function Prices({ t }: { t: Tuning }) {
         ['Game below the minimum', -t.few],
         ['Cube front of hidden games', -t.hidden],
         ['Step in a pile side', -t.steps],
+        ['Game outside its cube\'s genre', -t.genre],
       ]} />
     </div>
   )
@@ -56,6 +57,7 @@ export function ScoreBars({ score }: { score: Score }) {
     ['Cubes with too few games', p.few],
     ['Hidden games', p.hidden],
     ['Steps in pile sides', p.steps],
+    ['Games outside their cube\'s genre', p.genre ?? 0],
     ['Games not placed', p.unplaced],
   ] as [string, number][]).filter(([, v]) => v).map(([l, v]) => [l, v * 100])
   let run = 0
@@ -93,6 +95,7 @@ const facts = (s: Score, l: Layout): [string, number, (v: number) => string][] =
   ['Games in view', Object.values(s.shown).reduce((a, b) => a + b, 0), String],
   ['Games in the back row', l.placed.filter((p) => p.z).length, String],
   ['Expansions with their base game', s.together, String],
+  ['Games outside their cube\'s genre', s.offGenre ?? 0, String],
   ['Games not placed', l.unplaced.length, String],
 ]
 

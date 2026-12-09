@@ -15,20 +15,24 @@ const FRESH = 30 * 86400_000
 /** Games per write: each write is one JSON parameter. */
 const CHUNK = 100
 
-interface GameRow { id: string; name: string; size_in: string | null; versions: string; bases: string; thumb: string | null }
+interface GameRow { id: string; name: string; size_in: string | null; versions: string; bases: string; thumb: string | null; genres: string | null }
 interface EditionRow { id: string; game_id: string; name: string; size_in: string }
 
-/** The stored facts of these games, read from BGG since `since` (ms). Two queries, whatever the number of games. */
+/**
+ * The stored facts of these games, read from BGG since `since` (ms). Two queries, whatever the number of games.
+ * With `since`, a game stored before Snug read genres counts as not fresh.
+ */
 export async function storedThings(db: D1, ids: string[], since = 0): Promise<Thing[]> {
   if (!ids.length) return []
   const list = JSON.stringify([...new Set(ids)])
   const [{ results: games }, { results: eds }] = await Promise.all([
-    db.prepare('SELECT id, name, size_in, versions, bases, thumb FROM games WHERE id IN (SELECT value FROM json_each(?1)) AND read_at >= ?2').bind(list, since).all<GameRow>(),
+    db.prepare('SELECT id, name, size_in, versions, bases, thumb, genres FROM games WHERE id IN (SELECT value FROM json_each(?1)) AND read_at >= ?2 AND (?2 = 0 OR genres IS NOT NULL)').bind(list, since).all<GameRow>(),
     db.prepare('SELECT id, game_id, name, size_in FROM editions WHERE game_id IN (SELECT value FROM json_each(?1))').bind(list).all<EditionRow>(),
   ])
   return games.map((g) => ({
     id: g.id, name: g.name, ...(g.size_in ? { common: g.size_in } : {}), versions: g.versions, bases: g.bases ? g.bases.split(',') : [],
     editions: eds.filter((e) => e.game_id === g.id).map((e) => ({ id: e.id, name: e.name, size: e.size_in })), ...(g.thumb ? { thumb: g.thumb } : {}),
+    ...(g.genres !== null ? { genres: g.genres ? g.genres.split(',') : [] } : {}),
   }))
 }
 
@@ -36,11 +40,11 @@ export async function saveThings(db: D1, things: Thing[]): Promise<void> {
   const now = Date.now()
   for (let i = 0; i < things.length; i += CHUNK) {
     const part = things.slice(i, i + CHUNK)
-    const games = JSON.stringify(part.map((t) => ({ id: t.id, name: t.name, size: t.common ?? null, versions: t.versions, bases: t.bases.join(','), thumb: t.thumb ?? null })))
+    const games = JSON.stringify(part.map((t) => ({ id: t.id, name: t.name, size: t.common ?? null, versions: t.versions, bases: t.bases.join(','), thumb: t.thumb ?? null, genres: t.genres?.join(',') ?? null })))
     const eds = JSON.stringify(part.flatMap((t) => t.editions.map((e) => ({ id: e.id, game: t.id, name: e.name, size: e.size }))))
     await db.batch([
-      db.prepare(`INSERT OR REPLACE INTO games (id, name, size_in, versions, bases, thumb, read_at)
-        SELECT value ->> 'id', value ->> 'name', value ->> 'size', value ->> 'versions', value ->> 'bases', value ->> 'thumb', ?2 FROM json_each(?1)`).bind(games, now),
+      db.prepare(`INSERT OR REPLACE INTO games (id, name, size_in, versions, bases, thumb, genres, read_at)
+        SELECT value ->> 'id', value ->> 'name', value ->> 'size', value ->> 'versions', value ->> 'bases', value ->> 'thumb', value ->> 'genres', ?2 FROM json_each(?1)`).bind(games, now),
       db.prepare(`DELETE FROM editions WHERE game_id IN (SELECT value ->> 'id' FROM json_each(?1))`).bind(games),
       db.prepare(`INSERT OR REPLACE INTO editions (id, game_id, name, size_in)
         SELECT value ->> 'id', value ->> 'game', value ->> 'name', value ->> 'size' FROM json_each(?1)`).bind(eds),

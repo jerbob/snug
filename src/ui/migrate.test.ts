@@ -53,8 +53,17 @@ it('version 3: adds steps = 0 to each tuning and to the tuning in each plan key,
   migrate(s)
   const tuning = JSON.parse(s.getItem('snug-tuning')!), saves = JSON.parse(s.getItem('snug-saves')!)
   expect([tuning.steps, tuning.tidy, saves[0].tuning.steps, saves[1].tuning.steps]).toEqual([0, 3, 0, 0])
-  // The key now matches the app's key for the same settings, which includes steps.
-  const now = canonical({ config: { shelf: 1 }, tuning: { tidy: 3, seed: 0, iterations: 0, steps: 0 } })
+  // The key now matches the app's key for the same settings, which includes steps (and genre, from version 4).
+  const now = canonical({ config: { shelf: 1 }, tuning: { tidy: 3, seed: 0, iterations: 0, steps: 0, genre: 0 } })
   expect([JSON.parse(s.getItem('snug-result')!).key, saves[0].result.key]).toEqual([now, now])
   expect(saves[1].result).toBe(null)
+})
+
+it('version 4: adds genre = 0 to each tuning and to the tuning in each plan key', () => {
+  const key = canonical({ config: { shelf: 1 }, tuning: { tidy: 3, steps: 2, seed: 0, iterations: 0 } })
+  const s = store({ 'snug-version': 3, 'snug-tuning': { tidy: 3, steps: 2 }, 'snug-result': { key, layout: {} }, 'snug-saves': [{ name: 'A', tuning: { tidy: 1, genre: 4 }, result: null }] })
+  migrate(s)
+  expect(JSON.parse(s.getItem('snug-tuning')!).genre).toBe(0)
+  expect(JSON.parse(s.getItem('snug-saves')!)[0].tuning.genre).toBe(4)
+  expect(JSON.parse(s.getItem('snug-result')!).key).toBe(canonical({ config: { shelf: 1 }, tuning: { tidy: 3, steps: 2, seed: 0, iterations: 0, genre: 0 } }))
 })
