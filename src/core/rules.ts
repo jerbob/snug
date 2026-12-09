@@ -248,10 +248,14 @@ export const DEFAULT_WEIGHTS: Weights = { worst: 0.5, minShown: MIN_SHOWN, few: 
  * Games with no known genre count nothing. A cube of party games and one strategy game has 1.
  */
 export function offGenre(cube: (string[] | undefined)[]): number {
-  const known = cube.filter((g): g is string[] => !!g?.length)
+  return cube.filter((g) => g?.length).length - (genreCounts(cube)[0]?.[1] ?? 0)
+}
+
+/** How many of a cube's games have each genre, the most common first. The first is the cube's main genre. */
+export function genreCounts(cube: (string[] | undefined)[]): [string, number][] {
   const n = new Map<string, number>()
-  for (const g of known) for (const x of new Set(g)) n.set(x, (n.get(x) ?? 0) + 1)
-  return known.length - Math.max(0, ...n.values())
+  for (const g of cube) for (const x of new Set(g ?? [])) n.set(x, (n.get(x) ?? 0) + 1)
+  return [...n].sort((a, b) => b[1] - a[1])
 }
 
 // The help window (src/ui/Help.tsx) explains this in plain English. When this changes, update it in the same commit.

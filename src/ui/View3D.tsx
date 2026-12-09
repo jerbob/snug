@@ -3,6 +3,8 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { type RefObject, type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { CanvasTexture, Mesh as ThreeMesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, type Group, type Material, type Mesh, type MeshStandardMaterial, type PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
+import { frontRow, gapCorners, genreCounts } from '../core/rules'
+import { count } from './config'
 import type { Game, Layout, Placed, Rules, Shelf } from '../core/types'
 import { unitBoxes, cubeOrigins, gameColor, GHOST, isLight, onStand, PANEL, stacks } from './geometry'
 import { Human } from './Human'
@@ -39,6 +41,8 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
   const stand = shelf.standHeight ?? 0
   const wallZ = -(depth + rules.maxBackOverhang)
   const [hover, setHover] = useState<string | null>(null)
+  // The cube under the pointer, or the cube of the game under it: its facts show at the bottom right.
+  const [overCube, setOverCube] = useState<string | null>(null)
   // A cube can go away while it is open (a shelf edit).
   const focus = picked && origins.has(picked) ? picked : null
   const f = focus ? origins.get(focus)! : null
@@ -57,20 +61,19 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
     : lit ? layout.placed.filter((p) => p.cubeId !== lit).map((p) => p.gameId) : [])
   // Opacity of the other boxes: 1, fading to SEE_THROUGH while a game is shown.
   const veil = useRef(1)
-  // A phone or tablet: the hint talks about taps and pinches.
-  const touch = useMemo(() => matchMedia('(pointer: coarse)').matches, [])
   // A phone: no person for scale, so the shelf gets the whole width.
   const phone = useMemo(() => matchMedia('(max-width: 600px)').matches, [])
   // Hidden things do not react to the pointer.
   const live = (cubeId: string) => !focus || cubeId === focus
-  // A click opens the cube. A drag (to turn the view) is not a click.
+  // A click opens the cube. A drag (to turn the view) is not a click. In the open cube, the click goes on through the
+  // see-through walls (and the invisible front) to the game behind them.
   const open = (cubeId: string) => (e: { delta: number; stopPropagation: () => void }) => {
-    if (e.delta > 4 || !live(cubeId)) return
+    if (e.delta > 4 || !live(cubeId) || cubeId === focus) return
     e.stopPropagation()
     onPick(cubeId)
   }
   // The box under the pointer can fade away: forget its name when the view changes.
-  useEffect(() => setHover(null), [focus])
+  useEffect(() => { setHover(null); setOverCube(null) }, [focus])
   useEffect(() => {
     if (!focus) return
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onPick(null) }
@@ -142,7 +145,8 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
 
         {all.map(({ cube, x, y }) => (
           <Fade key={cube.id} amount={cube.id === kept ? undefined : others}>
-            <mesh position={[x + cube.w / 2, y + cube.h / 2, -cube.d / 2]} onClick={open(cube.id)}>
+            <mesh position={[x + cube.w / 2, y + cube.h / 2, -cube.d / 2]} onClick={open(cube.id)}
+              onPointerOver={() => { if (live(cube.id)) setOverCube(cube.id) }} onPointerOut={() => setOverCube(null)}>
               {/* The cube's walls and their edges, 1 mm outside the cube: a box that is flush with a wall is not in the same plane, so it
                   does not flicker, and it does not cover the edges. A box that sticks out does. Faces: +x, -x, +y, -y, +z, -z.
                   The front (+z) and back (-z) are open, like a Kallax. */}
@@ -163,8 +167,8 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
             <mesh
               position={[o.x + p.x + p.w / 2, o.y + p.y + p.h / 2, -(p.z ?? 0) - p.d / 2]}
               userData={{ ownFade: true }}
-              onPointerOver={(e) => { if (!live(p.cubeId)) return; e.stopPropagation(); setHover(`${game.name} · ${p.w.toFixed(1)} × ${p.h.toFixed(1)} × ${p.d.toFixed(1)} cm${p.z ? ' · back row' : ''}`) }}
-              onPointerOut={() => setHover(null)}
+              onPointerOver={(e) => { if (!live(p.cubeId)) return; e.stopPropagation(); setHover(`${game.name} · ${p.w.toFixed(1)} × ${p.h.toFixed(1)} × ${p.d.toFixed(1)} cm${p.z ? ' · back row' : ''}`); setOverCube(p.cubeId) }}
+              onPointerOut={() => { setHover(null); setOverCube(null) }}
               onClick={(e) => {
                 // On the whole shelf, a click on a game opens its cube. In the open cube, it shows that game, and a second click undoes it.
                 if (e.delta > 4 || !live(p.cubeId)) return
@@ -183,9 +187,40 @@ export function View3D({ shelf, layout, rules, gameById, progress, children, pic
       </Canvas>
       {children}
       {focus && <button className="back" onClick={() => onPick(null)}>← Whole shelf</button>}
-      <div className="hover">{hover ?? (touch
-        ? (focus ? 'Drag to turn. Pinch to zoom. Tap a box for its name.' : 'Drag to turn. Pinch to zoom. Tap a cube to look inside it.')
-        : (focus ? 'Drag to turn. Scroll to zoom. Escape goes back to the whole shelf.' : 'Drag to turn. Scroll to zoom. Point at a box for its name. Click a cube to look inside it.'))}</div>
+      {hover && <div className="hover">{hover}</div>}
+      {overCube && origins.has(overCube) && <CubeFacts shelf={shelf} cubeId={overCube} placed={layout.placed} gameById={gameById} />}
+    </div>
+  )
+}
+
+/** Facts about one cube, at the bottom right of the view: its games, fill, gap corners and genres. */
+function CubeFacts({ shelf, cubeId, placed, gameById }: { shelf: Shelf; cubeId: string; placed: Placed[]; gameById: Map<string, Game> }) {
+  const cube = shelf.cubes.find((c) => c.id === cubeId)!
+  const unit = shelf.units.find((u) => u.id === cube.unitId)
+  const boxes = placed.filter((p) => p.cubeId === cubeId && gameById.has(p.gameId))
+  const front = frontRow(boxes)
+  const fill = front.reduce((a, b) => a + b.w * b.h, 0) / (cube.w * cube.h)
+  const corners = boxes.length ? Math.max(0, gapCorners(cube, front) - 4) : 0
+  const games = boxes.map((p) => gameById.get(p.gameId)!)
+  const genres = genreCounts(games.map((g) => g.genres))
+  const known = games.filter((g) => g.genres?.length).length
+  // Genres in a tie for the most games are all main.
+  const main = genres.filter(([, n]) => n === genres[0]?.[1])
+  const families = games.filter((g) => g.baseId && boxes.some((p) => p.gameId === g.baseId)).length
+  const facts: [string, string][] = [
+    ['Games', `${boxes.length}${boxes.length > front.length ? ` (${boxes.length - front.length} in the back row)` : ''}`],
+    ['Fill of the front', `${Math.round(fill * 100)}%`],
+    ['Extra gap corners', String(corners)],
+    ['Games with a genre', `${known} of ${boxes.length}`],
+    [main.length > 1 ? 'Main genres' : 'Main genre', main.length ? `${main.map(([g]) => g).join(', ')} (${main.length > 1 ? `${main[0][1]} each` : count(main[0][1], 'game')})` : 'Not known'],
+    ...(genres.length > main.length ? [['Other genres', genres.slice(main.length).map(([g, n]) => `${g} ${n}`).join(', ')] as [string, string]] : []),
+    ...(families ? [['Expansions with their base game', String(families)] as [string, string]] : []),
+  ]
+  return (
+    <div className="cube-facts">
+      <p className="title">{unit?.name ?? 'Cube'} · row {cube.row + 1}, column {cube.col + 1}</p>
+      {/* A long value (a list of genres) goes under its label. */}
+      <dl>{facts.map(([k, v]) => <div key={k} className={v.length > 24 ? 'wide' : undefined}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     </div>
   )
 }
