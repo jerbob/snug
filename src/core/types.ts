@@ -22,11 +22,11 @@ export interface Game {
   noStackOn?: boolean
   /** The id of the cube that the game must go in. A cube that the shelves do not have counts as none. */
   cube?: string
-  /** BGG's genres for the game, the best rank first (src/core/bgg.ts genresOf). Left out: not known. */
+  /** BGG's categories for the game, in BGG's order (src/core/bgg.ts genresOf). Left out: not known. */
   genres?: string[]
   /**
-   * The one genre that the game counts in for grouping: its rarest genre in the collection (withGenres). A broad
-   * genre that most games share (Family Game) does not hide a more telling one (Thematic, Party Game).
+   * The one genre that the game counts in for grouping: its rarest category in the collection (withGenres). A broad
+   * category that most games share (Card Game) does not hide a more telling one (Deduction, Party Game).
    */
   group?: string
 }

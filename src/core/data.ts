@@ -19,7 +19,7 @@ export function parseSizes(tsv: string, exclude: string[] = []): Game[] {
 /**
  * The games with their genres: their own, else from `known` (by BGG id), else their base game's. A game that the
  * user added by hand has none. Each game with genres also gets its `group`: its genre that the fewest games of the
- * collection have (games left out of the plan do not count). Ties go to BGG's order (the best rank first).
+ * collection have (games left out of the plan do not count). Ties go to BGG's order.
  */
 export function withGenres<G extends Game & { excluded?: boolean }>(games: G[], known: Record<string, string[]>): G[] {
   const own = (g: G) => g.genres ?? known[g.id]
