@@ -137,12 +137,12 @@ describe('score', () => {
 })
 
 describe('genres', () => {
-  it('reads the family ranks of a BGG game, the best rank first, without " Rank"', () => {
-    const xml = `<rank type="subtype" id="1" name="boardgame" friendlyname="Board Game Rank" value="34" />
-      <rank type="family" id="4664" name="wargames" friendlyname="War Game Rank" value="12" />
-      <rank type="family" id="5497" name="strategygames" friendlyname="Strategy Game Rank" value="38" />
-      <rank type="family" id="5499" name="familygames" friendlyname="Children&#039;s Game Rank" value="Not Ranked" />`
-    expect(genresOf(xml)).toEqual(['War Game', 'Strategy Game', "Children's Game"])
+  it('reads the categories of a BGG game, in BGG order, and ignores family ranks', () => {
+    const xml = `<link type="boardgamecategory" id="1039" value="Deduction" />
+      <link type="boardgamecategory" id="1002" value="Card Game" />
+      <link type="boardgamecategory" id="1015" value="Science Fiction" />
+      <rank type="family" id="5498" name="partygames" friendlyname="Party Game Rank" value="2" />`
+    expect(genresOf(xml)).toEqual(['Deduction', 'Card Game', 'Science Fiction'])
   })
 
   it('gives an expansion with no genres those of its base game', () => {
