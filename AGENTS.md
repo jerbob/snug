@@ -25,4 +25,3 @@ If you change the shape of stored data, add a step to `steps` in `src/ui/migrate
 - Never change or remove a step that has shipped. Add a new one.
 - Add a test with data in the old shape.
 - A new optional field with a default needs no step. For example, `useTuning` fills in missing settings.
-
