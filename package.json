@@ -24,9 +24,15 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "cf": "1.0.0-rc.6",
+    "cf": "^1.1.0",
+    "prettier": "^3.10.2",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "workerd@1.20261203.1": true,
+    "fsevents@2.3.3": true,
+    "workerd@1.20261208.1": true
   }
 }

@@ -1,10 +1,13 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Snug: A free board game shelf planner.</title>
-    <meta name="description" content="Free board game shelf organizer. Snug plans how your board game boxes fit on IKEA Kallax or custom shelves, in 3D: full, tidy, stable cubes with expansions next to their base games. Import your BoardGameGeek collection." />
+    <meta
+      name="description"
+      content="Free board game shelf organizer. Snug plans how your board game boxes fit on IKEA Kallax or custom shelves, in 3D: full, tidy, stable cubes with expansions next to their base games. Import your BoardGameGeek collection."
+    />
     <link rel="canonical" href="https://snug.jerbob.me/" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#0a0c0f" />
@@ -16,15 +19,30 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Snug" />
     <meta property="og:url" content="https://snug.jerbob.me/" />
-    <meta property="og:title" content="Snug: plan how your board games fit on your shelves" />
-    <meta property="og:description" content="A free 3D planner that packs your board game collection onto IKEA Kallax or custom shelves. Imports your BoardGameGeek collection." />
+    <meta
+      property="og:title"
+      content="Snug: plan how your board games fit on your shelves"
+    />
+    <meta
+      property="og:description"
+      content="A free 3D planner that packs your board game collection onto IKEA Kallax or custom shelves. Imports your BoardGameGeek collection."
+    />
     <meta property="og:image" content="https://snug.jerbob.me/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Snug: a Kallax shelf packed with board games, planned in 3D" />
+    <meta
+      property="og:image:alt"
+      content="Snug: a Kallax shelf packed with board games, planned in 3D"
+    />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Snug: plan how your board games fit on your shelves" />
-    <meta name="twitter:description" content="A free 3D planner that packs your board game collection onto IKEA Kallax or custom shelves." />
+    <meta
+      name="twitter:title"
+      content="Snug: plan how your board games fit on your shelves"
+    />
+    <meta
+      name="twitter:description"
+      content="A free 3D planner that packs your board game collection onto IKEA Kallax or custom shelves."
+    />
     <meta name="twitter:image" content="https://snug.jerbob.me/og-image.png" />
 
     <!-- Structured data for search engines: a free web app. -->
@@ -46,16 +64,45 @@
       }
     </script>
     <!-- Browsers that run the app hide the text below at once, so it does not flash before React replaces it. -->
-    <script>document.documentElement.classList.add('js')</script>
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
     <style>
-      .js .intro { display: none; }
+      .js .intro {
+        display: none;
+      }
       /* Shown only until the app starts: the same text for search engines and for browsers without JavaScript. */
-      .intro { max-width: 720px; margin: 10vh auto; padding: 0 24px; font: 15px/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: #d5dbe3; }
-      .intro * { font-weight: normal; }
-      .intro h1 { font-size: 28px; margin: 0 0 16px; }
-      .intro h2 { font-size: 15px; margin: 28px 0 8px; color: #8792a2; }
-      .intro a { color: inherit; }
-      html { background: #0a0c0f; color-scheme: dark; }
+      .intro {
+        max-width: 720px;
+        margin: 10vh auto;
+        padding: 0 24px;
+        font:
+          15px/1.6 ui-monospace,
+          "SF Mono",
+          Menlo,
+          Consolas,
+          monospace;
+        color: #d5dbe3;
+      }
+      .intro * {
+        font-weight: normal;
+      }
+      .intro h1 {
+        font-size: 28px;
+        margin: 0 0 16px;
+      }
+      .intro h2 {
+        font-size: 15px;
+        margin: 28px 0 8px;
+        color: #8792a2;
+      }
+      .intro a {
+        color: inherit;
+      }
+      html {
+        background: #0a0c0f;
+        color-scheme: dark;
+      }
     </style>
   </head>
   <body>
@@ -63,18 +110,44 @@
     <div id="root">
       <main class="intro">
         <h1>Snug: a board game shelf planner</h1>
-        <p>Snug plans how your board game boxes fit on your shelves, and shows the result in 3D. It is free and runs in your browser.</p>
+        <p>
+          Snug plans how your board game boxes fit on your shelves, and shows
+          the result in 3D. It is free and runs in your browser.
+        </p>
         <h2>What it does</h2>
         <ul>
-          <li>Packs your collection onto IKEA Kallax units, or shelves of any size that you draw.</li>
-          <li>Imports your owned games and their box sizes from BoardGameGeek (BGG), or lets you type box sizes by hand.</li>
-          <li>Fills every cube evenly, keeps the empty space tidy, and keeps each pile stable when you take a game out.</li>
-          <li>Puts expansions next to their base games, and shows only what fits in the front row.</li>
-          <li>Saves several setups in your browser, so that you can compare layouts.</li>
+          <li>
+            Packs your collection onto IKEA Kallax units, or shelves of any size
+            that you draw.
+          </li>
+          <li>
+            Imports your owned games and their box sizes from BoardGameGeek
+            (BGG), or lets you type box sizes by hand.
+          </li>
+          <li>
+            Fills every cube evenly, keeps the empty space tidy, and keeps each
+            pile stable when you take a game out.
+          </li>
+          <li>
+            Puts expansions next to their base games, and shows only what fits
+            in the front row.
+          </li>
+          <li>
+            Saves several setups in your browser, so that you can compare
+            layouts.
+          </li>
         </ul>
         <h2>Why</h2>
-        <p>Usual packing programs come from shipping: they cram boxes into as few containers as possible. A board game shelf is different. Every cube shows, so Snug aims for full, tidy cubes that look good and stay stable.</p>
-        <p>Snug needs JavaScript and WebGL. If you see this text for long, your browser has them turned off.</p>
+        <p>
+          Usual packing programs come from shipping: they cram boxes into as few
+          containers as possible. A board game shelf is different. Every cube
+          shows, so Snug aims for full, tidy cubes that look good and stay
+          stable.
+        </p>
+        <p>
+          Snug needs JavaScript and WebGL. If you see this text for long, your
+          browser has them turned off.
+        </p>
       </main>
     </div>
     <script type="module" src="/src/ui/main.tsx"></script>
