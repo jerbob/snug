@@ -326,8 +326,8 @@ export const DEFAULT_WEIGHTS: Weights = {
 };
 
 /**
- * Games outside the main genre of their cube: the genre that the most of its games have. Each game gives the genre
- * that it counts in for grouping (Game.group), or none.
+ * Games outside the main genre of their cube: the genre that the most of its games have. A game with several genres
+ * counts in each of them, so it is outside only when it shares none with the main genre.
  * Games with no known genre count nothing. A cube of party games and one strategy game has 1.
  */
 export function offGenre(cube: (string[] | undefined)[]): number {
@@ -361,9 +361,7 @@ export function score(
   const shown: Record<string, number> = {};
   const parts = { corners: 0, few: 0, each: 0, steps: 0, genre: 0 };
   let offGenres = 0;
-  const genres = w.genre
-    ? new Map(games.filter((g) => g.group).map((g) => [g.id, [g.group!]]))
-    : null;
+  const genres = w.genre ? new Map(games.map((g) => [g.id, g.genres])) : null;
   for (const cube of shelf.cubes) {
     const inCube = layout.placed.filter((p) => p.cubeId === cube.id);
     const boxes = frontRow(inCube);

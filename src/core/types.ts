@@ -24,11 +24,6 @@ export interface Game {
   cube?: string;
   /** BGG's categories for the game, in BGG's order (src/core/bgg.ts genresOf). Left out: not known. */
   genres?: string[];
-  /**
-   * The one genre that the game counts in for grouping: its rarest category in the collection (withGenres). A broad
-   * category that most games share (Card Game) does not hide a more telling one (Deduction, Party Game).
-   */
-  group?: string;
 }
 
 export interface Cube {

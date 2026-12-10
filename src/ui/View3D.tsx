@@ -126,7 +126,7 @@ export function View3D({
               .filter(
                 (p) =>
                   (!focus || p.cubeId === focus) &&
-                  gameById.get(p.gameId)?.group !== peekGenre,
+                  !gameById.get(p.gameId)?.genres?.includes(peekGenre),
               )
               .map((p) => p.gameId)
           : [],

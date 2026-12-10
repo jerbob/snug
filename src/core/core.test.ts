@@ -207,6 +207,13 @@ describe("score", () => {
         undefined,
       ]),
     ).toBe(1);
+    // Blood on the Clocktower is a deduction game too: it shares Deduction with another deduction game.
+    expect(
+      offGenre([
+        ["Bluffing", "Deduction", "Murder / Mystery", "Party Game"],
+        ["Deduction"],
+      ]),
+    ).toBe(0);
     // Root is a war game and a strategy game: it shares a cube with strategy games at no cost.
     expect(
       offGenre([
@@ -271,39 +278,28 @@ describe("genres", () => {
     ]);
   });
 
-  it("groups each game in its rarest genre in the collection, so a broad genre does not hide a telling one", () => {
-    const g = (
-      id: string,
-      genres: string[],
-      excluded = false,
-    ): Game & { excluded: boolean } => ({
+  it("keeps every category of a game, so a game counts in each of them", () => {
+    const g = (id: string, genres: string[]): Game => ({
       id,
       name: id,
       dims: [1, 1, 1],
       genres,
-      excluded,
     });
     const out = withGenres(
       [
+        g("clocktower", [
+          "Bluffing",
+          "Deduction",
+          "Murder / Mystery",
+          "Party Game",
+        ]),
         g("catan", ["Family Game", "Strategy Game"]),
-        g("sky", ["Family Game", "Thematic"]),
-        g("fam", ["Family Game"]),
-        g("arcs", ["Strategy Game"]),
-        g("x", ["Thematic"], true),
-        g("y", ["Thematic"], true),
-        g("z", ["Thematic"], true),
       ],
       {},
     );
-    // Family Game: 3 games, Strategy Game: 2, Thematic: 1 (left-out games do not count).
-    expect(out.map((x) => x.group)).toEqual([
-      "Strategy Game",
-      "Thematic",
-      "Family Game",
-      "Strategy Game",
-      "Thematic",
-      "Thematic",
-      "Thematic",
+    expect(out.map((x) => x.genres)).toEqual([
+      ["Bluffing", "Deduction", "Murder / Mystery", "Party Game"],
+      ["Family Game", "Strategy Game"],
     ]);
   });
 
