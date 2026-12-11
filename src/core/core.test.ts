@@ -11,7 +11,7 @@ import {
   rulesFor,
   withGenres,
 } from "./data";
-import { genresOf } from "./bgg";
+import { formatGenres, genresOf, parseGenres } from "./bgg";
 import { shortOutside } from "./pack";
 import { algorithms } from "./algorithms";
 import {
@@ -209,11 +209,11 @@ describe("score", () => {
         undefined,
       ]),
     ).toBe(1);
-    // Blood on the Clocktower is a deduction game too: it shares Deduction with another deduction game.
+    // Blood on the Clocktower shares its game family with another Werewolf / Mafia game.
     expect(
       offGenre([
-        ["Bluffing", "Deduction", "Murder / Mystery", "Party Game"],
-        ["Deduction"],
+        ["Game: Werewolf / Mafia", "Components: Game Box Used In Play"],
+        ["Game: Werewolf / Mafia"],
       ]),
     ).toBe(0);
     // Root is a war game and a strategy game: it shares a cube with strategy games at no cost.
@@ -244,15 +244,29 @@ describe("score", () => {
 });
 
 describe("genres", () => {
-  it("reads the categories of a BGG game, in BGG order, and ignores family ranks", () => {
-    const xml = `<link type="boardgamecategory" id="1039" value="Deduction" />
-      <link type="boardgamecategory" id="1002" value="Card Game" />
-      <link type="boardgamecategory" id="1015" value="Science Fiction" />
+  it("reads a BGG game's families, without Misc, Crowdfunding or categories", () => {
+    const xml = `<link type="boardgamefamily" id="68117" value="Components: Game Box Used In Play" />
+      <link type="boardgamefamily" id="8374" value="Crowdfunding: Kickstarter" />
+      <link type="boardgamefamily" id="2989" value="Game: Werewolf / Mafia" />
+      <link type="boardgamefamily" id="78680" value="Misc: Made by Panda" />
+      <link type="boardgamecategory" id="1039" value="Bluffing" />
       <rank type="family" id="5498" name="partygames" friendlyname="Party Game Rank" value="2" />`;
     expect(genresOf(xml)).toEqual([
+      "Components: Game Box Used In Play",
+      "Game: Werewolf / Mafia",
+    ]);
+  });
+
+  it("stores family names that contain commas", () => {
+    const families = [
+      "Cities: Chicago (Illinois, USA)",
+      "Game: Werewolf / Mafia",
+    ];
+    expect(parseGenres(formatGenres(families))).toEqual(families);
+    // The old storage was a comma list. It is still read.
+    expect(parseGenres("Deduction,Party Game")).toEqual([
       "Deduction",
-      "Card Game",
-      "Science Fiction",
+      "Party Game",
     ]);
   });
 
@@ -280,7 +294,7 @@ describe("genres", () => {
     ]);
   });
 
-  it("keeps every category of a game, so a game counts in each of them", () => {
+  it("keeps every family of a game, so a game counts in each of them", () => {
     const g = (id: string, genres: string[]): Game => ({
       id,
       name: id,
@@ -290,18 +304,16 @@ describe("genres", () => {
     const out = withGenres(
       [
         g("clocktower", [
-          "Bluffing",
-          "Deduction",
-          "Murder / Mystery",
-          "Party Game",
+          "Game: Werewolf / Mafia",
+          "Components: Game Box Used In Play",
         ]),
-        g("catan", ["Family Game", "Strategy Game"]),
+        g("catan", ["Game: Catan", "Theme: Colonial"]),
       ],
       {},
     );
     expect(out.map((x) => x.genres)).toEqual([
-      ["Bluffing", "Deduction", "Murder / Mystery", "Party Game"],
-      ["Family Game", "Strategy Game"],
+      ["Game: Werewolf / Mafia", "Components: Game Box Used In Play"],
+      ["Game: Catan", "Theme: Colonial"],
     ]);
   });
 

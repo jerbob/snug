@@ -1,3 +1,4 @@
+import { parseGenres } from "./bgg";
 import type { Cube, Dims, Game, Rules, Shelf, Unit } from "./types";
 
 const INCH = 2.54;
@@ -16,14 +17,14 @@ export function parseSizes(tsv: string, exclude: string[] = []): Game[] {
       dims: size.split("x").map((v) => +v * INCH) as Dims,
       ...(baseId ? { baseId } : {}),
       ...(color ? { color } : {}),
-      ...(genres ? { genres: genres.split(",") } : {}),
+      ...(genres ? { genres: parseGenres(genres) } : {}),
     }));
 }
 
 /**
- * The games with their categories: their own, else from `known` (by BGG id), else their base game's.
- * A game that the user added by hand has none. Every category stays for the facts and the links.
- * `group` is the one category used by the grouping search: the rarest in the collection, so a broad category does
+ * The games with their genres (BGG families): their own, else from `known` (by BGG id), else their base game's.
+ * A game that the user added by hand has none. Every genre stays for the facts and the links.
+ * `group` is the one genre used by the grouping search: the rarest in the collection, so a broad genre does
  * not hide a more telling one. Games left out of the plan do not count. Ties go to BGG's order.
  */
 export function withGenres<G extends Game & { excluded?: boolean }>(

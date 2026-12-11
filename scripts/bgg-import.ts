@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { bggGet, readCollection } from "../src/core/bgg.ts";
+import { bggGet, formatGenres, readCollection } from "../src/core/bgg.ts";
 
 process.loadEnvFile(".env.local");
 const user = process.argv[2] ?? "jerblob";
@@ -100,8 +100,10 @@ for (const g of games) {
       g.baseId,
       g.versions,
       color,
-      g.genres?.join(",") ?? "",
-    ].join("\t"),
+      g.genres?.length ? formatGenres(g.genres) : "",
+    ]
+      .join("\t")
+      .replace(/\t+$/, ""),
   );
 }
 

@@ -207,7 +207,7 @@ export function cubeFacts(
   const fill = front.reduce((a, b) => a + b.w * b.h, 0) / (cube.w * cube.h);
   const corners = boxes.length ? Math.max(0, gapCorners(cube, front) - 4) : 0;
   const games = boxes.map((p) => gameById.get(p.gameId)!);
-  // Every category of every game: a game counts in each of its categories.
+  // Every family of every game: a game counts in each of its families.
   const genres = genreCounts(games.map((g) => g.genres));
   const known = games.filter((g) => g.genres?.length).length;
   // Genres in a tie for the most games are all main.
