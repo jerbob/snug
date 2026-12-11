@@ -42,6 +42,8 @@ export interface TextGame {
   bggId?: string;
   color?: string;
   excluded?: boolean;
+  /** Always show this game on the front row of its cube. */
+  favourite?: boolean;
   cube?: TextCube;
   at?: TextAt;
   pile?: number;
@@ -126,6 +128,7 @@ export function writePlan(
       ...(/^\d+$/.test(g.id) ? { bggId: g.id } : {}),
       ...(g.color ? { color: g.color } : {}),
       ...(g.excluded ? { excluded: true } : {}),
+      ...(g.favourite ? { favourite: true } : {}),
       ...(() => {
         const p = placed.get(g.id),
           cube = where(p?.cubeId ?? g.cube);
@@ -302,6 +305,7 @@ export function readPlan(
         ? { color: g.color }
         : {}),
       ...(g.excluded === true ? { excluded: true } : {}),
+      ...(g.favourite === true ? { favourite: true } : {}),
       ...(cube ? { cube } : {}),
       ...(typeof g.expands === "string" ? { baseId: g.expands } : {}),
     });

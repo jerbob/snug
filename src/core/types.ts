@@ -22,11 +22,13 @@ export interface Game {
   noStackOn?: boolean;
   /** The id of the cube that the game must go in. A cube that the shelves do not have counts as none. */
   cube?: string;
-  /** BGG's families for the game, in BGG's order (src/core/bgg.ts genresOf). Left out: not known. */
+  /** The user's favourite: the planner keeps this game on the front row of its cube, never in the back row. */
+  favourite?: boolean;
+  /** BGG's families and the Traitor Game mechanism, in BGG's order (src/core/bgg.ts). Left out: not known. */
   genres?: string[];
   /**
-   * The family used by the grouping search: its rarest family in the collection (withGenres). The facts and
-   * the links use all families, so a broad family does not hide a more telling one.
+   * The family or mechanism used by the grouping search (withGenres): Game and Series first, then the most
+   * common one. The facts and the links use every family, so a broad family does not hide a more telling one.
    */
   group?: string;
 }

@@ -312,16 +312,123 @@ function packGames(cube: Cube, games: Game[], rules: Rules): Placed[] | null {
     by((a, b) => b.dims[1] - a.dims[1]),
     by((a, b) => a.id.localeCompare(b.id)),
   ];
-  for (const order of orders) {
-    const placed: Placed[] = [];
-    for (const g of order) {
-      const at = placeInCube(cube, placed, g, orientations(g.dims), rules);
-      if (!at) break;
-      placed.push(at);
+  const flatFirst = (g: Game) =>
+    [...orientations(g.dims)].sort((a, b) => a.h - b.h);
+  const tallFirst = (g: Game) =>
+    [...orientations(g.dims)].sort((a, b) => b.h - a.h);
+  const smallFace = (g: Game) =>
+    [...orientations(g.dims)].sort((a, b) => a.w * a.h - b.w * b.h);
+  for (const order of orders)
+    for (const oris of [
+      (g: Game) => orientations(g.dims),
+      flatFirst,
+      tallFirst,
+      smallFace,
+    ]) {
+      const placed: Placed[] = [];
+      for (const g of order) {
+        const at = placeInCube(cube, placed, g, oris(g), rules);
+        if (!at) break;
+        placed.push(at);
+      }
+      if (placed.length === games.length) return placed;
     }
-    if (placed.length === games.length) return placed;
-  }
   return null;
+}
+
+/**
+ * A layout built group by group, largest first: each whole group goes into one cube when it fits. This gives the
+ * search a candidate that keeps every group together. Returns null when the pinned games cannot share their cube.
+ */
+function groupedLayout(
+  shelf: Shelf,
+  games: Game[],
+  rules: Rules,
+  pin: (g: Game) => string | undefined,
+): Layout | null {
+  const groups = new Map<string, Game[]>();
+  const loose: Game[] = [];
+  for (const g of games) {
+    if (g.group) groups.set(g.group, [...(groups.get(g.group) ?? []), g]);
+    else loose.push(g);
+  }
+  const assigned = new Map<string, Game[]>(shelf.cubes.map((c) => [c.id, []]));
+  const placements = new Map<string, Placed[]>(
+    shelf.cubes.map((c) => [c.id, []]),
+  );
+  const unplaced: Layout["unplaced"] = [];
+  // Pinned games stay in their cube. Their cube must pack first.
+  for (const g of games) {
+    const p = pin(g);
+    if (p) assigned.get(p)!.push(g);
+  }
+  for (const cube of shelf.cubes) {
+    const pinned = assigned.get(cube.id)!;
+    if (!pinned.length) continue;
+    const packed = packGames(cube, pinned, rules);
+    if (!packed) return null;
+    placements.set(cube.id, packed);
+  }
+  const used = (id: string) =>
+    assigned.get(id)!.reduce((sum, g) => sum + gameVolume(g), 0);
+  const capacity = (cube: Cube) => cube.w * cube.h * cube.d;
+  const tryAssign = (extra: Game[], preferred: string[] = []) => {
+    const cubes = [...shelf.cubes].sort((a, b) => {
+      const pa = preferred.includes(a.id) ? 0 : 1;
+      const pb = preferred.includes(b.id) ? 0 : 1;
+      if (pa !== pb) return pa - pb;
+      return capacity(a) - used(a.id) - (capacity(b) - used(b.id));
+    });
+    for (const cube of cubes) {
+      const packed = packGames(
+        cube,
+        [...assigned.get(cube.id)!, ...extra],
+        rules,
+      );
+      if (!packed) continue;
+      assigned.set(cube.id, [...assigned.get(cube.id)!, ...extra]);
+      placements.set(cube.id, packed);
+      return true;
+    }
+    return false;
+  };
+  const byVolume = (a: Game, b: Game) => gameVolume(b) - gameVolume(a);
+  const large = [...groups].sort(
+    (a, b) =>
+      b[1].reduce((sum, g) => sum + gameVolume(g), 0) -
+      a[1].reduce((sum, g) => sum + gameVolume(g), 0),
+  );
+  for (const [, group] of large) {
+    const movable = group.filter((g) => !pin(g)).sort(byVolume);
+    if (!movable.length) continue;
+    const preferred = group
+      .map((g) => pin(g))
+      .filter((id): id is string => !!id);
+    if (tryAssign(movable, preferred)) continue;
+    // Too big for one cube: fill the cubes that already have this group first.
+    for (const g of movable) {
+      const withGroup = shelf.cubes
+        .filter((c) => assigned.get(c.id)!.some((x) => x.group === g.group))
+        .map((c) => c.id);
+      if (!tryAssign([g], [...preferred, ...withGroup]))
+        unplaced.push({ gameId: g.id, reason: "no room left" });
+    }
+  }
+  for (const g of loose.sort(byVolume)) {
+    if (pin(g)) continue;
+    if (!tryAssign([g]))
+      unplaced.push({ gameId: g.id, reason: "no room left" });
+  }
+  const out: Layout = {
+    placed: [...placements.values()].flat(),
+    unplaced,
+  };
+  return shortOutside(
+    placeLeftovers(out, shelf, games, rules),
+    shelf,
+    rules,
+    games,
+  );
 }
 
 /**
@@ -350,6 +457,8 @@ function polishGroups(
   const groups = new Map<string, Game[]>();
   for (const g of games)
     if (g.group) groups.set(g.group, [...(groups.get(g.group) ?? []), g]);
+  // Groups already put together stay together: later swaps cannot use their games as filler.
+  const settled = new Set<string>();
   const split = (group: Game[]) => {
     const ids = new Set(group.map((g) => g.id));
     return shelf.cubes.filter((c) =>
@@ -378,7 +487,9 @@ function polishGroups(
         );
         if (!moving.length) continue;
         const targetGames = cubeGames.get(target.id)!;
-        const targetOthers = targetGames.filter((g) => !ids.has(g.id));
+        const targetOthers = targetGames.filter(
+          (g) => !ids.has(g.id) && !settled.has(g.id),
+        );
         const kMax = Math.min(targetOthers.length, 4);
         for (let k = 0; k <= kMax && !done; k++) {
           const combos = (items: Game[], n: number): Game[][] =>
@@ -434,6 +545,7 @@ function polishGroups(
             cubeGames.clear();
             placements = new Map(nextPlacements);
             for (const [id, gs] of nextCubeGames) cubeGames.set(id, gs);
+            for (const g of group) settled.add(g.id);
             done = true;
             break;
           }
@@ -663,7 +775,26 @@ export const stacks: Pack = ({
     }
     if (onProgress && i % 50 === 0) onProgress(i, best.layout);
   }
-  return groupGenres
-    ? polishGroups(best.layout, shelf, games, rules)
-    : best.layout;
+  if (!groupGenres) return best.layout;
+  const rank = (layout: Layout) =>
+    rankLayout(
+      layout,
+      score(layout, shelf, games, tidy, weights).value,
+      true,
+      games,
+    );
+  let chosen = best.layout;
+  let chosenRank = best.value;
+  for (const candidate of [
+    polishGroups(best.layout, shelf, games, rules),
+    groupedLayout(shelf, games, rules, pin),
+  ]) {
+    if (!candidate) continue;
+    const value = rank(candidate);
+    if (value > chosenRank) {
+      chosen = candidate;
+      chosenRank = value;
+    }
+  }
+  return chosen;
 };
