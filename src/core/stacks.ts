@@ -5,7 +5,13 @@ import {
   rng,
   shortOutside,
 } from "./pack";
-import { checkBox, fitsEmptyCube, orientations, score } from "./rules";
+import {
+  checkBox,
+  fitsEmptyCube,
+  orientations,
+  rankLayout,
+  score,
+} from "./rules";
 import type {
   Cube,
   Game,
@@ -240,6 +246,53 @@ function constructiveStart(
   return { cubes, pref };
 }
 
+/**
+ * A start for grouping mode: each game with a `group` goes to a cube with the other games of that group, whole
+ * groups at a time, balanced by game count. Games without a group fill the remaining space. The search can still
+ * move any game: this only gives it a grouped layout to start from.
+ */
+function groupAssignment(
+  games: Game[],
+  cubes: Cube[],
+  pin: (g: Game) => string | undefined,
+): Map<string, string> {
+  const groups = new Map<string, Game[]>();
+  const loose: Game[] = [];
+  for (const g of games) {
+    if (!g.group) loose.push(g);
+    else groups.set(g.group, [...(groups.get(g.group) ?? []), g]);
+  }
+  const cap = Math.max(1, Math.ceil(games.length / cubes.length));
+  const count = new Map(cubes.map((c) => [c.id, 0]));
+  const where = new Map<string, string>();
+  const put = (g: Game, cube: Cube) => {
+    where.set(g.id, cube.id);
+    count.set(cube.id, count.get(cube.id)! + 1);
+  };
+  for (const [, group] of [...groups].sort(
+    (a, b) => b[1].length - a[1].length,
+  )) {
+    const pinned = group.map(pin).filter((id): id is string => !!id);
+    const target =
+      cubes.find((c) => pinned.includes(c.id)) ??
+      cubes.find((c) => count.get(c.id)! + group.length <= cap) ??
+      cubes.reduce((a, b) => (count.get(a.id)! <= count.get(b.id)! ? a : b));
+    for (const g of group) put(g, target);
+  }
+  for (const g of loose) {
+    const target =
+      cubes.find((c) => c.id === pin(g)) ??
+      cubes.reduce((a, b) => (count.get(a.id)! <= count.get(b.id)! ? a : b));
+    put(g, target);
+  }
+  // A pin in the Games window always wins, even when it splits a group.
+  for (const g of games) {
+    const p = pin(g);
+    if (p) where.set(g.id, p);
+  }
+  return where;
+}
+
 // The help window (src/ui/Help.tsx) explains this in plain English. When this changes, update it in the same commit.
 /** Annealing over columns of layers. Each layer is flat boxes or standing boxes side by side. */
 export const stacks: Pack = ({
@@ -250,6 +303,7 @@ export const stacks: Pack = ({
   iterations,
   tidy,
   weights,
+  groupGenres = false,
   onProgress,
 }) => {
   const rand = rng(seed);
@@ -264,11 +318,66 @@ export const stacks: Pack = ({
   }
 
   const kind = (): Layer["kind"] => (rand() < 0.5 ? "flat" : "upright");
+  const allGroups = [
+    ...new Set(
+      games.map((g) => g.group).filter((g): g is string => g !== undefined),
+    ),
+  ];
+  /**
+   * Grouping move: take every game of one group out of one cube, into a cube that has most of that group.
+   * One such move removes a cube from the group, where single-game moves need several steps.
+   */
+  const gatherGroup = (next: State): boolean => {
+    if (!allGroups.length) return false;
+    const group = pickOne(allGroups);
+    const has = (cols: Column[]) =>
+      cols.some((c) =>
+        c.layers.some((l) =>
+          l.ids.some((id) => gameById.get(id)?.group === group),
+        ),
+      );
+    const withGroup = [...next.cubes]
+      .filter(([, cols]) => has(cols))
+      .map(([id]) => id);
+    if (withGroup.length < 2) return false;
+    const count = (id: string) =>
+      next.cubes
+        .get(id)!
+        .flatMap((c) => c.layers)
+        .flatMap((l) => l.ids)
+        .filter((id) => gameById.get(id)?.group === group).length;
+    const byCount = withGroup
+      .map((id) => ({ id, n: count(id) }))
+      .sort((a, b) => b.n - a.n);
+    // The smallest part moves into the biggest: that empties a cube of this group with the fewest games.
+    const target = byCount[0].id;
+    const source = byCount[byCount.length - 1].id;
+    const moving: string[] = [];
+    for (const col of next.cubes.get(source)!) {
+      for (const layer of col.layers) {
+        const keep: string[] = [];
+        for (const id of layer.ids)
+          (gameById.get(id)?.group === group ? moving : keep).push(id);
+        layer.ids = keep;
+      }
+    }
+    if (!moving.length) return false;
+    next.cubes
+      .get(target)!
+      .push({ layers: moving.map((id) => ({ kind: kind(), ids: [id] })) });
+    return true;
+  };
   // Pins to cubes that the shelves have. A move that takes a pinned game out of its cube is not tried.
   const ids = new Set(main.map((c) => c.id));
   const pin = (g: Game) => (g.cube && ids.has(g.cube) ? g.cube : undefined);
   const pins = games.filter((g) => pin(g));
-  const start = constructiveStart(main, games, rules, pin);
+  const assigned = groupGenres ? groupAssignment(games, main, pin) : undefined;
+  const start = constructiveStart(
+    main,
+    games,
+    rules,
+    assigned ? (g) => assigned.get(g.id) : pin,
+  );
 
   const decode = (s: State): Layout => {
     const layout: Layout = { placed: [], unplaced: [] };
@@ -307,7 +416,9 @@ export const stacks: Pack = ({
     const layer = pickOne(allLayers);
     const i = Math.floor(rand() * layer.ids.length);
     const r = rand();
-    if (r < 0.3) {
+    if (groupGenres && r < 0.2 && gatherGroup(next)) {
+      // The whole genre moved: no single-game move this step.
+    } else if (r < 0.3) {
       // Move a game into another layer, a new layer, or a new column.
       const id = layer.ids.splice(i, 1)[0];
       const target = next.cubes.get(
@@ -366,10 +477,11 @@ export const stacks: Pack = ({
 
   const evaluate = (s: State) => {
     const layout = decode(s);
+    const value = score(layout, shelf, games, tidy, weights).value;
     return {
       state: s,
       layout,
-      value: score(layout, shelf, games, tidy, weights).value,
+      value: rankLayout(layout, value, groupGenres, games),
     };
   };
   let current = evaluate(start);

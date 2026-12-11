@@ -24,6 +24,11 @@ export interface Game {
   cube?: string;
   /** BGG's categories for the game, in BGG's order (src/core/bgg.ts genresOf). Left out: not known. */
   genres?: string[];
+  /**
+   * The category used by the grouping search: its rarest category in the collection (withGenres). The facts and
+   * the links use all categories, so a broad category does not hide a more telling one.
+   */
+  group?: string;
 }
 
 export interface Cube {
@@ -121,6 +126,8 @@ export interface PackInput {
   tidy: number;
   /** The other weights of the score. Missing ones take their defaults (DEFAULT_WEIGHTS in rules.ts). */
   weights?: Partial<import("./rules").Weights>;
+  /** Keep each genre in as few cubes as possible, before fill. Off: only the genre weight counts. */
+  groupGenres?: boolean;
   onProgress?: (done: number, best: Layout) => void;
 }
 

@@ -336,6 +336,68 @@ export function offGenre(cube: (string[] | undefined)[]): number {
   );
 }
 
+/** The cubes that each genre uses, by game, for the genres that `which` gives. */
+function genreCubes(
+  layout: Layout,
+  games: Game[],
+  which: (g: Game) => string[] | undefined,
+) {
+  const byId = new Map(games.map((g) => [g.id, which(g)]));
+  const cubes = new Map<string, Map<string, number>>();
+  for (const p of layout.placed)
+    for (const g of new Set(byId.get(p.gameId) ?? [])) {
+      const count = cubes.get(g) ?? new Map<string, number>();
+      count.set(p.cubeId, (count.get(p.cubeId) ?? 0) + 1);
+      cubes.set(g, count);
+    }
+  return cubes;
+}
+
+const spreadOf = (cubes: Map<string, Map<string, number>>) =>
+  [...cubes.values()].reduce((n, c) => n + c.size - 1, 0);
+
+const splitOf = (cubes: Map<string, Map<string, number>>) => {
+  let split = 0;
+  for (const count of cubes.values()) {
+    const all = [...count.values()].reduce((a, b) => a + b, 0);
+    split += all - Math.max(...count.values());
+  }
+  return split;
+};
+
+/** Extra cubes that the genres use: 0 when every genre is in one cube. */
+export function genreSpread(layout: Layout, games: Game[]): number {
+  return spreadOf(genreCubes(layout, games, (g) => g.genres));
+}
+
+/** The grouping search uses each game's one `group` category, so it can put every group in one cube. */
+const groupCubes = (layout: Layout, games: Game[]) =>
+  genreCubes(layout, games, (g) => (g.group ? [g.group] : undefined));
+
+/**
+ * The order of the search: unplaced games first, then grouping, then the score. Grouping is a separate step,
+ * not a fill weight: one game outside its group's main cube costs more than any gain in fill, and an unplaced game
+ * costs most. Extra cubes break ties between layouts with the same number of grouped games.
+ */
+export const GROUP_SPLIT = 100;
+export const GROUP_SPREAD = 1;
+export const GROUP_UNPLACED = 1_000_000;
+export function rankLayout(
+  layout: Layout,
+  value: number,
+  group: boolean,
+  games: Game[],
+): number {
+  if (!group) return value;
+  const cubes = groupCubes(layout, games);
+  return (
+    value -
+    GROUP_UNPLACED * layout.unplaced.length -
+    GROUP_SPLIT * splitOf(cubes) -
+    GROUP_SPREAD * spreadOf(cubes)
+  );
+}
+
 /** How many of a cube's games have each genre, the most common first. The first is the cube's main genre. */
 export function genreCounts(
   cube: (string[] | undefined)[],

@@ -72,6 +72,8 @@ export interface Tuning {
   genre: number;
   support: number;
   supportWeight: number;
+  /** Keep each genre in as few cubes as possible, before fill. */
+  groupGenres: boolean;
   seed: number;
   iterations: number;
 }
@@ -88,6 +90,7 @@ export const DEFAULT_TUNING: Tuning = {
   genre: 0,
   support: 70,
   supportWeight: 30,
+  groupGenres: false,
   seed: 16,
   iterations: 10000,
 };
