@@ -22,19 +22,32 @@ export function parseSizes(tsv: string, exclude: string[] = []): Game[] {
 
 /**
  * The games with their categories: their own, else from `known` (by BGG id), else their base game's.
- * A game that the user added by hand has none. Every category stays: a game counts in each of its categories.
+ * A game that the user added by hand has none. Every category stays for the facts and the links.
+ * `group` is the one category used by the grouping search: the rarest in the collection, so a broad category does
+ * not hide a more telling one. Games left out of the plan do not count. Ties go to BGG's order.
  */
-export function withGenres<G extends Game>(
+export function withGenres<G extends Game & { excluded?: boolean }>(
   games: G[],
   known: Record<string, string[]>,
 ): G[] {
   const own = (g: G) => g.genres ?? known[g.id];
   const byId = new Map(games.map((g) => [g.id, g]));
-  return games.map((g) => {
+  const withG = games.map((g) => {
     const genres =
       own(g) ??
       (g.baseId && byId.has(g.baseId) ? own(byId.get(g.baseId)!) : undefined);
     return genres && !g.genres ? { ...g, genres } : g;
+  });
+  const n = new Map<string, number>();
+  for (const g of withG)
+    if (!g.excluded)
+      for (const x of new Set(g.genres ?? [])) n.set(x, (n.get(x) ?? 0) + 1);
+  return withG.map((g) => {
+    if (!g.genres?.length) return g;
+    const group = g.genres.reduce((a, b) =>
+      (n.get(b) ?? 0) < (n.get(a) ?? 0) ? b : a,
+    );
+    return g.group === group ? g : { ...g, group };
   });
 }
 

@@ -20,9 +20,11 @@ import {
   pileSteps,
   FEW_COST,
   gapCorners,
+  genreSpread,
   HIDDEN_COST,
   offGenre,
   orientations,
+  rankLayout,
   score,
   validate,
 } from "./rules";
@@ -301,6 +303,63 @@ describe("genres", () => {
       ["Bluffing", "Deduction", "Murder / Mystery", "Party Game"],
       ["Family Game", "Strategy Game"],
     ]);
+  });
+
+  it("counts the extra cubes that a genre uses", () => {
+    const games: Game[] = [
+      {
+        id: "a",
+        name: "A",
+        dims: [1, 1, 1],
+        genres: ["Deduction", "Party Game"],
+        group: "Deduction",
+      },
+      {
+        id: "b",
+        name: "B",
+        dims: [1, 1, 1],
+        genres: ["Deduction"],
+        group: "Deduction",
+      },
+      {
+        id: "c",
+        name: "C",
+        dims: [1, 1, 1],
+        genres: ["Party Game"],
+        group: "Party Game",
+      },
+    ];
+    const at = (gameId: string, cubeId: string): Placed => ({
+      gameId,
+      cubeId,
+      x: 0,
+      y: 0,
+      w: 1,
+      h: 1,
+      d: 1,
+    });
+    const split = {
+      placed: [at("a", "c1"), at("b", "c2"), at("c", "c1")],
+      unplaced: [],
+    };
+    const together = {
+      placed: [at("a", "c1"), at("b", "c1"), at("c", "c1")],
+      unplaced: [],
+    };
+    expect(genreSpread(split, games)).toBe(1);
+    expect(genreSpread(together, games)).toBe(0);
+    // Grouping comes before fill, and an unplaced game comes before both.
+    expect(rankLayout(together, 4, true, games)).toBeGreaterThan(
+      rankLayout(split, 5, true, games),
+    );
+    expect(
+      rankLayout(
+        { ...together, unplaced: [{ gameId: "x", reason: "no room left" }] },
+        1000,
+        true,
+        games,
+      ),
+    ).toBeLessThan(rankLayout(split, 5, true, games));
   });
 
   it("the built-in collection has genres", () => {

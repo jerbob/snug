@@ -43,7 +43,11 @@ interface Result {
   key?: string;
   /** The seed whose search made this plan. Plans from before this field have none. */
   seed?: number;
+  /** The order of the search that made this plan: genre spread before score when grouping is on. */
+  rank?: number;
 }
+
+const rankOf = (r: Pick<Result, "rank" | "score">) => r.rank ?? r.score.value;
 
 /**
  * A slider with its label above it. The track fills up to the thumb.
@@ -280,8 +284,13 @@ export function App() {
       });
       w.onmessage = ({ data }: MessageEvent<RunMessage>) => {
         done[i] = data.type === "progress" ? data.done / data.total : 1;
-        if (!best || data.score.value > best.score.value)
-          best = { layout: data.layout, score: data.score, seed: first + i };
+        if (!best || data.rank > rankOf(best))
+          best = {
+            layout: data.layout,
+            score: data.score,
+            seed: first + i,
+            rank: data.rank,
+          };
         const progress = done.reduce((a, b) => a + b) / PARALLEL;
         if (data.type === "done" && --left === 0) {
           const better = best !== prev;
@@ -305,6 +314,7 @@ export function App() {
         iterations,
         tidy: tidy / 100,
         weights: weightsOf(t),
+        groupGenres: t.groupGenres,
         games,
         shelf,
         rules,
@@ -935,6 +945,19 @@ export function App() {
         {/* A popover: no backdrop, so the shelves stay in view. A click outside or Escape closes it. */}
         <div id="more" popover="auto" className="more-pop">
           <div className="more-body">
+            <label
+              className="check"
+              title="The search first keeps each genre in as few cubes as it can, then fills the cubes"
+            >
+              <input
+                type="checkbox"
+                checked={t.groupGenres}
+                onChange={(e) =>
+                  setT((x) => ({ ...x, groupGenres: e.target.checked }))
+                }
+              />
+              Keep each genre together
+            </label>
             <Slider
               label={`The emptiest cube counts ×${t.worst} next to the average`}
               value={t.worst}

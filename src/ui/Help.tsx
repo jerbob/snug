@@ -305,11 +305,15 @@ export function Help({ onClose }: { onClose: () => void }) {
               </>
             }
           >
-            Off at first. BGG gives each game its categories, such as deduction,
-            party game or science fiction. A game counts in each of its
-            categories. The main genre of a cube is the category that most of
-            its games have. The genre slider in the side panel makes each game
-            without that category cost some fill.
+            BGG gives each game its categories, such as deduction, party game or
+            science fiction. A game counts in each of its categories. The main
+            genre of a cube is the category that most of its games have. The
+            genre slider in the side panel makes each game without that category
+            cost some fill. More options also has a switch, "Keep each genre
+            together". It is off at first. It gives each game one group, its
+            rarest category, and the search keeps that group in as few cubes as
+            it can before it fills the cubes. A group can still span cubes when
+            it does not fit in one.
           </Card>
         </div>
 

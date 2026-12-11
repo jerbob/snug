@@ -55,6 +55,21 @@ const steps: ((s: Store) => void)[] = [
           x.result.key = canonical({ ...k, tuning: { genre: 0, ...k.tuning } });
       }
     }),
+  // 4 → 5 (2026-12-11): the new switch "groupGenres" (keep each genre in as few cubes as possible), off.
+  // The same as steps 3 and 4: each tuning and the tuning in each plan's key.
+  (s) =>
+    eachSetup(s, (x) => {
+      if (x.tuning && typeof x.tuning === "object")
+        x.tuning = { groupGenres: false, ...x.tuning };
+      if (typeof x.result?.key === "string") {
+        const k = JSON.parse(x.result.key);
+        if (k?.tuning)
+          x.result.key = canonical({
+            ...k,
+            tuning: { groupGenres: false, ...k.tuning },
+          });
+      }
+    }),
 ];
 
 export const VERSION = steps.length;

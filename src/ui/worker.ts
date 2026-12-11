@@ -1,5 +1,5 @@
 import { algorithms } from "../core/algorithms";
-import { score, type Weights } from "../core/rules";
+import { rankLayout, score, type Weights } from "../core/rules";
 import type { Game, Layout, Rules, Shelf } from "../core/types";
 
 export interface RunRequest {
@@ -8,6 +8,7 @@ export interface RunRequest {
   iterations: number;
   tidy: number;
   weights: Partial<Weights>;
+  groupGenres: boolean;
   games: Game[];
   shelf: Shelf;
   rules: Rules;
@@ -19,11 +20,13 @@ export type RunMessage =
       total: number;
       layout: Layout;
       score: ReturnType<typeof score>;
+      rank: number;
     }
   | {
       type: "done";
       layout: Layout;
       score: ReturnType<typeof score>;
+      rank: number;
       ms: number;
     };
 
@@ -41,22 +44,27 @@ onmessage = ({ data }: MessageEvent<RunRequest>) => {
     iterations: data.iterations,
     tidy: data.tidy,
     weights: data.weights,
+    groupGenres: data.groupGenres,
     onProgress: (done, best) => {
       if (performance.now() - last < 200) return;
       last = performance.now();
+      const scored = score(best, shelf, games, data.tidy, data.weights);
       post({
         type: "progress",
         done,
         total: data.iterations,
         layout: best,
-        score: score(best, shelf, games, data.tidy, data.weights),
+        score: scored,
+        rank: rankLayout(best, scored.value, data.groupGenres, games),
       });
     },
   });
+  const scored = score(layout, shelf, games, data.tidy, data.weights);
   post({
     type: "done",
     layout,
-    score: score(layout, shelf, games, data.tidy, data.weights),
+    score: scored,
+    rank: rankLayout(layout, scored.value, data.groupGenres, games),
     ms: performance.now() - t,
   });
 };

@@ -231,6 +231,13 @@ body.resizing .splitter::after {
 .field b {
   color: var(--accent);
 }
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
 /* Slider: a thin rounded track, filled in the accent up to the value (--fill, set by the page), and a round thumb. */
 .field input[type="range"] {
   appearance: none;
