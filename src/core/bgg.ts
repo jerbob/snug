@@ -118,9 +118,9 @@ export interface Thing {
   genres?: string[];
 }
 
-/** BGG families that are not genres: Misc, Crowdfunding, Digital Implementations and Components. */
+/** BGG families that are not genres: Misc, Crowdfunding, Digital Implementations, Components, Theme, Players and Animals. */
 const NOT_A_GENRE =
-  /^(?:Misc|Crowdfunding|Digital Implementations|Components)(?::|$)/i;
+  /^(?:Misc|Crowdfunding|Digital Implementations|Components|Theme|Players|Animals)(?::|$)/i;
 
 /** True for a BGG family that Snug uses as a genre. */
 export const isGenreFamily = (name: string) => !NOT_A_GENRE.test(name);

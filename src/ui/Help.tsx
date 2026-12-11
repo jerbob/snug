@@ -308,14 +308,17 @@ export function Help({ onClose }: { onClose: () => void }) {
             BGG gives each game family labels, such as "Game: Werewolf / Mafia".
             A family label is not a base game and its expansions. Snug ignores
             labels that start with "Misc:", "Crowdfunding:", "Digital
-            Implementations:" or "Components:". A game counts in each of its
-            family labels. The main genre of a cube is the family that most of
-            its games have. The genre slider in the side panel makes each game
-            without that family cost some fill. More options also has a switch,
-            "Keep each genre together". It is off at first. It gives each game
-            one group, its rarest family, and the search keeps that group in as
-            few cubes as it can before it fills the cubes. A group can still
-            span cubes when it does not fit in one.
+            Implementations:", "Components:", "Theme:", "Players:" or
+            "Animals:". A game counts in each of its family labels. The main
+            genre of a cube is the family that most of its games have. The side
+            panel has a switch, "Keep each genre together". It is off at first.
+            It gives each game one group: the family that it shares with the
+            most other games in your collection. The search keeps that group in
+            as few cubes as it can before it fills the cubes. Then it tries
+            swaps that put a whole group in one cube. A swap happens only when
+            every game still fits. A group can still span cubes when it does not
+            fit in one. More options has a slider for the cost of a game outside
+            its cube's main genre. At 0, genres can mix in a cube at no cost.
           </Card>
         </div>
 

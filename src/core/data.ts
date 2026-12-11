@@ -24,8 +24,8 @@ export function parseSizes(tsv: string, exclude: string[] = []): Game[] {
 /**
  * The games with their genres (BGG families): their own, else from `known` (by BGG id), else their base game's.
  * A game that the user added by hand has none. Every genre stays for the facts and the links.
- * `group` is the one genre used by the grouping search: the rarest in the collection, so a broad genre does
- * not hide a more telling one. Games left out of the plan do not count. Ties go to BGG's order.
+ * `group` is the one genre used by the grouping search: the most common in the collection, so games that
+ * share a broad genre get the same group. Games left out of the plan do not count. Ties go to BGG's order.
  */
 export function withGenres<G extends Game & { excluded?: boolean }>(
   games: G[],
@@ -47,7 +47,7 @@ export function withGenres<G extends Game & { excluded?: boolean }>(
   return withG.map((g) => {
     if (!g.genres?.length) return g;
     const group = g.genres.reduce((a, b) =>
-      (n.get(b) ?? 0) < (n.get(a) ?? 0) ? b : a,
+      (n.get(b) ?? 0) > (n.get(a) ?? 0) ? b : a,
     );
     return g.group === group ? g : { ...g, group };
   });
