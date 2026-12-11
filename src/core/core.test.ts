@@ -11,8 +11,8 @@ import {
   rulesFor,
   withGenres,
 } from "./data";
-import { formatGenres, genresOf, parseGenres } from "./bgg";
-import { shortOutside } from "./pack";
+import { formatGenres, genresOf, mechanicsOf, parseGenres } from "./bgg";
+import { placeLeftovers, shortOutside } from "./pack";
 import { algorithms } from "./algorithms";
 import {
   checkBox,
@@ -253,9 +253,17 @@ describe("genres", () => {
       <link type="boardgamefamily" id="2" value="Theme: Horror" />
       <link type="boardgamefamily" id="3" value="Players: Two-Player Only Games" />
       <link type="boardgamefamily" id="4" value="Animals: Wolves" />
+      <link type="boardgamefamily" id="5" value="Country: USA" />
+      <link type="boardgamefamily" id="6" value="Creatures: Vampires" />
       <link type="boardgamecategory" id="1039" value="Bluffing" />
       <rank type="family" id="5498" name="partygames" friendlyname="Party Game Rank" value="2" />`;
     expect(genresOf(xml)).toEqual(["Game: Werewolf / Mafia"]);
+  });
+
+  it("adds the Traitor Game mechanism, and no other mechanism", () => {
+    const xml = `<link type="boardgamemechanic" id="1" value="Traitor Game" />
+      <link type="boardgamemechanic" id="2" value="Hand Management" />`;
+    expect(mechanicsOf(xml)).toEqual(["Mechanism: Traitor Game"]);
   });
 
   it("stores family names that contain commas", () => {
@@ -346,10 +354,101 @@ describe("genres", () => {
       {},
     );
     expect(out.map((x) => x.group)).toEqual([
-      "Game: Werewolf / Mafia",
-      "Game: Werewolf / Mafia",
-      "Game: Werewolf / Mafia",
+      "Mechanism: Traitor Game",
+      "Mechanism: Traitor Game",
+      "Mechanism: Traitor Game",
     ]);
+  });
+
+  it("prefers Game and Series families over other families for the group", () => {
+    const g = (id: string, genres: string[]): Game => ({
+      id,
+      name: id,
+      dims: [1, 1, 1],
+      genres,
+    });
+    const out = withGenres(
+      [
+        g("root", ["Game: Root", "Mechanism: Tableau Building"]),
+        g("clockwork", ["Game: Root"]),
+        g("tableau", ["Mechanism: Tableau Building"]),
+        g("series", ["Series: Tiny Epic", "Mechanism: Tableau Building"]),
+      ],
+      {},
+    );
+    expect(out.map((x) => x.group)).toEqual([
+      "Game: Root",
+      "Game: Root",
+      "Mechanism: Tableau Building",
+      "Series: Tiny Epic",
+    ]);
+  });
+
+  it("groups Root with its expansions, and the social-deduction games together", () => {
+    const games = withGenres(
+      parseSizes(readFileSync("data/jerblob-sizes.tsv", "utf8")),
+      {},
+    );
+    const groupOf = (name: string) => games.find((g) => g.name === name)?.group;
+    const root = [
+      "Root",
+      "Root: The Clockwork Expansion",
+      "Root: The Marauder Expansion",
+      "Root: The Riverfolk Expansion",
+      "Root: The Underworld Expansion",
+    ].map(groupOf);
+    expect(new Set(root).size).toBe(1);
+    const social = [
+      "Blood on the Clocktower",
+      "Avalon: Big Box",
+      "Werewolves Big Box",
+      "Secret Hitler",
+      "Saboteur: 20th Anniversary Edition",
+    ].map(groupOf);
+    expect(new Set(social).size).toBe(1);
+  });
+
+  it("keeps the social-deduction games together, and Root with its expansions", () => {
+    const games = withGenres(
+      applyCollection(
+        parseSizes(readFileSync("data/jerblob-sizes.tsv", "utf8")),
+        { edits: {}, added: [] },
+      ),
+      {},
+    ).filter((g) => !g.excluded);
+    const layout = algorithms.stacks.pack({
+      games,
+      shelf: myShelf(),
+      rules: MY_RULES,
+      seed: 16,
+      iterations: 100,
+      tidy: 0.045,
+      weights: {},
+      groupGenres: true,
+    });
+    const cubeOf = new Map(layout.placed.map((p) => [p.gameId, p.cubeId]));
+    const cubes = (names: string[]) =>
+      new Set(
+        names.map((name) => cubeOf.get(games.find((g) => g.name === name)!.id)),
+      );
+    expect(
+      cubes([
+        "Blood on the Clocktower",
+        "Avalon: Big Box",
+        "Werewolves Big Box",
+        "Secret Hitler",
+        "Saboteur: 20th Anniversary Edition",
+      ]).size,
+    ).toBe(1);
+    expect(
+      cubes([
+        "Root",
+        "Root: The Clockwork Expansion",
+        "Root: The Marauder Expansion",
+        "Root: The Riverfolk Expansion",
+        "Root: The Underworld Expansion",
+      ]).size,
+    ).toBe(1);
   });
 
   it("counts the extra cubes that a genre uses", () => {
@@ -976,6 +1075,52 @@ describe("algorithms on the real collection", () => {
   }, 60000);
 });
 
+it("a favourite stays out of the back row", () => {
+  const config = {
+    units: [
+      {
+        id: "u",
+        name: "One",
+        rows: 1,
+        cols: 1,
+        cube: { w: 10, h: 10, d: 10 },
+        stack: 0,
+      },
+    ],
+    standHeight: 0,
+    wallGap: 0,
+  };
+  const shelf = buildShelf(config);
+  const games: Game[] = [
+    { id: "fav", name: "Favourite", dims: [10, 10, 5], favourite: true },
+    { id: "normal", name: "Normal", dims: [10, 10, 5] },
+  ];
+  const full: Placed = {
+    gameId: "full",
+    cubeId: "u-r1c1",
+    x: 0,
+    y: 0,
+    w: 10,
+    h: 10,
+    d: 5,
+  };
+  const out = placeLeftovers(
+    {
+      placed: [full],
+      unplaced: [
+        { gameId: "fav", reason: "no room left" },
+        { gameId: "normal", reason: "no room left" },
+      ],
+    },
+    shelf,
+    games,
+    rulesFor(config),
+  );
+  expect(out.placed.find((p) => p.gameId === "normal")?.z).toBeGreaterThan(0);
+  expect(out.placed.some((p) => p.gameId === "fav")).toBe(false);
+  expect(out.unplaced.map((u) => u.gameId)).toEqual(["fav"]);
+});
+
 it("a collection read from BGG replaces the built-in one and skips its edits", () => {
   const builtIn = parseSizes(readFileSync("data/jerblob-sizes.tsv", "utf8"));
   const tsv =
@@ -995,6 +1140,23 @@ it("a collection read from BGG replaces the built-in one and skips its edits", (
       (g) => g.id === "297985",
     )!.dims,
   ).toEqual([7.2, 6.4, 10]);
+});
+
+it("keeps a favourite on an imported game and on an added game", () => {
+  const builtIn = parseSizes(readFileSync("data/jerblob-sizes.tsv", "utf8"));
+  const out = applyCollection(builtIn, {
+    edits: { "240980": { favourite: true } },
+    added: [
+      {
+        id: "custom-1",
+        name: "My favourite",
+        dims: [30, 30, 7],
+        favourite: true,
+      },
+    ],
+  });
+  expect(out.find((g) => g.id === "240980")!.favourite).toBe(true);
+  expect(out.find((g) => g.id === "custom-1")!.favourite).toBe(true);
 });
 
 it("pileSteps counts the sides of a pile where the boxes on top stop short", () => {

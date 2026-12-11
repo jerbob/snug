@@ -235,7 +235,9 @@ export function Help({ onClose }: { onClose: () => void }) {
             }
           >
             A game in the back row, behind other boxes, costs a little for the
-            area that you cannot see.
+            area that you cannot see. Star a game in the Games window to make it
+            a favourite. A favourite never goes in the back row. The search
+            tries to make room for it at the front.
           </Card>
           <Card
             title="6. Expansions with their base game"
@@ -308,13 +310,17 @@ export function Help({ onClose }: { onClose: () => void }) {
             BGG gives each game family labels, such as "Game: Werewolf / Mafia".
             A family label is not a base game and its expansions. Snug ignores
             labels that start with "Misc:", "Crowdfunding:", "Digital
-            Implementations:", "Components:", "Theme:", "Players:" or
-            "Animals:". A game counts in each of its family labels. The main
-            genre of a cube is the family that most of its games have. The side
-            panel has a switch, "Keep each genre together". It is off at first.
-            It gives each game one group: the family that it shares with the
-            most other games in your collection. The search keeps that group in
-            as few cubes as it can before it fills the cubes. Then it tries
+            Implementations:", "Components:", "Theme:", "Players:", "Animals:",
+            "Country:" or "Creatures:". Snug also reads BGG mechanisms, which
+            say how a game plays. The "Traitor Game" mechanism gives Saboteur
+            the same group as Blood on the Clocktower, Avalon and Werewolves.
+            Games with "Game: Werewolf / Mafia" join that group too. Game and
+            Series labels come before other labels when Snug picks a group.
+            Otherwise it uses the label that the game shares with the most other
+            games in your collection. A game counts in each of its labels. The
+            main genre of a cube is the label that most of its games have. The
+            side panel has a switch, "Keep each genre together". It is off at
+            first. The search builds one layout group by group, and it tries
             swaps that put a whole group in one cube. A swap happens only when
             every game still fits. A group can still span cubes when it does not
             fit in one. More options has a slider for the cost of a game outside

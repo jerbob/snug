@@ -51,6 +51,7 @@ Rules:
 - "bggId" (optional) is the BoardGameGeek id of the game, as a string, such as "266192".
 - "color" (optional) is the main color of the box as "#rrggbb". Snug uses it to draw the box.
 - "excluded": true (optional) keeps a game in the list but off the shelves. In a photo, give it to every game that is not on the shelves, such as boxes on the floor.
+- "favourite": true (optional) keeps a game on the front row of its cube, never in the back row. Star a game in the Games window to set it.
 - "cube" (optional) is the cube that the game is in now: { "shelf": 2, "row": 1, "col": 2 }. "shelf" is the place of the unit in "shelves" (1 is the first, the default). "row" counts from the top and "col" from the left, both from 1. Snug shows the plan with each game in its cube, so the person can save their shelves as they are. After that, Snug may move any game when it searches for a better plan. To recreate shelves from a photo, give every game that you can see the cube it is in.
 - "pile", "level", "thin" and "long" (optional, with "cube") say where the game is in its cube and which way it is turned. A cube holds piles side by side. "pile" counts from the left wall, from 1. "level" counts from the bottom of the pile, from 1: the box at the bottom is 1.
   - "thin" is where the box's thinnest side points: "up" (it lies flat, the default), "across" (it stands on its edge like a book, with its spine to the front), or "deep" (it stands with its lid to the front, like a picture). "upright": true is the same as "thin": "across".

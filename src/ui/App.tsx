@@ -919,6 +919,14 @@ export function App() {
           step={0.1}
           onChange={set("together")}
         />
+        <Slider
+          label={`Each cube shows at least ${count(t.minShown, "game")}`}
+          value={t.minShown}
+          min={1}
+          max={6}
+          step={1}
+          onChange={set("minShown")}
+        />
         <label
           className="check"
           title="The search first keeps each genre in as few cubes as it can, then fills the cubes"
@@ -932,14 +940,6 @@ export function App() {
           />
           <span>Keep each genre together</span>
         </label>
-        <Slider
-          label={`Each cube shows at least ${count(t.minShown, "game")}`}
-          value={t.minShown}
-          min={1}
-          max={6}
-          step={1}
-          onChange={set("minShown")}
-        />
         {/* Settings that most people leave alone. New settings go here unless the user says otherwise. */}
         <button className="more-open" popoverTarget="more">
           More options…

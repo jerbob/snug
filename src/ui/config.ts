@@ -103,14 +103,14 @@ export const useTuning = () =>
   }));
 
 /**
- * BGG genres (families) by BGG id, for games whose import has none: games from links and pasted plans, and BGG
- * imports from before genres. Asked from the game store (/api/games) once per game, and kept in this browser.
- * Only a copy of public BGG facts: losing it loses nothing, so it needs no migration. The key names the BGG source,
- * so a cache of the old categories is not used for families.
+ * BGG genres (families and the Traitor Game mechanism) by BGG id, for games whose import has none: games from
+ * links and pasted plans, and BGG imports from before genres. Asked from the game store (/api/games) once per
+ * game, and kept in this browser. Only a copy of public BGG facts: losing it loses nothing, so it needs no
+ * migration. The key names the BGG source, so a cache of the old categories or families is not used.
  */
 export function useGenres(games: Game[]): Record<string, string[]> {
   const [known, setKnown] = useStored<Record<string, string[]>>(
-    "snug-genres-families",
+    "snug-genres-traitor",
     {},
   );
   const want = games
