@@ -15,7 +15,7 @@ export interface BggGame {
   /** Versions with a size / all versions, for example "3/7". */
   versions: string;
   thumb?: string;
-  /** BGG's categories for the game (Thing.genres). */
+  /** BGG's families for the game, used as Snug's genres (Thing.genres). */
   genres?: string[];
 }
 
@@ -112,17 +112,44 @@ export interface Thing {
   editions: Edition[];
   thumb?: string;
   /**
-   * BGG's categories for the game ("Deduction", "Party Game", "Science Fiction"...), in BGG's order.
-   * Left out: not read yet (stored before Snug read categories).
+   * BGG's families for the game ("Game: Werewolf / Mafia", "Components: Game Box Used In Play"...),
+   * in BGG's order, without the Misc and Crowdfunding families. Left out: not read yet.
    */
   genres?: string[];
 }
 
-/** A game's genres: BGG's categories, from the category links of the game itself, in BGG's order. */
+/** BGG families that are not genres: "Misc: Made by Panda", "Crowdfunding: Kickstarter"... */
+const NOT_A_GENRE = /^(?:Misc|Crowdfunding)(?::|$)/i;
+
+/** A game's genres: its BGG family links, in BGG's order, without Misc and Crowdfunding. */
 export function genresOf(xml: string): string[] {
   return [
-    ...xml.matchAll(/<link type="boardgamecategory"[^>]*\bvalue="([^"]*)"/g),
-  ].map(([, name]) => unescape(name));
+    ...xml.matchAll(/<link type="boardgamefamily"[^>]*\bvalue="([^"]*)"/g),
+  ]
+    .map(([, name]) => unescape(name))
+    .filter((name) => !NOT_A_GENRE.test(name));
+}
+
+/**
+ * A stored genre list. JSON, because a BGG family can contain a comma. The reader also takes the comma lists
+ * stored before Snug used families. Empty string: no genres.
+ */
+export const formatGenres = (genres: string[]) => JSON.stringify(genres);
+export function parseGenres(stored: string): string[] {
+  if (!stored) return [];
+  if (stored.startsWith("[")) {
+    try {
+      const value = JSON.parse(stored);
+      if (
+        Array.isArray(value) &&
+        value.every((name) => typeof name === "string")
+      )
+        return value;
+    } catch {
+      /* a comma list that starts with "[" */
+    }
+  }
+  return stored.split(",");
 }
 
 /** Games' facts from BGG, 20 games per request. */
