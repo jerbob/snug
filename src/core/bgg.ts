@@ -112,29 +112,35 @@ export interface Thing {
   editions: Edition[];
   thumb?: string;
   /**
-   * BGG's families for the game ("Game: Werewolf / Mafia", "Components: Game Box Used In Play"...),
-   * in BGG's order, without the Misc and Crowdfunding families. Left out: not read yet.
+   * BGG's families for the game ("Game: Werewolf / Mafia", "Mechanism: Hidden Roles"...),
+   * in BGG's order, without the blacklisted families. Left out: not read yet.
    */
   genres?: string[];
 }
 
-/** BGG families that are not genres: "Misc: Made by Panda", "Crowdfunding: Kickstarter"... */
-const NOT_A_GENRE = /^(?:Misc|Crowdfunding)(?::|$)/i;
+/** BGG families that are not genres: Misc, Crowdfunding, Digital Implementations and Components. */
+const NOT_A_GENRE =
+  /^(?:Misc|Crowdfunding|Digital Implementations|Components)(?::|$)/i;
 
-/** A game's genres: its BGG family links, in BGG's order, without Misc and Crowdfunding. */
+/** True for a BGG family that Snug uses as a genre. */
+export const isGenreFamily = (name: string) => !NOT_A_GENRE.test(name);
+
+/** A game's genres: its BGG family links, in BGG's order, without the blacklisted families. */
 export function genresOf(xml: string): string[] {
   return [
     ...xml.matchAll(/<link type="boardgamefamily"[^>]*\bvalue="([^"]*)"/g),
   ]
     .map(([, name]) => unescape(name))
-    .filter((name) => !NOT_A_GENRE.test(name));
+    .filter(isGenreFamily);
 }
 
 /**
- * A stored genre list. JSON, because a BGG family can contain a comma. The reader also takes the comma lists
- * stored before Snug used families. Empty string: no genres.
+ * A stored genre list, without blacklisted families. JSON, because a BGG family can contain a comma. The reader
+ * also takes the comma lists stored before Snug used families, and filters their blacklisted families on read.
+ * Empty string: no genres.
  */
-export const formatGenres = (genres: string[]) => JSON.stringify(genres);
+export const formatGenres = (genres: string[]) =>
+  JSON.stringify(genres.filter(isGenreFamily));
 export function parseGenres(stored: string): string[] {
   if (!stored) return [];
   if (stored.startsWith("[")) {
@@ -144,12 +150,12 @@ export function parseGenres(stored: string): string[] {
         Array.isArray(value) &&
         value.every((name) => typeof name === "string")
       )
-        return value;
+        return value.filter(isGenreFamily);
     } catch {
       /* a comma list that starts with "[" */
     }
   }
-  return stored.split(",");
+  return stored.split(",").filter(isGenreFamily);
 }
 
 /** Games' facts from BGG, 20 games per request. */

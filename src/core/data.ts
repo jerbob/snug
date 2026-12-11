@@ -1,4 +1,4 @@
-import { parseGenres } from "./bgg";
+import { isGenreFamily, parseGenres } from "./bgg";
 import type { Cube, Dims, Game, Rules, Shelf, Unit } from "./types";
 
 const INCH = 2.54;
@@ -31,13 +31,14 @@ export function withGenres<G extends Game & { excluded?: boolean }>(
   games: G[],
   known: Record<string, string[]>,
 ): G[] {
-  const own = (g: G) => g.genres ?? known[g.id];
+  const own = (g: G) => (g.genres ?? known[g.id])?.filter(isGenreFamily);
   const byId = new Map(games.map((g) => [g.id, g]));
   const withG = games.map((g) => {
     const genres =
       own(g) ??
       (g.baseId && byId.has(g.baseId) ? own(byId.get(g.baseId)!) : undefined);
-    return genres && !g.genres ? { ...g, genres } : g;
+    if (!genres || g.genres?.length === genres.length) return g;
+    return { ...g, genres };
   });
   const n = new Map<string, number>();
   for (const g of withG)
