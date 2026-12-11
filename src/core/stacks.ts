@@ -345,6 +345,7 @@ function groupedLayout(
   games: Game[],
   rules: Rules,
   pin: (g: Game) => string | undefined,
+  variant: number,
 ): Layout | null {
   const groups = new Map<string, Game[]>();
   const loose: Game[] = [];
@@ -377,7 +378,8 @@ function groupedLayout(
       const pa = preferred.includes(a.id) ? 0 : 1;
       const pb = preferred.includes(b.id) ? 0 : 1;
       if (pa !== pb) return pa - pb;
-      return capacity(a) - used(a.id) - (capacity(b) - used(b.id));
+      const free = capacity(a) - used(a.id) - (capacity(b) - used(b.id));
+      return variant & 2 ? free : -free;
     });
     for (const cube of cubes) {
       const packed = packGames(
@@ -393,10 +395,11 @@ function groupedLayout(
     return false;
   };
   const byVolume = (a: Game, b: Game) => gameVolume(b) - gameVolume(a);
-  const large = [...groups].sort(
-    (a, b) =>
-      b[1].reduce((sum, g) => sum + gameVolume(g), 0) -
-      a[1].reduce((sum, g) => sum + gameVolume(g), 0),
+  const large = [...groups].sort((a, b) =>
+    variant & 1
+      ? b[1].length - a[1].length
+      : b[1].reduce((sum, g) => sum + gameVolume(g), 0) -
+        a[1].reduce((sum, g) => sum + gameVolume(g), 0),
   );
   for (const [, group] of large) {
     const movable = group.filter((g) => !pin(g)).sort(byVolume);
@@ -648,6 +651,23 @@ export const stacks: Pack = ({
   const pin = (g: Game) => (g.cube && ids.has(g.cube) ? g.cube : undefined);
   const pins = games.filter((g) => pin(g));
   const assigned = groupGenres ? groupAssignment(games, main, pin) : undefined;
+  // A grouped layout with every game placed and every group in one cube cannot be beaten, so skip the search.
+  // Four packings try different group and cube orders. They take a fraction of a second, and the best one wins.
+  let quick: Layout | null = null;
+  let quickRank = -Infinity;
+  if (groupGenres)
+    for (const variant of [0, 1, 2, 3]) {
+      const candidate = groupedLayout(shelf, games, rules, pin, variant);
+      if (!candidate) continue;
+      const value = score(candidate, shelf, games, tidy, weights).value;
+      const rank = rankLayout(candidate, value, true, games);
+      if (rank > quickRank) {
+        quick = candidate;
+        quickRank = rank;
+      }
+    }
+  if (quick && quickRank === score(quick, shelf, games, tidy, weights).value)
+    return quick;
   const start = constructiveStart(
     main,
     games,
@@ -787,7 +807,7 @@ export const stacks: Pack = ({
   let chosenRank = best.value;
   for (const candidate of [
     polishGroups(best.layout, shelf, games, rules),
-    groupedLayout(shelf, games, rules, pin),
+    quick,
   ]) {
     if (!candidate) continue;
     const value = rank(candidate);
