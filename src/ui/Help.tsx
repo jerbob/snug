@@ -320,11 +320,13 @@ export function Help({ onClose }: { onClose: () => void }) {
             games in your collection. A game counts in each of its labels. The
             main genre of a cube is the label that most of its games have. The
             side panel has a switch, "Keep each genre together". It is off at
-            first. The search builds one layout group by group, and it tries
-            swaps that put a whole group in one cube. A swap happens only when
-            every game still fits. A group can still span cubes when it does not
-            fit in one. More options has a slider for the cost of a game outside
-            its cube's main genre. At 0, genres can mix in a cube at no cost.
+            first. The search builds four layouts group by group. If every game
+            fits and every group is in one cube, it keeps the best of those and
+            skips the long search. Otherwise it tries swaps that put a whole
+            group in one cube. A swap happens only when every game still fits. A
+            group can still span cubes when it does not fit in one. More options
+            has a slider for the cost of a game outside its cube's main genre.
+            At 0, genres can mix in a cube at no cost.
           </Card>
         </div>
 
