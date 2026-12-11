@@ -250,6 +250,9 @@ describe("genres", () => {
       <link type="boardgamefamily" id="2989" value="Game: Werewolf / Mafia" />
       <link type="boardgamefamily" id="78680" value="Misc: Made by Panda" />
       <link type="boardgamefamily" id="1" value="Digital Implementations: Tabletopia" />
+      <link type="boardgamefamily" id="2" value="Theme: Horror" />
+      <link type="boardgamefamily" id="3" value="Players: Two-Player Only Games" />
+      <link type="boardgamefamily" id="4" value="Animals: Wolves" />
       <link type="boardgamecategory" id="1039" value="Bluffing" />
       <rank type="family" id="5498" name="partygames" friendlyname="Party Game Rank" value="2" />`;
     expect(genresOf(xml)).toEqual(["Game: Werewolf / Mafia"]);
@@ -315,13 +318,37 @@ describe("genres", () => {
           "Game: Catan",
           "Theme: Colonial",
           "Digital Implementations: Board Game Arena",
+          "Players: Two-Player Only Games",
+          "Animals: Cats",
         ]),
       ],
       {},
     );
     expect(out.map((x) => x.genres)).toEqual([
       ["Game: Werewolf / Mafia"],
-      ["Game: Catan", "Theme: Colonial"],
+      ["Game: Catan"],
+    ]);
+  });
+
+  it("gives games that share a broad family the same group", () => {
+    const g = (id: string, genres: string[]): Game => ({
+      id,
+      name: id,
+      dims: [1, 1, 1],
+      genres,
+    });
+    const out = withGenres(
+      [
+        g("clocktower", ["Game: Werewolf / Mafia"]),
+        g("avalon", ["Game: The Resistance", "Game: Werewolf / Mafia"]),
+        g("werewolves", ["Creatures: Vampires", "Game: Werewolf / Mafia"]),
+      ],
+      {},
+    );
+    expect(out.map((x) => x.group)).toEqual([
+      "Game: Werewolf / Mafia",
+      "Game: Werewolf / Mafia",
+      "Game: Werewolf / Mafia",
     ]);
   });
 
