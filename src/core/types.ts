@@ -22,11 +22,11 @@ export interface Game {
   noStackOn?: boolean;
   /** The id of the cube that the game must go in. A cube that the shelves do not have counts as none. */
   cube?: string;
-  /** BGG's categories for the game, in BGG's order (src/core/bgg.ts genresOf). Left out: not known. */
+  /** BGG's families for the game, in BGG's order (src/core/bgg.ts genresOf). Left out: not known. */
   genres?: string[];
   /**
-   * The category used by the grouping search: its rarest category in the collection (withGenres). The facts and
-   * the links use all categories, so a broad category does not hide a more telling one.
+   * The family used by the grouping search: its rarest family in the collection (withGenres). The facts and
+   * the links use all families, so a broad family does not hide a more telling one.
    */
   group?: string;
 }

@@ -1,6 +1,12 @@
 // The Worker's store of BGG facts in D1 (migrations/): games, their editions with box sizes, and name searches.
 // It holds only public facts about games. It answers before BGG, so repeat lookups cost no BGG requests.
-import { fetchThings, searchGame, type Thing } from "./core/bgg";
+import {
+  fetchThings,
+  formatGenres,
+  parseGenres,
+  searchGame,
+  type Thing,
+} from "./core/bgg";
 
 /** The part of Cloudflare's D1 binding that Snug uses. */
 export interface D1 {
@@ -71,9 +77,7 @@ export async function storedThings(
       .filter((e) => e.game_id === g.id)
       .map((e) => ({ id: e.id, name: e.name, size: e.size_in })),
     ...(g.thumb ? { thumb: g.thumb } : {}),
-    ...(g.genres !== null
-      ? { genres: g.genres ? g.genres.split(",") : [] }
-      : {}),
+    ...(g.genres !== null ? { genres: parseGenres(g.genres) } : {}),
   }));
 }
 
@@ -89,7 +93,7 @@ export async function saveThings(db: D1, things: Thing[]): Promise<void> {
         versions: t.versions,
         bases: t.bases.join(","),
         thumb: t.thumb ?? null,
-        genres: t.genres?.join(",") ?? null,
+        genres: t.genres?.length ? formatGenres(t.genres) : "",
       })),
     );
     const eds = JSON.stringify(

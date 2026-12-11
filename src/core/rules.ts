@@ -370,7 +370,7 @@ export function genreSpread(layout: Layout, games: Game[]): number {
   return spreadOf(genreCubes(layout, games, (g) => g.genres));
 }
 
-/** The grouping search uses each game's one `group` category, so it can put every group in one cube. */
+/** The grouping search uses each game's one `group` family, so it can put every group in one cube. */
 const groupCubes = (layout: Layout, games: Game[]) =>
   genreCubes(layout, games, (g) => (g.group ? [g.group] : undefined));
 

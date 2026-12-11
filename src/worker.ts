@@ -6,7 +6,7 @@
 // a person in a browser (secret TURNSTILE_SECRET). /mcp is open to AI apps, so the BGG cache and limits below
 // guard both routes. The D1 database GAMES keeps public facts about games (src/games.ts): BGG is asked only for new
 // or old facts, and /api/games gives pages what a short link leaves out.
-import { bggGet, fetchThings, readCollection } from "./core/bgg";
+import { bggGet, fetchThings, formatGenres, readCollection } from "./core/bgg";
 import type { Known } from "./core/link";
 import {
   type D1,
@@ -355,8 +355,10 @@ async function bggCollection(
           g.baseId,
           g.versions,
           "",
-          g.genres?.join(",") ?? "",
-        ].join("\t"),
+          g.genres?.length ? formatGenres(g.genres) : "",
+        ]
+          .join("\t")
+          .replace(/\t+$/, ""),
       ),
     ].join("\n");
     const body: Collection = {
