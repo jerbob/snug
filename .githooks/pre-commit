@@ -1,0 +1,24 @@
+#!/bin/sh
+# Snug: no commit with an author or committer time between 10:00 and 17:00.
+# Claude Code's local hook sets GIT_AUTHOR_DATE and GIT_COMMITTER_DATE to an allowed time.
+# This hook also accepts a manual commit that sets both to an allowed time.
+hour_of() {
+  ident=$(git var "$1" 2>/dev/null) || return 1
+  epoch=$(printf '%s\n' "$ident" | awk '{print $(NF-1)}')
+  [ -n "$epoch" ] || return 1
+  date -r "$epoch" +%H 2>/dev/null || date -d "@$epoch" +%H 2>/dev/null
+}
+bad=0
+for which in GIT_AUTHOR_IDENT GIT_COMMITTER_IDENT; do
+  h=$(hour_of "$which") || continue
+  case "$h" in
+    ''|*[!0-9]*) continue ;;
+  esac
+  if [ "$h" -ge 10 ] && [ "$h" -lt 17 ]; then bad=1; fi
+done
+if [ "$bad" = 1 ]; then
+  echo "Snug: commit blocked. Its author or committer time is between 10:00 and 17:00." >&2
+  echo "Set GIT_AUTHOR_DATE and GIT_COMMITTER_DATE to an allowed time, or use Claude Code, which does it." >&2
+  exit 1
+fi
+exec npx pretty-quick --staged

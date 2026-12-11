@@ -1,0 +1,16 @@
+#!/bin/sh
+# Snug: refuse to push commits whose author or committer time is between 10:00 and 17:00.
+bad=0
+for c in $(git rev-list HEAD --not --remotes); do
+  hours=$(git show -s --format='%ad %cd' --date=format:%H "$c")
+  for h in $hours; do
+    case "$h" in
+      ''|*[!0-9]*) continue ;;
+    esac
+    if [ "$h" -ge 10 ] && [ "$h" -lt 17 ]; then
+      echo "Snug: push blocked. $(git show -s --format='%h %s' "$c") is timed between 10:00 and 17:00." >&2
+      bad=1
+    fi
+  done
+done
+exit "$bad"
