@@ -640,7 +640,8 @@ export function placeLeftovers(
       );
       if (p) break;
     }
-    if (!p) p = placeBehind(g, allowed, placed, rules);
+    // A favourite must show on the front face: leave it unplaced rather than hide it in the back row.
+    if (!p && !g.favourite) p = placeBehind(g, allowed, placed, rules);
     if (p) placed.push(p);
     else unplaced.push(u);
   }
@@ -654,6 +655,7 @@ export function placeBehind(
   placed: Placed[],
   rules: Rules,
 ): Placed | null {
+  if (g.favourite) return null;
   const oris = [...orientations(g.dims)].sort((a, b) => a.d - b.d);
   const room = cubes
     .map((cube) => {

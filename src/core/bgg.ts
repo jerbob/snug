@@ -15,7 +15,7 @@ export interface BggGame {
   /** Versions with a size / all versions, for example "3/7". */
   versions: string;
   thumb?: string;
-  /** BGG's families for the game, used as Snug's genres (Thing.genres). */
+  /** BGG's families and the Traitor Game mechanism, used as Snug's genres (Thing.genres). */
   genres?: string[];
 }
 
@@ -112,15 +112,15 @@ export interface Thing {
   editions: Edition[];
   thumb?: string;
   /**
-   * BGG's families for the game ("Game: Werewolf / Mafia", "Mechanism: Hidden Roles"...),
-   * in BGG's order, without the blacklisted families. Left out: not read yet.
+   * BGG's families for the game ("Game: Werewolf / Mafia", "Mechanism: Hidden Roles"...), plus the
+   * Traitor Game mechanism, in BGG's order, without the blacklisted families. Left out: not read yet.
    */
   genres?: string[];
 }
 
-/** BGG families that are not genres: Misc, Crowdfunding, Digital Implementations, Components, Theme, Players and Animals. */
+/** BGG families that are not genres: Misc, Crowdfunding, Digital Implementations, Components, Theme, Players, Animals, Country and Creatures. */
 const NOT_A_GENRE =
-  /^(?:Misc|Crowdfunding|Digital Implementations|Components|Theme|Players|Animals)(?::|$)/i;
+  /^(?:Misc|Crowdfunding|Digital Implementations|Components|Theme|Players|Animals|Country|Creatures)(?::|$)/i;
 
 /** True for a BGG family that Snug uses as a genre. */
 export const isGenreFamily = (name: string) => !NOT_A_GENRE.test(name);
@@ -132,6 +132,19 @@ export function genresOf(xml: string): string[] {
   ]
     .map(([, name]) => unescape(name))
     .filter(isGenreFamily);
+}
+
+/** BGG mechanisms that Snug adds as genres. "Traitor Game" finds the hidden-role games that families miss. */
+const EXTRA_MECHANICS = new Set(["Traitor Game"]);
+
+/** The wanted BGG mechanisms of a game, written like a family ("Mechanism: Traitor Game"). */
+export function mechanicsOf(xml: string): string[] {
+  return [
+    ...xml.matchAll(/<link type="boardgamemechanic"[^>]*\bvalue="([^"]*)"/g),
+  ]
+    .map(([, name]) => unescape(name))
+    .filter((name) => EXTRA_MECHANICS.has(name))
+    .map((name) => `Mechanism: ${name}`);
 }
 
 /**
@@ -207,7 +220,7 @@ export async function fetchThings(
         ].map((m) => m[1]),
         editions,
         ...(thumb ? { thumb: unescape(thumb.trim()) } : {}),
-        genres: genresOf(head),
+        genres: [...new Set([...genresOf(head), ...mechanicsOf(head)])],
       });
     }
   }

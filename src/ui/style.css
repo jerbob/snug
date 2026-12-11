@@ -288,6 +288,23 @@ body.resizing .splitter::after {
   outline: 1px solid var(--accent);
   outline-offset: 2px;
 }
+
+.star {
+  padding: 2px 6px;
+  background: transparent;
+  color: #6c7787;
+  font-size: 18px;
+  line-height: 1;
+}
+.star:hover,
+.star.on {
+  background: transparent;
+  color: #f5c542;
+}
+.star:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
 /* Slider: a thin rounded track, filled in the accent up to the value (--fill, set by the page), and a round thumb. */
 .field input[type="range"] {
   appearance: none;

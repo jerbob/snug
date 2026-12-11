@@ -24,8 +24,10 @@ export function parseSizes(tsv: string, exclude: string[] = []): Game[] {
 /**
  * The games with their genres (BGG families): their own, else from `known` (by BGG id), else their base game's.
  * A game that the user added by hand has none. Every genre stays for the facts and the links.
- * `group` is the one genre used by the grouping search: the most common in the collection, so games that
- * share a broad genre get the same group. Games left out of the plan do not count. Ties go to BGG's order.
+ * `group` is the one genre used by the grouping search. Game and Series families come before other families,
+ * and the Traitor Game mechanism (with Game: Werewolf / Mafia) comes before them, so base games, expansions and
+ * social-deduction games get the same group. Otherwise the most common genre wins, so games that share a broad
+ * genre get the same group. Games left out of the plan do not count. Ties go to BGG's order.
  */
 export function withGenres<G extends Game & { excluded?: boolean }>(
   games: G[],
@@ -46,9 +48,23 @@ export function withGenres<G extends Game & { excluded?: boolean }>(
       for (const x of new Set(g.genres ?? [])) n.set(x, (n.get(x) ?? 0) + 1);
   return withG.map((g) => {
     if (!g.genres?.length) return g;
-    const group = g.genres.reduce((a, b) =>
-      (n.get(b) ?? 0) > (n.get(a) ?? 0) ? b : a,
-    );
+    // Social-deduction games share one group, whatever their other families say. Saboteur has no Werewolf
+    // family, but its Traitor Game mechanism puts it with Blood on the Clocktower, Avalon and Werewolves.
+    if (
+      g.genres.includes("Mechanism: Traitor Game") ||
+      g.genres.includes("Game: Werewolf / Mafia")
+    ) {
+      const group = "Mechanism: Traitor Game";
+      return g.group === group ? g : { ...g, group };
+    }
+    const priority = (name: string) =>
+      name.startsWith("Game:") ? 3 : name.startsWith("Series:") ? 2 : 1;
+    const group = g.genres.reduce((a, b) => {
+      const pa = priority(a),
+        pb = priority(b);
+      if (pa !== pb) return pb > pa ? b : a;
+      return (n.get(b) ?? 0) > (n.get(a) ?? 0) ? b : a;
+    });
     return g.group === group ? g : { ...g, group };
   });
 }
@@ -147,6 +163,8 @@ export interface GameEdit {
   color?: string;
   /** True: not planned on the shelves. */
   excluded?: boolean;
+  /** True: the user's favourite, always on the front row of its cube. */
+  favourite?: boolean;
   /** The cube that the game must go in. '' : none, also over a pinned built-in game. */
   cube?: string;
 }

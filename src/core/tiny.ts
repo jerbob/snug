@@ -15,7 +15,7 @@ import {
 } from "./text";
 import type { Dims } from "./types";
 
-const VERSION = 1;
+const VERSION = 2;
 const WAYS: (Way | undefined)[] = [undefined, "up", "across", "deep"];
 
 class Writer {
@@ -146,6 +146,7 @@ interface Rec {
   place: number;
   excluded: boolean;
   color: boolean;
+  favourite: boolean;
   expands: number;
 }
 const recKey = (r: Rec) => Object.values(r).join();
@@ -227,6 +228,7 @@ export function encodeTiny(p: TextPlan, known: Known[]): Uint8Array {
       place: g.cube && g.pile ? 1 : g.cube && g.at && size ? 2 : 0,
       excluded: !!g.excluded,
       color: !!g.color,
+      favourite: !!g.favourite,
       expands:
         g.expands === undefined ? 0 : at.has(g.expands.toLowerCase()) ? 1 : 2,
     };
@@ -238,6 +240,7 @@ export function encodeTiny(p: TextPlan, known: Known[]): Uint8Array {
       b.put(r.place, 2);
       b.flag(r.excluded);
       b.flag(r.color);
+      b.flag(r.favourite);
       b.put(r.expands, 2);
       rec = recKey(r);
     }
@@ -346,7 +349,8 @@ export async function decodeTiny(
   lookup: Lookup,
 ): Promise<TextPlan> {
   const b = new Reader(bytes);
-  if (b.get(3) !== VERSION) throw new Error("This link is from a newer Snug.");
+  const version = b.get(3);
+  if (version > VERSION) throw new Error("This link is from a newer Snug.");
   const plan: TextPlan = { snug: 1, games: [] };
   if (b.flag()) {
     plan.shelves = Array.from({ length: b.get(5) + 1 }, () => {
@@ -404,6 +408,7 @@ export async function decodeTiny(
         place: b.get(2),
         excluded: b.flag(),
         color: b.flag(),
+        favourite: version >= 2 ? b.flag() : false,
         expands: b.get(2),
       };
     const x: Raw = { r: r! };
@@ -466,6 +471,7 @@ export async function decodeTiny(
       ...(k ? { bggId: k.id } : x.bggId ? { bggId: x.bggId } : {}),
       ...(x.cube ? { cube: x.cube } : {}),
       ...(x.r.excluded ? { excluded: true } : {}),
+      ...(x.r.favourite ? { favourite: true } : {}),
       ...(x.color ? { color: x.color } : {}),
       ...(x.pile
         ? {

@@ -64,7 +64,7 @@ const num = (s: string | undefined) => (s ? +s : undefined);
  * - cube: unit, row and column, one base-36 digit each.
  * - name and size: empty when the store gives them.
  * - expands: "@n" for the nth game (from 0), else the base game's name.
- * - flags: "x" when left out, then the colour (#rrggbb).
+ * - flags: "x" when left out, "f" for a favourite, then the colour (#rrggbb).
  * - place: the turn of the box (0-5, see TURNS in text.ts), then x,y and z in cm. Or "p" pile "." level, then the
  *   first letter of `thin` and "l" with the first letter of `long`, when the plan gives them.
  * Fields are split by tabs. Empty fields at the end of a line are left out.
@@ -122,7 +122,7 @@ export function shortPlan(p: TextPlan, known: Known[]): string {
       k?.name === g.name ? "" : clean(g.name),
       size,
       base,
-      (g.excluded ? "x" : "") + (g.color ?? ""),
+      (g.excluded ? "x" : "") + (g.favourite ? "f" : "") + (g.color ?? ""),
       place,
     ]
       .join("\t")
@@ -157,12 +157,14 @@ export async function longPlan(text: string, lookup: Lookup): Promise<string> {
       const way = (c?: string) =>
         (({ u: "up", a: "across", d: "deep" }) as const)[c as "u"];
       const [x, y, z] = place.slice(1).split(",").map(Number);
+      const marks = flags.split("#")[0];
       return {
         name: name || k?.name || `BGG game ${id}`,
         ...(dims ? { size: dims } : {}),
         ...(id ? { bggId: id } : {}),
         ...(cube ? { cube: { shelf, row, col } } : {}),
-        ...(flags.startsWith("x") ? { excluded: true } : {}),
+        ...(marks.startsWith("x") ? { excluded: true } : {}),
+        ...(marks.includes("f") ? { favourite: true } : {}),
         ...(flags.includes("#")
           ? { color: flags.slice(flags.indexOf("#")) }
           : {}),

@@ -169,13 +169,15 @@ export function Games({
       />
       <p className="hint">
         Sizes are the three sides of the box in cm, in any order. Cube: the
-        planner puts the game only in that cube. Changes here are kept in this
-        browser. A BGG re-import keeps them.
+        planner puts the game only in that cube. Star a favourite to keep it on
+        the front row. Changes here are kept in this browser. A BGG re-import
+        keeps them.
       </p>
       <table className="grid">
         <thead>
           <tr>
             <th>Shelf</th>
+            <th title="Favourites always show on the front row">★</th>
             <th>Name</th>
             <th>Size (cm)</th>
             <th>Color</th>
@@ -193,6 +195,22 @@ export function Games({
                   checked={!g.excluded}
                   onChange={(e) => edit(g.id, { excluded: !e.target.checked })}
                 />
+              </td>
+              <td>
+                <button
+                  type="button"
+                  className={g.favourite ? "star on" : "star"}
+                  aria-label={
+                    g.favourite
+                      ? `Remove ${g.name} from favourites`
+                      : `Make ${g.name} a favourite`
+                  }
+                  aria-pressed={!!g.favourite}
+                  title="Favourite: always on the front row"
+                  onClick={() => edit(g.id, { favourite: !g.favourite })}
+                >
+                  {g.favourite ? "★" : "☆"}
+                </button>
               </td>
               <td>
                 <input
