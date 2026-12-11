@@ -25,3 +25,7 @@ If you change the shape of stored data, add a step to `steps` in `src/ui/migrate
 - Never change or remove a step that has shipped. Add a new one.
 - Add a test with data in the old shape.
 - A new optional field with a default needs no step. For example, `useTuning` fills in missing settings.
+
+## Commit times
+
+Snug keeps commit author and committer times outside 10:00 to 17:00. Run `git config core.hooksPath .githooks` in each clone. `.githooks/pre-commit` rejects a commit in that window and runs prettier. `.githooks/pre-push` rejects a push with such a commit. The local Claude Code hook sets valid times for its own commits.
