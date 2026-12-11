@@ -5,7 +5,7 @@ import { Dialog } from "./Dialog";
 // public/connector/index.html has the same steps as a web page.
 
 const URL = "https://snug.jerbob.me/mcp";
-const PROMPT = "Make a Snug link for these shelves.";
+const PROMPT = "Make a snug link for these shelves.";
 
 /** A small shelf with boxes: a photo in the chat, or the plan in Snug. `planned` lines the boxes up. */
 function MiniShelf({ planned = false }: { planned?: boolean }) {
