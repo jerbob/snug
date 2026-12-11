@@ -244,17 +244,15 @@ describe("score", () => {
 });
 
 describe("genres", () => {
-  it("reads a BGG game's families, without Misc, Crowdfunding or categories", () => {
+  it("reads a BGG game's families, without blacklisted families or categories", () => {
     const xml = `<link type="boardgamefamily" id="68117" value="Components: Game Box Used In Play" />
       <link type="boardgamefamily" id="8374" value="Crowdfunding: Kickstarter" />
       <link type="boardgamefamily" id="2989" value="Game: Werewolf / Mafia" />
       <link type="boardgamefamily" id="78680" value="Misc: Made by Panda" />
+      <link type="boardgamefamily" id="1" value="Digital Implementations: Tabletopia" />
       <link type="boardgamecategory" id="1039" value="Bluffing" />
       <rank type="family" id="5498" name="partygames" friendlyname="Party Game Rank" value="2" />`;
-    expect(genresOf(xml)).toEqual([
-      "Components: Game Box Used In Play",
-      "Game: Werewolf / Mafia",
-    ]);
+    expect(genresOf(xml)).toEqual(["Game: Werewolf / Mafia"]);
   });
 
   it("stores family names that contain commas", () => {
@@ -268,6 +266,12 @@ describe("genres", () => {
       "Deduction",
       "Party Game",
     ]);
+    // A list stored before the blacklist is filtered when it is read.
+    expect(
+      parseGenres(
+        '["Game: Root","Components: Meeples","Digital Implementations: Tabletopia"]',
+      ),
+    ).toEqual(["Game: Root"]);
   });
 
   it("gives an expansion with no genres those of its base game", () => {
@@ -294,7 +298,7 @@ describe("genres", () => {
     ]);
   });
 
-  it("keeps every family of a game, so a game counts in each of them", () => {
+  it("keeps every allowed family of a game, so a game counts in each of them", () => {
     const g = (id: string, genres: string[]): Game => ({
       id,
       name: id,
@@ -307,12 +311,16 @@ describe("genres", () => {
           "Game: Werewolf / Mafia",
           "Components: Game Box Used In Play",
         ]),
-        g("catan", ["Game: Catan", "Theme: Colonial"]),
+        g("catan", [
+          "Game: Catan",
+          "Theme: Colonial",
+          "Digital Implementations: Board Game Arena",
+        ]),
       ],
       {},
     );
     expect(out.map((x) => x.genres)).toEqual([
-      ["Game: Werewolf / Mafia", "Components: Game Box Used In Play"],
+      ["Game: Werewolf / Mafia"],
       ["Game: Catan", "Theme: Colonial"],
     ]);
   });
