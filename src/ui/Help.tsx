@@ -305,12 +305,12 @@ export function Help({ onClose }: { onClose: () => void }) {
               </>
             }
           >
-            BGG gives each game family labels, such as "Game: Werewolf / Mafia"
-            and "Components: Game Box Used In Play". A family label is not a
-            base game and its expansions. Snug ignores labels that start with
-            "Misc:" or "Crowdfunding:". A game counts in each of its family
-            labels. The main genre of a cube is the family that most of its
-            games have. The genre slider in the side panel makes each game
+            BGG gives each game family labels, such as "Game: Werewolf / Mafia".
+            A family label is not a base game and its expansions. Snug ignores
+            labels that start with "Misc:", "Crowdfunding:", "Digital
+            Implementations:" or "Components:". A game counts in each of its
+            family labels. The main genre of a cube is the family that most of
+            its games have. The genre slider in the side panel makes each game
             without that family cost some fill. More options also has a switch,
             "Keep each genre together". It is off at first. It gives each game
             one group, its rarest family, and the search keeps that group in as
