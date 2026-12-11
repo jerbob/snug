@@ -919,17 +919,19 @@ export function App() {
           step={0.1}
           onChange={set("together")}
         />
-        <Slider
-          label={
-            t.genre
-              ? `A game outside its cube's main genre costs ${t.genre}% fill`
-              : "Genres can mix in a cube at no cost"
-          }
-          value={t.genre}
-          max={20}
-          step={0.5}
-          onChange={set("genre")}
-        />
+        <label
+          className="check"
+          title="The search first keeps each genre in as few cubes as it can, then fills the cubes"
+        >
+          <input
+            type="checkbox"
+            checked={t.groupGenres}
+            onChange={(e) =>
+              setT((x) => ({ ...x, groupGenres: e.target.checked }))
+            }
+          />
+          <span>Keep each genre together</span>
+        </label>
         <Slider
           label={`Each cube shows at least ${count(t.minShown, "game")}`}
           value={t.minShown}
@@ -945,19 +947,17 @@ export function App() {
         {/* A popover: no backdrop, so the shelves stay in view. A click outside or Escape closes it. */}
         <div id="more" popover="auto" className="more-pop">
           <div className="more-body">
-            <label
-              className="check"
-              title="The search first keeps each genre in as few cubes as it can, then fills the cubes"
-            >
-              <input
-                type="checkbox"
-                checked={t.groupGenres}
-                onChange={(e) =>
-                  setT((x) => ({ ...x, groupGenres: e.target.checked }))
-                }
-              />
-              Keep each genre together
-            </label>
+            <Slider
+              label={
+                t.genre
+                  ? `A game outside its cube's main genre costs ${t.genre}% fill`
+                  : "Genres can mix in a cube at no cost"
+              }
+              value={t.genre}
+              max={20}
+              step={0.5}
+              onChange={set("genre")}
+            />
             <Slider
               label={`The emptiest cube counts ×${t.worst} next to the average`}
               value={t.worst}
