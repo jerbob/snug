@@ -28,4 +28,6 @@ If you change the shape of stored data, add a step to `steps` in `src/ui/migrate
 
 ## Commit times
 
-Snug keeps commit author and committer times outside 10:00 to 17:00. Run `git config core.hooksPath .githooks` in each clone. `.githooks/pre-commit` rejects a commit in that window and runs prettier. `.githooks/pre-push` rejects a push with such a commit. The local Claude Code hook sets valid times for its own commits.
+Snug keeps commit author and committer times outside 10:00 to 17:00, London time. Nothing in the repository checks this: Git ignores `.githooks/`, so a fresh clone has no hook for it. Set both times yourself when you commit in that window.
+
+`npm install` does not turn on the prettier hook. Run `npx simple-git-hooks` once in each clone: it formats staged files before each commit (`.simple-git-hooks.json`).
