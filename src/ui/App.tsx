@@ -26,7 +26,6 @@ import {
   useTuning,
 } from "./config";
 import { Games } from "./Games";
-import { Agent } from "./Agent";
 import { Changes, cubeFacts, Prices, ScoreBars } from "./Breakdown";
 import { Help } from "./Help";
 import { Saves } from "./Saves";
@@ -146,7 +145,7 @@ export function App() {
   const workers = useRef<Worker[]>([]);
   const [config, setConfig] = useConfig();
   const [editing, setEditing] = useState<
-    "games" | "shelves" | "help" | "saves" | "agent" | null
+    "games" | "shelves" | "help" | "saves" | null
   >(null);
   // A link with #plan=… opens Saves with that plan in the paste box. Nothing changes until "Use this plan".
   const [linked, setLinked] = useState<string>();
@@ -1093,41 +1092,6 @@ export function App() {
           </details>
         )}
 
-        {/* The MCP connector, in plain words: the Agent window shows the setup. */}
-        <button className="agent" onClick={() => setEditing("agent")}>
-          <svg
-            viewBox="0 0 24 24"
-            width="28"
-            height="28"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M12 3v3" />
-            <circle
-              cx="12"
-              cy="2.5"
-              r="0.8"
-              fill="currentColor"
-              stroke="none"
-            />
-            <rect x="4" y="6" width="16" height="13" rx="3.5" />
-            <circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none" />
-            <circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none" />
-            <path d="M9.5 16h5" />
-            <path d="M2 11v4M22 11v4" />
-          </svg>
-          <span>
-            <span className="agent-title">Connect your AI agent</span>
-            <span className="agent-text">
-              Send a photo of your shelves to Claude or ChatGPT, and get a Snug
-              plan back.
-            </span>
-          </span>
-        </button>
         <ShelfMap shelf={shelf} onClick={() => openEditor("shelves")} />
         {/* Plain links, always on the page, so that people and search engines find the other pages. */}
         <nav className="pages" aria-label="More about Snug">
@@ -1152,7 +1116,6 @@ export function App() {
         />
       )}
       {editing === "help" && <Help onClose={() => setEditing(null)} />}
-      {editing === "agent" && <Agent onClose={() => setEditing(null)} />}
       {editing === "saves" && (
         <Saves
           key={linked}

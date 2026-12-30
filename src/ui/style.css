@@ -130,13 +130,10 @@ body {
     min-height: 0;
   }
 }
-/* Short screens: less space between the parts, and the agent button is one line. */
+/* Short screens: less space between the parts. */
 @media (min-width: 901px) and (max-height: 900px) {
   .side {
     gap: 8px;
-  }
-  button.agent .agent-text {
-    display: none;
   }
 }
 /* Very short screens: no group headings, and the shelf map is only its drawing (its title still says what it does). */
@@ -717,7 +714,7 @@ li.pair > a {
   }
 }
 
-/* "Connect your AI agent": a solid tile that opens the Agent window. */
+/* "Connect your AI agent": a solid tile in the help that opens the Agent window. */
 button.agent {
   display: flex;
   align-items: center;
