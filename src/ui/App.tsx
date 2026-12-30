@@ -1129,6 +1129,13 @@ export function App() {
           </span>
         </button>
         <ShelfMap shelf={shelf} onClick={() => openEditor("shelves")} />
+        {/* Plain links, always on the page, so that people and search engines find the other pages. */}
+        <nav className="pages" aria-label="More about Snug">
+          <a href="/kallax-board-games/">Kallax guide</a>
+          <a href="/connector/">AI apps</a>
+          <a href="/privacy/">Privacy</a>
+          <a href="https://github.com/jerbob/snug">GitHub</a>
+        </nav>
       </aside>
 
       {editing === "games" && (

@@ -693,6 +693,30 @@ li.pair > a {
   line-height: 1.45;
 }
 /* Links, visited or not, in the text color. A link to a cube or a game (a.link) opens it in the 3D view. */
+/* Links to the other pages, on one line under the shelf map. */
+.pages {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.pages a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.pages a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+/* No room for them on the shortest screens. They stay in the page for search engines. */
+@media (min-width: 901px) and (max-height: 690px) {
+  .pages {
+    display: none;
+  }
+}
+
 /* "Connect your AI agent": a solid tile that opens the Agent window. */
 button.agent {
   display: flex;
