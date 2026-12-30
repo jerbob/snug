@@ -30,4 +30,4 @@ If you change the shape of stored data, add a step to `steps` in `src/ui/migrate
 
 Snug keeps commit author and committer times outside 10:00 to 17:00, London time. Nothing in the repository checks this: Git ignores `.githooks/`, so a fresh clone has no hook for it. Set both times yourself when you commit in that window.
 
-`npm install` does not turn on the prettier hook. Run `npx simple-git-hooks` once in each clone: it formats staged files before each commit (`.simple-git-hooks.json`).
+`npm install` sets up a different hook, which runs prettier on staged files before each commit (`.simple-git-hooks.json`).
