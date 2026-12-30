@@ -1,0 +1,89 @@
+/* The plain pages: /kallax-board-games/, /connector/, /privacy/ and 404.html. The app has its own styles in src/ui/style.css. */
+* {
+  font-weight: normal;
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  font-family:
+    ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  color: #d5dbe3;
+  background: #0a0c0f;
+}
+body {
+  margin: 0;
+  padding: 32px 16px;
+}
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  background: #111419;
+  border-radius: 6px;
+  padding: 24px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+h1 {
+  font-size: 18px;
+  margin: 0 0 4px;
+}
+h2 {
+  font-size: 14px;
+  color: #6c7787;
+  margin: 28px 0 6px;
+}
+p,
+ul,
+ol {
+  margin: 0 0 10px;
+}
+li {
+  margin-bottom: 6px;
+}
+a {
+  color: inherit;
+  text-decoration-color: rgb(255 255 255 / 0.3);
+  text-underline-offset: 3px;
+}
+a:hover {
+  color: #fff;
+}
+code {
+  background: #1a1f27;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.muted {
+  color: #6c7787;
+  font-size: 12px;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  margin: 16px 0;
+}
+.scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+th,
+td {
+  text-align: left;
+  padding: 6px 12px 6px 0;
+  border-bottom: 1px solid #1a1f27;
+}
+th {
+  color: #8792a2;
+}
+img.logo {
+  width: 160px;
+  border-radius: 0;
+}
