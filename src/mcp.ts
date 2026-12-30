@@ -121,7 +121,7 @@ const TOOLS = [
     name: "check_snug_link",
     title: "Check a Snug link",
     description:
-      "Opens a Snug link the way Snug does, and says whether it works and which games it holds. Call it with the exact link that you will give the person.",
+      "Opens a Snug link the way Snug does, and says whether it works and which games it holds.",
     inputSchema: {
       type: "object",
       properties: {
