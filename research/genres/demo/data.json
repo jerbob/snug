@@ -17,7 +17,7 @@
     {
       "key": "broad",
       "name": "Play style, broad",
-      "idea": "The same idea with only four big piles, so each pile fills two or three cubes.",
+      "idea": "The same idea with only four big piles.",
       "piles": [
         "Party and bluffing",
         "Big games",
@@ -1142,1181 +1142,1432 @@
     }
   ],
   "plans": {
-    "against": [
-      [0, "240980", "Blood on the Clocktower", 3.5, 0, 30, 8.5, 0],
-      [0, "244521", "Quacks", 3.8, 8.5, 29.7, 7.1, 0],
-      [0, "260927", "Mississippi Queen", 3.8, 15.6, 29.7, 7.1, 0],
-      [0, "316377", "7 Wonders (Second Edition)", 3.8, 22.7, 29.7, 7.4, 0],
-      [0, "405538", "Rafter Five", 0.2, 0, 3.3, 6.3, 0],
-      [1, "181304", "Mysterium", 0, 0, 29.7, 7.1, 0],
-      [1, "266192", "Wingspan", 0, 7.1, 29.7, 7.1, 0],
-      [
-        1,
-        "463126",
-        "Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion",
-        0,
-        14.2,
-        29.4,
-        8,
-        0
-      ],
-      [
-        1,
-        "429293",
-        "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
-        0,
-        22.2,
-        21.9,
-        4,
-        0
-      ],
-      [2, "237182", "Root", 4.5, 0, 29, 7, 0],
-      [2, "237182", "Root: The Marauder Expansion", 4.5, 7, 29, 5, 0],
-      [
-        3,
-        "280748",
-        "Escape the Dark Sector: The Collector's Box",
-        0,
-        0,
-        11.7,
-        33.3,
-        0
-      ],
-      [3, "174430", "Gloomhaven", 11.7, 0, 19.1, 29.2, 0],
-      [4, "624", "Quoridor", 14.5, 0, 6, 28, 0],
-      [4, "364073", "Splendor Duel", 20.5, 0, 13, 5, 0],
-      [4, "291453", "SCOUT", 0.3, 0, 6.6, 3.7, 0],
-      [4, "411567", "The Gang", 20.5, 5, 13, 4.3, 0],
-      [5, "463441", "Flip 7: With A Vengeance", 22.6, 0, 10.5, 3.8, 0],
-      [5, "283151", "Monikers: Classics", 22.6, 3.8, 10.1, 6.3, 0],
-      [5, "188530", "My Favourite Things", 22.6, 10.1, 10, 7, 0],
-      [5, "399088", "UNO: Show 'Em No Mercy", 22.6, 17.1, 9.5, 3.8, 0],
-      [5, "297985", "Battle Line: Medieval", 22.6, 20.9, 6.4, 7.2, 0],
-      [5, "169654", "Deep Sea Adventure", 22.6, 28.1, 6, 3.5, 0],
-      [5, "367272", "Puerto Rico 1897", 0, 0, 22.6, 31.5, 0],
-      [6, "16992", "Tsuro", 9.5, 0, 24, 5.3, 0],
-      [6, "413246", "Bomb Busters", 26.9, 5.3, 5, 27, 0],
-      [6, "13", "Catan", 2.4, 0, 7.1, 29.7, 0],
-      [7, "397931", "Even Deeper Regrets", 0, 0, 11.5, 7, 0],
-      [8, "350663", "Monopoly: Dungeons & Dragons", 5.5, 0, 28, 6, 0],
-      [9, "2452", "Jenga", 0, 0, 8.1, 27.9, 0],
-      [9, "266524", "Parks", 27.1, 0, 6, 21.5, 0],
-      [9, "336794", "Galaxy Trucker (Second Edition)", 8.1, 0, 19, 27.5, 0],
-      [1, "401880", "Werewolves Big Box", 0, 26.2, 18.5, 6.5, 0],
-      [0, "225694", "Decrypto", 0, 0, 23, 16, 1],
-      [1, "463126", "Arkham Horror: The Card Game", 0, 0, 29.2, 25.4, 1],
-      [2, "237182", "Root: The Underworld Expansion", 4.5, 12, 29, 5.5, 0],
-      [2, "367396", "Avalon: Big Box", 13.5, 17.5, 20, 4.5, 0],
-      [2, "373106", "Sky Team", 15, 22, 18.5, 5, 0],
-      [4, "262543", "Wavelength", 6.9, 0, 7.6, 27, 0],
-      [2, "312786", "Poetry for Neanderthals", 5.5, 17.5, 8, 13, 0],
-      [4, "2425", "Battleship", 29, 9.3, 4.5, 23.5, 0],
-      [6, "359871", "Arcs", 9.5, 5.3, 7, 22.5, 0],
-      [6, "237182", "Root: The Clockwork Expansion", 16.5, 5.3, 5.3, 22.5, 0],
-      [4, "160477", "Onitama", 0, 0, 9.5, 27, 1],
-      [2, "402283", "Courtisans", 15.6, 27, 10.5, 4.5, 0],
-      [7, "167791", "Terraforming Mars", 18.5, 0, 7.1, 29.7, 0],
-      [
-        2,
-        "131835",
-        "Boss Monster: The Dungeon Building Card Game",
-        0.7,
-        0,
-        3.8,
-        21.3,
-        0
-      ],
-      [6, "237182", "Root: The Riverfolk Expansion", 21.8, 5.3, 5.1, 22.5, 0],
-      [5, "349812", "Ransom Notes", 0, 0, 15.2, 12.7, 1],
-      [5, "4390", "Carcassonne: Hunters and Gatherers", 15.2, 0, 6.5, 27.2, 1],
-      [5, "311322", "Herd Mentality", 21.7, 0, 5.1, 17.8, 1],
-      [3, "324856", "The Crew: Mission Deep Sea", 11.7, 29.2, 18, 4, 0],
-      [6, "13", "Catan: 5-6 Player Expansion", 9.5, 27.8, 14.9, 4.3, 0],
-      [6, "205398", "Citadels", 0, 0, 14.8, 22.8, 1],
-      [7, "397931", "Deep Regrets", 11.5, 0, 7, 27, 0],
-      [7, "227456", "Escape the Dark Castle", 25.6, 0, 5, 26, 0],
-      [7, "118", "Modern Art", 1, 7, 5.1, 24.9, 0],
-      [8, "359871", "Arcs: The Blighted Reach Expansion", 6, 6, 27.5, 12.5, 0],
-      [
-        8,
-        "463126",
-        "Arkham Horror: The Card Game – Children of Blood: Small Campaign Expansion",
-        10.5,
-        18.5,
-        23,
-        9.4,
-        0
-      ],
-      [7, "188834", "Secret Hitler", 6.1, 7, 5.4, 15.2, 0],
-      [8, "254640", "Just One", 10.5, 27.9, 23, 5, 0],
-      [9, "298638", "Sheriff of Nottingham: 2nd Edition", 0, 0, 26, 26, 1],
-      [
-        2,
-        "312786",
-        "Poetry for Neanderthals: More Cards Box 1",
-        26.1,
-        27,
-        7.4,
-        6.3,
-        0
-      ],
-      [8, "406322", "Saboteur: 20th Anniversary Edition", 0.1, 0, 5.4, 16, 0],
-      [7, "223770", "Startups", 12.2, 27, 6.3, 3.4, 0],
-      [8, "257283", "Tiny Epic Mechs", 6.1, 18.5, 4.4, 12.1, 0],
-      [5, "386989", "Focus", 0, 12.7, 11.7, 4.1, 1],
-      [5, "372559", "Spots", 26.8, 0, 5.1, 17.8, 1]
+    "style": [
+      {
+        "pile": "Party",
+        "cubes": [
+          [
+            ["262543", "Wavelength", 5.8, 0, 27, 7.6],
+            ["298638", "Sheriff of Nottingham: 2nd Edition", 5.8, 7.6, 26, 8.5],
+            ["2452", "Jenga", 5.8, 16.1, 8.1, 8.1],
+            ["312786", "Poetry for Neanderthals", 18.9, 16.1, 13, 8],
+            ["349812", "Ransom Notes", 18.9, 24.1, 12.7, 8.9],
+            ["225694", "Decrypto", 0.7, 0, 5, 23],
+            [
+              "312786",
+              "Poetry for Neanderthals: More Cards Box 1",
+              7.5,
+              24.2,
+              6.3,
+              7.4
+            ],
+            ["254640", "Just One", 13.9, 16.1, 5, 16]
+          ],
+          [
+            ["311322", "Herd Mentality", 0.3, 0, 17.8, 5.1],
+            ["402283", "Courtisans", 0.3, 5.1, 10.5, 19.5],
+            ["188530", "My Favourite Things", 18, 0, 15, 7],
+            ["283151", "Monikers: Classics", 22, 7, 11.1, 6.3],
+            ["463441", "Flip 7: With A Vengeance", 22, 13.3, 10.5, 15],
+            ["399088", "UNO: Show 'Em No Mercy", 10.8, 5.1, 3.8, 11.8],
+            ["386989", "Focus", 18, 7, 4.1, 11.7]
+          ]
+        ]
+      },
+      {
+        "pile": "Social deduction",
+        "cubes": [
+          [
+            ["240980", "Blood on the Clocktower", 1.8, 0, 30, 8.5],
+            [
+              "406322",
+              "Saboteur: 20th Anniversary Edition",
+              13.7,
+              8.5,
+              16,
+              5.4
+            ],
+            ["367396", "Avalon: Big Box", 3.8, 8.5, 4.5, 20],
+            ["188834", "Secret Hitler", 8.3, 8.5, 5.4, 15.2],
+            ["401880", "Werewolves Big Box", 13.7, 13.9, 13, 18.5]
+          ]
+        ]
+      },
+      {
+        "pile": "Card games",
+        "cubes": [
+          [
+            ["316377", "7 Wonders (Second Edition)", 3.5, 0, 29.7, 7.4],
+            ["364073", "Splendor Duel", 20.4, 7.4, 13, 5],
+            ["411567", "The Gang", 20.4, 12.4, 13, 4.3],
+            ["118", "Modern Art", 3.5, 7.4, 5.1, 24.9],
+            [
+              "131835",
+              "Boss Monster: The Dungeon Building Card Game",
+              8.6,
+              7.4,
+              3.8,
+              21.3
+            ],
+            [
+              "429293",
+              "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
+              12.4,
+              7.4,
+              4,
+              21.9
+            ],
+            ["297985", "Battle Line: Medieval", 20.4, 16.7, 7.2, 10],
+            ["324856", "The Crew: Mission Deep Sea", 16.4, 7.4, 4, 18],
+            ["291453", "SCOUT", 27.6, 16.7, 3.7, 11.1],
+            ["223770", "Startups", 0.1, 0, 3.4, 11]
+          ]
+        ]
+      },
+      {
+        "pile": "Abstract",
+        "cubes": [
+          [
+            ["624", "Quoridor", 0.1, 0, 28, 6],
+            ["160477", "Onitama", 9.3, 6, 9.5, 27],
+            ["16992", "Tsuro", 28.1, 0, 5.3, 24]
+          ]
+        ]
+      },
+      {
+        "pile": "Family",
+        "cubes": [
+          [
+            ["260927", "Mississippi Queen", 0.2, 0, 29.7, 7.1],
+            ["244521", "Quacks", 0.2, 7.1, 29.7, 7.1],
+            ["350663", "Monopoly: Dungeons & Dragons", 1.1, 14.2, 28, 6],
+            ["413246", "Bomb Busters", 1.6, 20.2, 27, 5],
+            [
+              "4390",
+              "Carcassonne: Hunters and Gatherers",
+              1.5,
+              25.2,
+              27.2,
+              6.5
+            ],
+            ["405538", "Rafter Five", 30, 0, 3.3, 10.9]
+          ],
+          [
+            ["2425", "Battleship", 0.2, 0, 4.5, 23.5],
+            ["205398", "Citadels", 4.6, 0, 5, 22.8],
+            ["372559", "Spots", 20.6, 0, 12.7, 17.8],
+            ["373106", "Sky Team", 9.7, 0, 5, 25.5],
+            ["266524", "Parks", 14.7, 0, 6, 21.5],
+            ["169654", "Deep Sea Adventure", 20.6, 17.8, 11, 3.5]
+          ]
+        ]
+      },
+      {
+        "pile": "Adventure",
+        "cubes": [
+          [
+            [
+              "280748",
+              "Escape the Dark Sector: The Collector's Box",
+              0.4,
+              0,
+              11.7,
+              33.3
+            ],
+            [
+              "463126",
+              "Arkham Horror: The Card Game – Children of Blood: Small Campaign Expansion",
+              12.1,
+              0,
+              16,
+              23
+            ],
+            ["227456", "Escape the Dark Castle", 28.1, 0, 5, 26]
+          ],
+          [
+            ["397931", "Deep Regrets", 0.1, 0, 7, 27],
+            ["181304", "Mysterium", 18.7, 0, 7.1, 29.7],
+            ["463126", "Arkham Horror: The Card Game", 25.8, 0, 7.6, 29.2],
+            ["397931", "Even Deeper Regrets", 7.1, 0, 11.5, 27.4]
+          ],
+          [
+            [
+              "463126",
+              "Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion",
+              3.2,
+              0,
+              8,
+              29.4
+            ],
+            ["174430", "Gloomhaven", 11.2, 0, 19.1, 29.2]
+          ]
+        ]
+      },
+      {
+        "pile": "Strategy",
+        "cubes": [
+          [
+            [
+              "359871",
+              "Arcs: The Blighted Reach Expansion",
+              0.3,
+              0,
+              27.5,
+              12.5
+            ],
+            ["336794", "Galaxy Trucker (Second Edition)", 0.3, 12.5, 27.5, 19],
+            ["237182", "Root: The Clockwork Expansion", 27.8, 0, 5.3, 29]
+          ],
+          [
+            ["367272", "Puerto Rico 1897", 1, 0, 31.5, 5.6],
+            ["266192", "Wingspan", 1.9, 5.6, 29.7, 7.1],
+            ["167791", "Terraforming Mars", 1.9, 12.7, 29.7, 7.1],
+            ["13", "Catan", 1.9, 19.8, 29.7, 7.1],
+            ["13", "Catan: 5-6 Player Expansion", 1.9, 26.9, 29.8, 4.3]
+          ],
+          [
+            ["257283", "Tiny Epic Mechs", 0, 0, 4.4, 17.8],
+            ["237182", "Root", 4.4, 0, 29, 7],
+            ["237182", "Root: The Marauder Expansion", 4.4, 7, 29, 5],
+            ["359871", "Arcs", 4.4, 22.6, 29, 7],
+            ["237182", "Root: The Riverfolk Expansion", 4.4, 12, 29, 5.1],
+            ["237182", "Root: The Underworld Expansion", 4.4, 17.1, 29, 5.5]
+          ]
+        ]
+      }
     ],
     "broad": [
-      [0, "336794", "Galaxy Trucker (Second Edition)", 6, 0, 27.5, 6.5, 0],
-      [0, "266524", "Parks", 27.5, 6.5, 6, 21.5, 0],
-      [1, "254640", "Just One", 0, 0, 16, 23, 0],
-      [2, "167791", "Terraforming Mars", 10.8, 0, 7.1, 29.7, 0],
-      [3, "169654", "Deep Sea Adventure", 28.2, 0, 3.5, 11, 0],
-      [3, "188834", "Secret Hitler", 7.4, 0, 15.2, 5.4, 0],
-      [4, "359871", "Arcs: The Blighted Reach Expansion", 6, 0, 27.5, 12.5, 0],
-      [4, "397931", "Even Deeper Regrets", 6, 12.5, 27.4, 7, 0],
-      [4, "160477", "Onitama", 6.4, 19.5, 27, 9.5, 0],
-      [
-        4,
-        "429293",
-        "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
-        11.5,
-        29,
-        21.9,
-        4,
-        0
-      ],
-      [5, "406322", "Saboteur: 20th Anniversary Edition", 27, 0, 5.4, 16, 0],
-      [5, "262543", "Wavelength", 0, 0, 27, 7.6, 0],
-      [6, "298638", "Sheriff of Nottingham: 2nd Edition", 7.5, 0, 26, 8.5, 0],
-      [6, "118", "Modern Art", 8.6, 8.5, 24.9, 5.1, 0],
-      [6, "2425", "Battleship", 10, 13.6, 23.5, 4.5, 0],
-      [6, "225694", "Decrypto", 10.5, 18.1, 23, 5, 0],
-      [6, "188530", "My Favourite Things", 12.2, 23.1, 15, 10, 0],
-      [7, "223770", "Startups", 27, 0, 3.4, 11, 0],
-      [7, "413246", "Bomb Busters", 0, 0, 27, 5, 0],
-      [8, "244521", "Quacks", 3.8, 0, 29.7, 29.7, 0],
-      [
-        9,
-        "463126",
-        "Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion",
-        0,
-        7.1,
-        29.4,
-        8,
-        0
-      ],
-      [9, "181304", "Mysterium", 0, 0, 29.7, 7.1, 0],
-      [9, "463126", "Arkham Horror: The Card Game", 0, 15.1, 29.2, 7.6, 0],
-      [
-        9,
-        "463126",
-        "Arkham Horror: The Card Game – Children of Blood: Small Campaign Expansion",
-        0,
-        22.7,
-        23,
-        9.4,
-        0
-      ],
-      [0, "312786", "Poetry for Neanderthals", 14.5, 6.5, 13, 20.2, 0],
-      [0, "397931", "Deep Regrets", 7.5, 6.5, 7, 19, 0],
-      [0, "359871", "Arcs", 0, 0, 22.5, 29, 1],
-      [
-        1,
-        "280748",
-        "Escape the Dark Sector: The Collector's Box",
-        16,
-        0,
-        11.7,
-        33.3,
-        0
-      ],
-      [2, "240980", "Blood on the Clocktower", 17.9, 0, 8.5, 30, 0],
-      [2, "624", "Quoridor", 4.8, 0, 6, 28, 0],
-      [2, "266192", "Wingspan", 26.4, 0, 7.1, 29.7, 0],
-      [1, "367396", "Avalon: Big Box", 27.7, 0, 4.5, 20, 0],
-      [3, "367272", "Puerto Rico 1897", 22.6, 0, 5.6, 31.5, 0],
-      [3, "316377", "7 Wonders (Second Edition)", 0, 0, 7.4, 29.7, 0],
-      [2, "402283", "Courtisans", 0.3, 0, 4.5, 19.5, 0],
-      [1, "291453", "SCOUT", 0, 23, 11.1, 3.7, 0],
-      [5, "237182", "Root: The Underworld Expansion", 0.2, 7.6, 22.5, 5.5, 0],
-      [3, "16992", "Tsuro", 13.4, 5.4, 5.3, 24, 0],
-      [3, "350663", "Monopoly: Dungeons & Dragons", 7.4, 5.4, 6, 28, 0],
-      [5, "237182", "Root: The Riverfolk Expansion", 0.2, 13.1, 22.5, 5.1, 0],
-      [4, "324856", "The Crew: Mission Deep Sea", 2, 0, 4, 18, 0],
-      [5, "237182", "Root: The Clockwork Expansion", 0.2, 18.2, 22.5, 5.3, 0],
-      [5, "237182", "Root", 0.2, 23.5, 22.5, 7, 0],
-      [6, "372559", "Spots", 2.4, 0, 5.1, 17.8, 0],
-      [7, "373106", "Sky Team", 0, 5, 18.5, 25.5, 0],
-      [5, "13", "Catan: 5-6 Player Expansion", 22.7, 7.6, 4.3, 14.9, 0],
-      [7, "205398", "Citadels", 18.5, 5, 5, 22.8, 0],
-      [8, "4390", "Carcassonne: Hunters and Gatherers", 0, 0, 27.2, 18.9, 1],
-      [6, "283151", "Monikers: Classics", 27.2, 23.1, 6.3, 10.1, 0],
-      [6, "2452", "Jenga", 0, 0, 27.9, 8.1, 1],
-      [
-        9,
-        "312786",
-        "Poetry for Neanderthals: More Cards Box 1",
-        23,
-        22.7,
-        6.3,
-        7.4,
-        0
-      ],
-      [1, "297985", "Battle Line: Medieval", 0, 26.7, 10, 6.4, 0],
-      [8, "364073", "Splendor Duel", 27.2, 0, 5, 18, 1],
-      [7, "260927", "Mississippi Queen", 0, 0, 29.7, 29.7, 1],
-      [9, "237182", "Root: The Marauder Expansion", 0, 0, 29, 22.5, 1],
-      [
-        3,
-        "131835",
-        "Boss Monster: The Dungeon Building Card Game",
-        18.7,
-        5.4,
-        3.8,
-        21.3,
-        0
-      ],
-      [6, "349812", "Ransom Notes", 0, 8.1, 15.2, 12.7, 1],
-      [5, "13", "Catan", 0, 0, 29.7, 29.7, 1],
-      [6, "401880", "Werewolves Big Box", 15.2, 8.1, 13, 18.5, 1],
-      [6, "386989", "Focus", 0, 20.8, 11.7, 4.1, 1],
-      [6, "311322", "Herd Mentality", 28.2, 0, 5.1, 17.8, 1],
-      [2, "227456", "Escape the Dark Castle", 0, 0, 26, 25, 1],
-      [0, "257283", "Tiny Epic Mechs", 22.5, 0, 4.4, 17.8, 1],
-      [0, "411567", "The Gang", 26.9, 0, 4.3, 18, 1],
-      [6, "463441", "Flip 7: With A Vengeance", 0, 24.9, 10.5, 3.8, 1],
-      [6, "399088", "UNO: Show 'Em No Mercy", 0, 28.7, 9.5, 3.8, 1],
-      [3, "405538", "Rafter Five", 1, 29.7, 6.3, 3.3, 0]
+      {
+        "pile": "Party and bluffing",
+        "cubes": [
+          [
+            ["240980", "Blood on the Clocktower", 1.8, 0, 30, 8.5],
+            ["262543", "Wavelength", 3.2, 8.5, 27, 7.6],
+            ["349812", "Ransom Notes", 3.2, 16.1, 15.2, 8.9],
+            ["2452", "Jenga", 22.2, 16.1, 8.1, 8.1],
+            [
+              "312786",
+              "Poetry for Neanderthals: More Cards Box 1",
+              22.2,
+              24.2,
+              6.3,
+              7.4
+            ],
+            ["188530", "My Favourite Things", 3.4, 25, 15, 7],
+            ["463441", "Flip 7: With A Vengeance", 18.4, 16.1, 3.8, 15]
+          ],
+          [
+            ["225694", "Decrypto", 10, 0, 23, 5],
+            ["312786", "Poetry for Neanderthals", 10, 5, 20.2, 8],
+            ["311322", "Herd Mentality", 10, 13, 17.8, 5.1],
+            ["386989", "Focus", 10, 18.1, 11.7, 11.7],
+            ["367396", "Avalon: Big Box", 0.5, 0, 4.5, 20],
+            ["254640", "Just One", 5, 0, 5, 23],
+            ["401880", "Werewolves Big Box", 21.7, 18.1, 6.5, 13]
+          ],
+          [
+            ["406322", "Saboteur: 20th Anniversary Edition", 1.1, 0, 16, 5.4],
+            ["188834", "Secret Hitler", 17.1, 0, 15.2, 5.4],
+            ["283151", "Monikers: Classics", 1.1, 5.4, 10.1, 6.3],
+            ["399088", "UNO: Show 'Em No Mercy", 11.2, 5.4, 11.8, 3.8],
+            ["298638", "Sheriff of Nottingham: 2nd Edition", 23, 5.4, 8.5, 26],
+            ["402283", "Courtisans", 11.2, 9.2, 10.5, 19.5]
+          ]
+        ]
+      },
+      {
+        "pile": "Big games",
+        "cubes": [
+          [
+            ["237182", "Root: The Clockwork Expansion", 10.8, 0, 22.5, 5.3],
+            ["237182", "Root: The Marauder Expansion", 5.8, 0, 5, 29],
+            ["367272", "Puerto Rico 1897", 0.2, 0, 5.6, 31.5],
+            ["237182", "Root", 10.8, 5.3, 22.5, 7],
+            ["13", "Catan: 5-6 Player Expansion", 10.8, 12.3, 14.9, 4.3],
+            [
+              "463126",
+              "Arkham Horror: The Card Game – Children of Blood: Small Campaign Expansion",
+              10.8,
+              16.6,
+              9.4,
+              16
+            ],
+            ["397931", "Deep Regrets", 25.7, 12.3, 7, 19]
+          ],
+          [
+            ["13", "Catan", 1.9, 0, 29.7, 7.1],
+            ["167791", "Terraforming Mars", 1.9, 7.1, 29.7, 7.1],
+            ["266192", "Wingspan", 1.9, 14.2, 29.7, 7.1],
+            ["181304", "Mysterium", 1.9, 21.3, 29.7, 7.1],
+            ["227456", "Escape the Dark Castle", 3.7, 28.4, 26, 5]
+          ],
+          [
+            [
+              "280748",
+              "Escape the Dark Sector: The Collector's Box",
+              0.1,
+              0,
+              33.3,
+              11.7
+            ],
+            ["463126", "Arkham Horror: The Card Game", 2.1, 11.7, 29.2, 7.6],
+            ["359871", "Arcs", 2.2, 19.3, 29, 7],
+            ["237182", "Root: The Riverfolk Expansion", 2.2, 26.3, 29, 5.1]
+          ],
+          [
+            ["174430", "Gloomhaven", 0.5, 0, 19.1, 29.2],
+            [
+              "463126",
+              "Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion",
+              19.5,
+              0,
+              8,
+              29.4
+            ],
+            ["237182", "Root: The Underworld Expansion", 27.5, 0, 5.5, 29]
+          ],
+          [
+            [
+              "359871",
+              "Arcs: The Blighted Reach Expansion",
+              0.8,
+              0,
+              27.5,
+              12.5
+            ],
+            ["336794", "Galaxy Trucker (Second Edition)", 0.8, 12.5, 27.5, 6.5],
+            ["257283", "Tiny Epic Mechs", 28.3, 0, 4.4, 17.8],
+            ["397931", "Even Deeper Regrets", 0.8, 19, 27.4, 11.5]
+          ]
+        ]
+      },
+      {
+        "pile": "Card games",
+        "cubes": [
+          [
+            ["316377", "7 Wonders (Second Edition)", 3.5, 0, 29.7, 7.4],
+            ["364073", "Splendor Duel", 20.4, 7.4, 13, 5],
+            ["411567", "The Gang", 20.4, 12.4, 13, 4.3],
+            ["118", "Modern Art", 3.5, 7.4, 5.1, 24.9],
+            [
+              "131835",
+              "Boss Monster: The Dungeon Building Card Game",
+              8.6,
+              7.4,
+              3.8,
+              21.3
+            ],
+            [
+              "429293",
+              "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
+              12.4,
+              7.4,
+              4,
+              21.9
+            ],
+            ["297985", "Battle Line: Medieval", 20.4, 16.7, 7.2, 10],
+            ["324856", "The Crew: Mission Deep Sea", 16.4, 7.4, 4, 18],
+            ["291453", "SCOUT", 27.6, 16.7, 3.7, 11.1],
+            ["223770", "Startups", 0.1, 0, 3.4, 11]
+          ]
+        ]
+      },
+      {
+        "pile": "Light board games",
+        "cubes": [
+          [
+            ["4390", "Carcassonne: Hunters and Gatherers", 6.1, 0, 27.2, 6.5],
+            ["266524", "Parks", 11.1, 6.5, 21.5, 6],
+            ["624", "Quoridor", 0.2, 0, 6, 28],
+            ["373106", "Sky Team", 6.1, 6.5, 5, 25.5],
+            ["205398", "Citadels", 15.6, 12.5, 14.8, 5],
+            ["2425", "Battleship", 11.1, 12.5, 4.5, 16],
+            ["160477", "Onitama", 15.6, 17.5, 9.5, 9.5],
+            ["372559", "Spots", 25.1, 17.5, 5.1, 12.7],
+            ["405538", "Rafter Five", 15.6, 27, 6.3, 3.3],
+            ["169654", "Deep Sea Adventure", 0.2, 28, 6, 3.5]
+          ],
+          [
+            ["260927", "Mississippi Queen", 1.5, 0, 7.1, 29.7],
+            ["16992", "Tsuro", 8.6, 0, 5.3, 24],
+            ["413246", "Bomb Busters", 13.9, 0, 5, 27],
+            ["350663", "Monopoly: Dungeons & Dragons", 18.9, 0, 6, 28],
+            ["244521", "Quacks", 24.9, 0, 7.1, 29.7]
+          ]
+        ]
+      }
     ],
     "fine": [
-      [
-        0,
-        "131835",
-        "Boss Monster: The Dungeon Building Card Game",
-        0.5,
-        0,
-        21.3,
-        3.8,
-        0
-      ],
-      [0, "312786", "Poetry for Neanderthals", 1.6, 3.8, 20.2, 8, 0],
-      [0, "402283", "Courtisans", 2.3, 11.8, 19.5, 4.5, 0],
-      [1, "316377", "7 Wonders (Second Edition)", 0, 0, 29.7, 7.4, 0],
-      [1, "181304", "Mysterium", 0, 7.4, 29.7, 7.1, 0],
-      [2, "266192", "Wingspan", 3.8, 0, 29.7, 7.1, 0],
-      [
-        2,
-        "463126",
-        "Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion",
-        4.1,
-        7.1,
-        29.4,
-        8,
-        0
-      ],
-      [2, "463126", "Arkham Horror: The Card Game", 4.3, 15.1, 29.2, 7.6, 0],
-      [2, "169654", "Deep Sea Adventure", 4.5, 22.7, 6, 3.5, 0],
-      [2, "291453", "SCOUT", 0.1, 0, 3.7, 11.1, 0],
-      [3, "174430", "Gloomhaven", 0, 0, 29.2, 19.1, 0],
-      [3, "350663", "Monopoly: Dungeons & Dragons", 0, 19.1, 28, 6, 0],
-      [3, "413246", "Bomb Busters", 0, 25, 27, 5, 0],
-      [3, "405538", "Rafter Five", 0, 30, 10.9, 3.3, 0],
-      [4, "244521", "Quacks", 3.8, 0, 29.7, 7.1, 0],
-      [4, "336794", "Galaxy Trucker (Second Edition)", 6, 7.1, 27.5, 6.5, 0],
-      [4, "397931", "Deep Regrets", 6.5, 13.6, 27, 7, 0],
-      [5, "225694", "Decrypto", 27.9, 0, 5, 23, 0],
-      [5, "2452", "Jenga", 0, 0, 27.9, 8.1, 0],
-      [6, "624", "Quoridor", 5.5, 0, 28, 6, 0],
-      [6, "298638", "Sheriff of Nottingham: 2nd Edition", 7.5, 6, 26, 8.5, 0],
-      [6, "118", "Modern Art", 8.6, 14.5, 24.9, 5.1, 0],
-      [6, "364073", "Splendor Duel", 0.5, 0, 5, 18, 0],
-      [7, "237182", "Root: The Underworld Expansion", 0, 0, 29, 5.5, 0],
-      [7, "237182", "Root: The Clockwork Expansion", 0, 5.5, 29, 5.3, 0],
-      [7, "237182", "Root", 5.1, 10.8, 22.5, 7, 0],
-      [7, "237182", "Root: The Marauder Expansion", 5.1, 17.8, 22.5, 5, 0],
-      [7, "411567", "The Gang", 14.6, 22.8, 13, 4.3, 0],
-      [8, "13", "Catan: 5-6 Player Expansion", 5.2, 0, 4.3, 29.8, 0],
-      [8, "16992", "Tsuro", 9.5, 0, 24, 5.3, 0],
-      [8, "401880", "Werewolves Big Box", 9.5, 5.3, 13, 18.5, 0],
-      [9, "240980", "Blood on the Clocktower", 12.5, 0, 8.5, 30, 0],
-      [9, "359871", "Arcs: The Blighted Reach Expansion", 0, 0, 12.5, 27.5, 0],
-      [9, "188530", "My Favourite Things", 21, 0, 7, 15, 0],
-      [
-        0,
-        "280748",
-        "Escape the Dark Sector: The Collector's Box",
-        21.8,
-        0,
-        11.7,
-        33.3,
-        0
-      ],
-      [1, "167791", "Terraforming Mars", 0, 14.5, 29.7, 7.1, 0],
-      [1, "260927", "Mississippi Queen", 0, 21.6, 29.7, 7.1, 0],
-      [9, "188834", "Secret Hitler", 28, 0, 5.4, 15.2, 0],
-      [1, "266524", "Parks", 0, 0, 21.5, 21.5, 1],
-      [
-        2,
-        "463126",
-        "Arkham Horror: The Card Game – Children of Blood: Small Campaign Expansion",
-        10.5,
-        22.7,
-        23,
-        9.4,
-        0
-      ],
-      [2, "227456", "Escape the Dark Castle", 0, 0, 26, 25, 1],
-      [
-        4,
-        "4390",
-        "Carcassonne: Hunters and Gatherers",
-        6.3,
-        20.6,
-        27.2,
-        6.5,
-        0
-      ],
-      [
-        3,
-        "429293",
-        "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
-        29.2,
-        0,
-        4,
-        21.9,
-        0
-      ],
-      [4, "367396", "Avalon: Big Box", 13.5, 27.1, 20, 4.5, 0],
-      [4, "397931", "Even Deeper Regrets", 0, 0, 11.5, 27.4, 1],
-      [
-        0,
-        "312786",
-        "Poetry for Neanderthals: More Cards Box 1",
-        4.3,
-        16.3,
-        17.5,
-        7.4,
-        0
-      ],
-      [5, "311322", "Herd Mentality", 12.7, 8.1, 14, 17.8, 0],
-      [5, "349812", "Ransom Notes", 0, 8.1, 12.7, 15.2, 0],
-      [5, "399088", "UNO: Show 'Em No Mercy", 0, 23.4, 11.8, 3.8, 0],
-      [7, "237182", "Root: The Riverfolk Expansion", 0, 10.8, 5.1, 22.5, 0],
-      [0, "223770", "Startups", 10.8, 23.7, 11, 3.4, 0],
-      [6, "205398", "Citadels", 10.7, 19.6, 22.8, 5, 0],
-      [0, "297985", "Battle Line: Medieval", 11.8, 27.1, 10, 6.4, 0],
-      [8, "2425", "Battleship", 0.7, 0, 4.5, 23.5, 0],
-      [8, "373106", "Sky Team", 28.1, 5.3, 5, 25.5, 0],
-      [8, "367272", "Puerto Rico 1897", 22.5, 5.3, 5.6, 22.6, 0],
-      [8, "13", "Catan", 0, 0, 29.7, 29.7, 1],
-      [5, "283151", "Monikers: Classics", 0, 27.2, 11.1, 6.3, 0],
-      [6, "386989", "Focus", 21.8, 24.6, 11.7, 4.1, 0],
-      [5, "262543", "Wavelength", 0, 0, 27, 27, 1],
-      [7, "257283", "Tiny Epic Mechs", 29, 0, 4.4, 17.8, 0],
-      [5, "254640", "Just One", 27, 0, 5, 23, 1],
-      [7, "372559", "Spots", 14.6, 27.1, 12.7, 5.1, 0],
-      [6, "324856", "The Crew: Mission Deep Sea", 0, 0, 18, 13, 1],
-      [7, "160477", "Onitama", 5.1, 22.8, 9.5, 9.5, 0],
-      [7, "359871", "Arcs", 0, 0, 22.5, 29, 1],
-      [
-        9,
-        "406322",
-        "Saboteur: 20th Anniversary Edition",
-        0.6,
-        27.5,
-        11.9,
-        5.4,
-        0
-      ],
-      [5, "463441", "Flip 7: With A Vengeance", 0, 27, 15, 3.8, 1]
-    ],
-    "none": [
-      [
-        0,
-        "280748",
-        "Escape the Dark Sector: The Collector's Box",
-        21.8,
-        0,
-        11.7,
-        33.3,
-        0
-      ],
-      [0, "266524", "Parks", 0.3, 0, 21.5, 6, 0],
-      [
-        0,
-        "131835",
-        "Boss Monster: The Dungeon Building Card Game",
-        0.5,
-        6,
-        21.3,
-        3.8,
-        0
-      ],
-      [0, "312786", "Poetry for Neanderthals", 1.6, 9.8, 20.2, 8, 0],
-      [0, "402283", "Courtisans", 2.3, 17.8, 19.5, 4.5, 0],
-      [1, "118", "Modern Art", 0, 0, 24.9, 5.1, 0],
-      [1, "16992", "Tsuro", 0, 5.1, 24, 5.3, 0],
-      [1, "2425", "Battleship", 0, 10.4, 23.5, 4.5, 0],
-      [
-        1,
-        "463126",
-        "Arkham Horror: The Card Game – Children of Blood: Small Campaign Expansion",
-        0,
-        14.9,
-        23,
-        9.4,
-        0
-      ],
-      [1, "225694", "Decrypto", 0, 24.3, 23, 5, 0],
-      [1, "463441", "Flip 7: With A Vengeance", 0, 29.3, 15, 3.8, 0],
-      [2, "181304", "Mysterium", 3.8, 0, 29.7, 7.1, 0],
-      [2, "244521", "Quacks", 3.8, 7.1, 29.7, 7.1, 0],
-      [2, "167791", "Terraforming Mars", 3.8, 14.2, 29.7, 7.1, 0],
-      [
-        3,
-        "463126",
-        "Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion",
-        0,
-        7.1,
-        29.4,
-        8,
-        0
-      ],
-      [3, "266192", "Wingspan", 0, 0, 29.7, 7.1, 0],
-      [3, "463126", "Arkham Horror: The Card Game", 0, 15.1, 29.2, 7.6, 0],
-      [3, "298638", "Sheriff of Nottingham: 2nd Edition", 0, 22.7, 26, 8.5, 0],
-      [4, "367272", "Puerto Rico 1897", 2, 0, 31.5, 5.6, 0],
-      [
-        4,
-        "429293",
-        "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
-        2,
-        5.6,
-        4,
-        21.9,
-        0
-      ],
-      [5, "174430", "Gloomhaven", 0, 0, 29.2, 19.1, 0],
-      [5, "2452", "Jenga", 0, 19.1, 27.9, 8.1, 0],
-      [6, "350663", "Monopoly: Dungeons & Dragons", 0.5, 0, 6, 28, 0],
-      [7, "397931", "Deep Regrets", 0, 0, 27, 7, 0],
-      [7, "262543", "Wavelength", 0, 7, 27, 7.6, 0],
-      [7, "160477", "Onitama", 0, 14.6, 27, 9.5, 0],
-      [7, "291453", "SCOUT", 15.9, 24.1, 11.1, 3.7, 0],
-      [8, "188834", "Secret Hitler", 0, 0, 15.2, 5.4, 0],
-      [9, "205398", "Citadels", 7.4, 0, 22.8, 5, 0],
-      [9, "311322", "Herd Mentality", 7.4, 5, 17.8, 5.1, 0],
-      [9, "401880", "Werewolves Big Box", 7.4, 10.1, 13, 18.5, 0],
-      [1, "336794", "Galaxy Trucker (Second Edition)", 24.9, 0, 6.5, 27.5, 0],
-      [2, "359871", "Arcs", 4.5, 21.3, 29, 7, 0],
-      [4, "237182", "Root: The Underworld Expansion", 11, 5.6, 22.5, 5.5, 0],
-      [6, "13", "Catan", 6.5, 0, 7.1, 29.7, 0],
-      [0, "257283", "Tiny Epic Mechs", 4, 22.3, 17.8, 4.4, 0],
-      [2, "413246", "Bomb Busters", 6.5, 28.3, 27, 5, 0],
-      [4, "373106", "Sky Team", 6, 5.6, 5, 25.5, 0],
-      [6, "260927", "Mississippi Queen", 17.9, 0, 7.1, 29.7, 0],
-      [4, "237182", "Root: The Clockwork Expansion", 11, 11.1, 22.5, 5.3, 0],
-      [
-        0,
-        "312786",
-        "Poetry for Neanderthals: More Cards Box 1",
-        4.3,
-        26.7,
-        17.5,
-        6.3,
-        0
-      ],
-      [4, "237182", "Root: The Riverfolk Expansion", 11, 16.4, 22.5, 5.1, 0],
-      [4, "386989", "Focus", 11, 21.5, 11.7, 11.7, 0],
-      [6, "240980", "Blood on the Clocktower", 25, 0, 8.5, 30, 0],
-      [7, "624", "Quoridor", 27, 0, 6, 28, 0],
-      [5, "324856", "The Crew: Mission Deep Sea", 29.2, 0, 4, 18, 0],
-      [
-        8,
-        "359871",
-        "Arcs: The Blighted Reach Expansion",
-        15.2,
-        0,
-        12.5,
-        27.5,
-        0
-      ],
-      [
-        4,
-        "406322",
-        "Saboteur: 20th Anniversary Edition",
-        22.7,
-        21.5,
-        5.4,
-        11.9,
-        0
-      ],
-      [8, "227456", "Escape the Dark Castle", 27.7, 0, 5, 26, 0],
-      [8, "237182", "Root: The Marauder Expansion", 5, 5.4, 5, 22.5, 0],
-      [5, "283151", "Monikers: Classics", 0, 27.2, 11.1, 6.3, 0],
-      [6, "13", "Catan: 5-6 Player Expansion", 13.6, 0, 4.3, 29.8, 0],
-      [1, "169654", "Deep Sea Adventure", 24.9, 27.5, 6, 3.5, 0],
-      [8, "367396", "Avalon: Big Box", 0.5, 5.4, 4.5, 20, 0],
-      [8, "254640", "Just One", 10, 5.4, 5, 23, 0],
-      [9, "316377", "7 Wonders (Second Edition)", 0, 0, 7.4, 29.7, 0],
-      [7, "349812", "Ransom Notes", 0.7, 24.1, 15.2, 8.9, 0],
-      [1, "4390", "Carcassonne: Hunters and Gatherers", 0, 0, 27.2, 18.9, 1],
-      [7, "397931", "Even Deeper Regrets", 0, 0, 11.5, 27.4, 1],
-      [4, "399088", "UNO: Show 'Em No Mercy", 28.1, 21.5, 3.8, 11.8, 0],
-      [4, "237182", "Root", 0, 0, 29, 22.5, 1],
-      [2, "405538", "Rafter Five", 0.5, 0, 3.3, 10.9, 0],
-      [9, "364073", "Splendor Duel", 25.1, 5, 5, 18, 0],
-      [9, "411567", "The Gang", 20.4, 10.1, 4.3, 18, 0],
-      [7, "188530", "My Favourite Things", 11.5, 0, 15, 10, 1],
-      [1, "297985", "Battle Line: Medieval", 0, 18.9, 10, 6.4, 1],
-      [3, "223770", "Startups", 29.7, 0, 3.4, 11, 0],
-      [8, "372559", "Spots", 15, 27.5, 12.7, 5.1, 0]
+      {
+        "pile": "Hidden roles",
+        "cubes": [
+          [
+            ["240980", "Blood on the Clocktower", 1.8, 0, 30, 8.5],
+            [
+              "406322",
+              "Saboteur: 20th Anniversary Edition",
+              13.7,
+              8.5,
+              16,
+              5.4
+            ],
+            ["367396", "Avalon: Big Box", 3.8, 8.5, 4.5, 20],
+            ["188834", "Secret Hitler", 8.3, 8.5, 5.4, 15.2],
+            ["401880", "Werewolves Big Box", 13.7, 13.9, 13, 18.5]
+          ]
+        ]
+      },
+      {
+        "pile": "Stacking",
+        "cubes": [
+          [
+            ["2452", "Jenga", 9.5, 0, 8.1, 27.9],
+            ["405538", "Rafter Five", 17.6, 0, 6.3, 10.9]
+          ]
+        ]
+      },
+      {
+        "pile": "Words and clues",
+        "cubes": [
+          [
+            ["225694", "Decrypto", 10.4, 0, 23, 5],
+            ["254640", "Just One", 10.4, 5, 16, 23],
+            ["386989", "Focus", 0, 0, 4.1, 11.7],
+            ["283151", "Monikers: Classics", 4.1, 0, 6.3, 11.1],
+            [
+              "312786",
+              "Poetry for Neanderthals: More Cards Box 1",
+              26.4,
+              5,
+              6.3,
+              17.5
+            ]
+          ],
+          [
+            ["181304", "Mysterium", 1.9, 0, 29.7, 7.1],
+            ["262543", "Wavelength", 3.2, 7.1, 27, 7.6],
+            ["311322", "Herd Mentality", 3.3, 14.7, 14, 17.8],
+            ["312786", "Poetry for Neanderthals", 17.2, 14.7, 13, 8],
+            ["349812", "Ransom Notes", 17.2, 22.7, 12.7, 8.9]
+          ]
+        ]
+      },
+      {
+        "pile": "Tricks and shared hands",
+        "cubes": [
+          [
+            ["373106", "Sky Team", 0.1, 0, 5, 18.5],
+            ["411567", "The Gang", 5.1, 0, 4.3, 18],
+            ["188530", "My Favourite Things", 18.4, 0, 15, 7],
+            [
+              "429293",
+              "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
+              18.4,
+              7,
+              10.4,
+              21.9
+            ],
+            ["324856", "The Crew: Mission Deep Sea", 9.4, 0, 4, 18],
+            ["413246", "Bomb Busters", 13.4, 0, 5, 27],
+            ["291453", "SCOUT", 28.8, 7, 3.7, 11.1]
+          ]
+        ]
+      },
+      {
+        "pile": "Abstract duels",
+        "cubes": [
+          [
+            ["624", "Quoridor", 0.1, 0, 28, 6],
+            ["160477", "Onitama", 9.3, 6, 9.5, 27],
+            ["16992", "Tsuro", 28.1, 0, 5.3, 24]
+          ]
+        ]
+      },
+      {
+        "pile": "Story and campaign",
+        "cubes": [
+          [
+            [
+              "280748",
+              "Escape the Dark Sector: The Collector's Box",
+              1.4,
+              0,
+              11.7,
+              33.3
+            ],
+            ["174430", "Gloomhaven", 13.1, 0, 19.1, 29.2]
+          ],
+          [
+            [
+              "463126",
+              "Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion",
+              2.1,
+              0,
+              29.4,
+              8
+            ],
+            [
+              "463126",
+              "Arkham Horror: The Card Game – Children of Blood: Small Campaign Expansion",
+              2.4,
+              8,
+              16,
+              23
+            ],
+            ["463126", "Arkham Horror: The Card Game", 18.5, 8, 7.6, 25.4],
+            ["227456", "Escape the Dark Castle", 26, 8, 5, 25]
+          ]
+        ]
+      },
+      {
+        "pile": "Fight for the map",
+        "cubes": [
+          [
+            ["359871", "Arcs", 0, 0, 29, 7],
+            ["237182", "Root", 0, 7, 29, 22.5],
+            ["257283", "Tiny Epic Mechs", 29.1, 0, 4.4, 17.8]
+          ],
+          [
+            ["359871", "Arcs: The Blighted Reach Expansion", 0, 0, 12.5, 27.5],
+            ["237182", "Root: The Riverfolk Expansion", 12.5, 0, 5.1, 29],
+            ["237182", "Root: The Marauder Expansion", 17.6, 0, 5, 29],
+            ["237182", "Root: The Clockwork Expansion", 22.6, 0, 5.3, 29],
+            ["237182", "Root: The Underworld Expansion", 28, 0, 5.5, 29]
+          ]
+        ]
+      },
+      {
+        "pile": "Build an engine",
+        "cubes": [
+          [
+            ["367272", "Puerto Rico 1897", 1.8, 0, 22.6, 31.5],
+            ["316377", "7 Wonders (Second Edition)", 24.4, 0, 7.4, 29.7]
+          ],
+          [
+            ["167791", "Terraforming Mars", 1.9, 0, 29.7, 7.1],
+            ["266192", "Wingspan", 1.9, 7.1, 29.7, 7.1],
+            ["13", "Catan", 1.9, 14.2, 29.7, 7.1],
+            ["13", "Catan: 5-6 Player Expansion", 1.9, 21.3, 29.8, 4.3]
+          ]
+        ]
+      },
+      {
+        "pile": "Push your luck",
+        "cubes": [
+          [
+            ["336794", "Galaxy Trucker (Second Edition)", 26.9, 0, 6.5, 19],
+            ["372559", "Spots", 7.1, 0, 12.7, 5.1],
+            ["397931", "Deep Regrets", 0.1, 0, 7, 27],
+            ["244521", "Quacks", 19.8, 0, 7.1, 29.7],
+            ["397931", "Even Deeper Regrets", 7.1, 5.1, 11.5, 27.4],
+            ["169654", "Deep Sea Adventure", 26.9, 19, 6, 3.5],
+            ["463441", "Flip 7: With A Vengeance", 26.9, 22.5, 3.8, 10.5]
+          ]
+        ]
+      },
+      {
+        "pile": "Quick cards",
+        "cubes": [
+          [
+            ["298638", "Sheriff of Nottingham: 2nd Edition", 6.2, 0, 26, 8.5],
+            ["118", "Modern Art", 6.2, 8.5, 24.9, 5.1],
+            ["297985", "Battle Line: Medieval", 6.2, 13.6, 10, 6.4],
+            ["364073", "Splendor Duel", 1.2, 0, 5, 18],
+            [
+              "131835",
+              "Boss Monster: The Dungeon Building Card Game",
+              16.2,
+              13.6,
+              12.7,
+              3.8
+            ],
+            ["205398", "Citadels", 16.2, 17.4, 5, 14.8],
+            ["402283", "Courtisans", 21.3, 17.4, 4.5, 10.5],
+            ["399088", "UNO: Show 'Em No Mercy", 6.7, 20, 9.5, 11.8],
+            ["223770", "Startups", 25.7, 17.4, 3.4, 11]
+          ]
+        ]
+      },
+      {
+        "pile": "Move and place",
+        "cubes": [
+          [
+            ["350663", "Monopoly: Dungeons & Dragons", 1.7, 0, 6, 28],
+            ["266524", "Parks", 7.7, 0, 6, 21.5],
+            ["260927", "Mississippi Queen", 13.7, 0, 7.1, 29.7],
+            ["2425", "Battleship", 20.8, 0, 4.5, 23.5],
+            ["4390", "Carcassonne: Hunters and Gatherers", 25.3, 0, 6.5, 27.2]
+          ]
+        ]
+      }
     ],
     "occasion": [
-      [
-        0,
-        "280748",
-        "Escape the Dark Sector: The Collector's Box",
-        0.2,
-        0,
-        33.3,
-        11.7,
-        0
-      ],
-      [1, "167791", "Terraforming Mars", 0, 0, 29.7, 7.1, 0],
-      [1, "237182", "Root: The Clockwork Expansion", 0, 7.1, 29, 5.3, 0],
-      [1, "359871", "Arcs", 0, 12.4, 29, 7, 0],
-      [1, "463126", "Arkham Horror: The Card Game", 0, 19.4, 25.4, 7.6, 0],
-      [
-        2,
-        "463126",
-        "Arkham Horror: The Card Game – Children of Blood: Small Campaign Expansion",
-        6,
-        0,
-        16,
-        23,
-        0
-      ],
-      [2, "397931", "Even Deeper Regrets", 22, 0, 11.5, 7, 0],
-      [3, "237182", "Root: The Underworld Expansion", 0, 0, 29, 5.5, 0],
-      [3, "237182", "Root: The Riverfolk Expansion", 0, 5.5, 29, 5.1, 0],
-      [3, "4390", "Carcassonne: Hunters and Gatherers", 0, 10.6, 27.2, 6.5, 0],
-      [3, "402283", "Courtisans", 0, 17.1, 4.5, 10.5, 0],
-      [4, "181304", "Mysterium", 4.8, 0, 7.1, 29.7, 0],
-      [4, "316377", "7 Wonders (Second Edition)", 11.9, 0, 7.4, 29.7, 0],
-      [4, "266192", "Wingspan", 19.3, 0, 7.1, 29.7, 0],
-      [5, "13", "Catan", 0, 0, 7.1, 29.7, 0],
-      [5, "188530", "My Favourite Things", 11.4, 0, 10, 7, 0],
-      [6, "397931", "Deep Regrets", 6.5, 0, 27, 7, 0],
-      [6, "118", "Modern Art", 8.6, 7, 24.9, 5.1, 0],
-      [6, "283151", "Monikers: Classics", 8.2, 12.1, 6.3, 11.1, 0],
-      [7, "240980", "Blood on the Clocktower", 6.5, 0, 8.5, 30, 0],
-      [8, "174430", "Gloomhaven", 2, 0, 19.1, 29.2, 0],
-      [9, "262543", "Wavelength", 0, 0, 27, 7.6, 0],
-      [9, "298638", "Sheriff of Nottingham: 2nd Edition", 0, 7.6, 26, 8.5, 0],
-      [9, "254640", "Just One", 0, 16.1, 23, 5, 0],
-      [0, "237182", "Root", 4.5, 11.7, 29, 7, 0],
-      [0, "401880", "Werewolves Big Box", 10.8, 18.7, 18.5, 13, 0],
-      [0, "411567", "The Gang", 0.2, 11.7, 4.3, 18, 0],
-      [0, "324856", "The Crew: Mission Deep Sea", 29.3, 18.7, 4, 13, 0],
-      [0, "405538", "Rafter Five", 4.5, 18.7, 6.3, 10.9, 0],
-      [
-        0,
-        "429293",
-        "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
-        0,
-        0,
-        10.4,
-        21.9,
-        1
-      ],
-      [0, "291453", "SCOUT", 10.4, 0, 11.1, 6.6, 1],
-      [1, "237182", "Root: The Marauder Expansion", 2.9, 27, 22.5, 5, 0],
-      [1, "386989", "Focus", 25.4, 19.4, 4.1, 11.7, 0],
-      [1, "297985", "Battle Line: Medieval", 0, 0, 7.2, 10, 1],
-      [1, "311322", "Herd Mentality", 7.2, 0, 14, 17.8, 1],
-      [1, "399088", "UNO: Show 'Em No Mercy", 21.2, 0, 11.8, 9.5, 1],
-      [2, "367272", "Puerto Rico 1897", 0.4, 0, 5.6, 31.5, 0],
-      [
-        2,
-        "463126",
-        "Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion",
-        22,
-        7,
-        8,
-        25.3,
-        0
-      ],
-      [2, "349812", "Ransom Notes", 6.8, 23, 15.2, 8.9, 0],
-      [2, "372559", "Spots", 0, 0, 12.7, 17.8, 1],
-      [2, "463441", "Flip 7: With A Vengeance", 12.7, 0, 10.5, 15, 1],
-      [3, "373106", "Sky Team", 4.5, 17.1, 18.5, 5, 0],
-      [3, "364073", "Splendor Duel", 4.5, 22.1, 18, 5, 0],
-      [3, "160477", "Onitama", 0, 0, 9.5, 27, 1],
-      [4, "260927", "Mississippi Queen", 26.4, 0, 7.1, 29.7, 0],
-      [4, "2425", "Battleship", 0.3, 0, 4.5, 23.5, 0],
-      [4, "266524", "Parks", 0, 0, 21.5, 21.5, 1],
-      [5, "16992", "Tsuro", 26.4, 0, 5.3, 24, 0],
-      [5, "413246", "Bomb Busters", 21.4, 0, 5, 27, 0],
-      [5, "13", "Catan: 5-6 Player Expansion", 7.1, 0, 4.3, 29.8, 0],
-      [5, "406322", "Saboteur: 20th Anniversary Edition", 15.2, 7, 5.4, 16, 0],
-      [
-        5,
-        "131835",
-        "Boss Monster: The Dungeon Building Card Game",
-        11.4,
-        7,
-        3.8,
-        21.3,
-        0
-      ],
-      [5, "223770", "Startups", 0, 29.7, 6.3, 3.4, 0],
-      [6, "624", "Quoridor", 0.5, 0, 6, 28, 0],
-      [6, "367396", "Avalon: Big Box", 20.9, 12.1, 4.5, 20, 0],
-      [6, "2452", "Jenga", 25.4, 12.1, 8.1, 8.1, 0],
-      [6, "312786", "Poetry for Neanderthals", 25.4, 20.2, 8, 13, 0],
-      [
-        6,
-        "312786",
-        "Poetry for Neanderthals: More Cards Box 1",
-        14.5,
-        12.1,
-        6.3,
-        17.5,
-        0
-      ],
-      [7, "350663", "Monopoly: Dungeons & Dragons", 22.1, 0, 6, 28, 0],
-      [7, "244521", "Quacks", 15, 0, 7.1, 29.7, 0],
-      [7, "227456", "Escape the Dark Castle", 28.1, 0, 5, 26, 0],
-      [7, "336794", "Galaxy Trucker (Second Edition)", 0, 0, 6.5, 27.5, 0],
-      [7, "169654", "Deep Sea Adventure", 0.5, 27.5, 6, 3.5, 0],
-      [8, "359871", "Arcs: The Blighted Reach Expansion", 21, 0, 12.5, 27.5, 0],
-      [8, "257283", "Tiny Epic Mechs", 21, 27.5, 12.1, 4.4, 0],
-      [9, "188834", "Secret Hitler", 27, 0, 5.4, 15.2, 0],
-      [9, "205398", "Citadels", 0, 21.1, 22.8, 5, 0],
-      [9, "225694", "Decrypto", 0, 26.1, 23, 5, 0]
+      {
+        "pile": "Just the two of us",
+        "cubes": [
+          [
+            ["373106", "Sky Team", 0, 0, 5, 25.5],
+            ["160477", "Onitama", 5, 0, 9.5, 9.5],
+            ["297985", "Battle Line: Medieval", 14.5, 0, 7.2, 10],
+            ["386989", "Focus", 21.7, 0, 11.7, 11.7],
+            ["2425", "Battleship", 5, 9.5, 4.5, 23.5],
+            ["364073", "Splendor Duel", 9.5, 9.5, 5, 18]
+          ]
+        ]
+      },
+      {
+        "pile": "The whole evening",
+        "cubes": [
+          [
+            ["13", "Catan", 0.4, 0, 7.1, 29.7],
+            ["397931", "Even Deeper Regrets", 7.5, 0, 7, 11.5],
+            [
+              "463126",
+              "Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion",
+              14.5,
+              0,
+              8,
+              29.4
+            ],
+            ["237182", "Root: The Underworld Expansion", 22.5, 0, 5.5, 29],
+            ["237182", "Root: The Riverfolk Expansion", 28, 0, 5.1, 29]
+          ],
+          [
+            ["359871", "Arcs", 4.4, 0, 29, 7],
+            [
+              "463126",
+              "Arkham Horror: The Card Game – Children of Blood: Small Campaign Expansion",
+              4.4,
+              7,
+              9.4,
+              23
+            ],
+            ["237182", "Root", 13.8, 7, 7, 22.5],
+            ["397931", "Deep Regrets", 26.1, 7, 7, 19],
+            ["13", "Catan: 5-6 Player Expansion", 0.1, 0, 4.3, 29.8],
+            ["237182", "Root: The Clockwork Expansion", 20.8, 7, 5.3, 22.5]
+          ],
+          [
+            ["240980", "Blood on the Clocktower", 0.2, 0, 8.5, 30],
+            ["167791", "Terraforming Mars", 8.7, 0, 7.1, 29.7],
+            [
+              "359871",
+              "Arcs: The Blighted Reach Expansion",
+              15.8,
+              0,
+              12.5,
+              27.5
+            ],
+            ["237182", "Root: The Marauder Expansion", 28.3, 0, 5, 29]
+          ],
+          [
+            ["174430", "Gloomhaven", 0.6, 0, 19.1, 29.2],
+            ["463126", "Arkham Horror: The Card Game", 19.7, 0, 7.6, 29.2],
+            ["367272", "Puerto Rico 1897", 27.3, 0, 5.6, 31.5]
+          ]
+        ]
+      },
+      {
+        "pile": "A room full of people",
+        "cubes": [
+          [
+            ["262543", "Wavelength", 6, 0, 27, 7.6],
+            ["225694", "Decrypto", 9.8, 7.6, 23, 5],
+            ["312786", "Poetry for Neanderthals", 19.7, 12.6, 13, 8],
+            ["188834", "Secret Hitler", 0.5, 0, 5.4, 15.2],
+            [
+              "406322",
+              "Saboteur: 20th Anniversary Edition",
+              9.8,
+              12.6,
+              5.4,
+              16
+            ],
+            ["367396", "Avalon: Big Box", 15.2, 12.6, 4.5, 20],
+            ["401880", "Werewolves Big Box", 19.7, 20.6, 13, 6.5],
+            ["283151", "Monikers: Classics", 19.7, 27.1, 11.1, 6.3],
+            ["463441", "Flip 7: With A Vengeance", 6, 7.6, 3.8, 15]
+          ],
+          [
+            ["298638", "Sheriff of Nottingham: 2nd Edition", 0.1, 0, 26, 8.5],
+            ["349812", "Ransom Notes", 13.4, 8.5, 12.7, 15.2],
+            [
+              "312786",
+              "Poetry for Neanderthals: More Cards Box 1",
+              26.1,
+              0,
+              7.4,
+              6.3
+            ],
+            ["311322", "Herd Mentality", 26.1, 6.3, 5.1, 17.8],
+            ["254640", "Just One", 8.4, 8.5, 5, 23],
+            ["2452", "Jenga", 0.2, 8.5, 8.1, 8.1],
+            ["188530", "My Favourite Things", 1.4, 16.6, 7, 15],
+            ["399088", "UNO: Show 'Em No Mercy", 13.4, 23.7, 11.8, 3.8]
+          ]
+        ]
+      },
+      {
+        "pile": "Warm-up or last game",
+        "cubes": [
+          [
+            ["624", "Quoridor", 0.3, 0, 28, 28],
+            ["169654", "Deep Sea Adventure", 3.2, 28, 11, 3.5],
+            ["413246", "Bomb Busters", 28.2, 0, 5, 27],
+            ["223770", "Startups", 14.2, 28, 11, 3.4]
+          ],
+          [
+            ["16992", "Tsuro", 9.4, 0, 24, 5.3],
+            [
+              "429293",
+              "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
+              9.4,
+              5.3,
+              21.9,
+              4
+            ],
+            [
+              "131835",
+              "Boss Monster: The Dungeon Building Card Game",
+              9.4,
+              9.3,
+              21.3,
+              3.8
+            ],
+            ["402283", "Courtisans", 9.4, 13.1, 19.5, 4.5],
+            ["324856", "The Crew: Mission Deep Sea", 10.2, 17.6, 18, 4],
+            ["291453", "SCOUT", 10.5, 21.6, 11.1, 6.6],
+            ["372559", "Spots", 0.1, 0, 5.1, 17.8],
+            ["411567", "The Gang", 5.1, 0, 4.3, 18],
+            ["405538", "Rafter Five", 21.6, 21.6, 6.3, 10.9]
+          ]
+        ]
+      },
+      {
+        "pile": "Normal game night",
+        "cubes": [
+          [
+            ["4390", "Carcassonne: Hunters and Gatherers", 0, 0, 6.5, 18.9],
+            ["316377", "7 Wonders (Second Edition)", 6.5, 0, 7.4, 29.7],
+            ["181304", "Mysterium", 13.9, 0, 7.1, 29.7],
+            ["266524", "Parks", 21, 0, 6, 21.5],
+            ["336794", "Galaxy Trucker (Second Edition)", 27, 0, 6.5, 27.5]
+          ],
+          [
+            ["266192", "Wingspan", 1.9, 0, 29.7, 7.1],
+            ["260927", "Mississippi Queen", 1.9, 7.1, 29.7, 7.1],
+            ["244521", "Quacks", 1.9, 14.2, 29.7, 7.1],
+            ["257283", "Tiny Epic Mechs", 7.8, 21.3, 17.8, 12.1]
+          ],
+          [
+            [
+              "280748",
+              "Escape the Dark Sector: The Collector's Box",
+              0.4,
+              0,
+              11.7,
+              33.3
+            ],
+            ["350663", "Monopoly: Dungeons & Dragons", 12.1, 0, 6, 28],
+            ["227456", "Escape the Dark Castle", 18.1, 0, 5, 26],
+            ["205398", "Citadels", 23.1, 0, 5, 22.8],
+            ["118", "Modern Art", 28.1, 0, 5.1, 24.9]
+          ]
+        ]
+      }
     ],
     "players": [
-      [0, "118", "Modern Art", 22.8, 0, 5.1, 24.9, 0],
-      [0, "401880", "Werewolves Big Box", 0.3, 0, 6.5, 18.5, 0],
-      [1, "316377", "7 Wonders (Second Edition)", 0, 0, 29.7, 7.4, 0],
-      [1, "260927", "Mississippi Queen", 0, 7.4, 29.7, 7.1, 0],
-      [2, "336794", "Galaxy Trucker (Second Edition)", 2.4, 0, 6.5, 27.5, 0],
-      [2, "397931", "Even Deeper Regrets", 14.9, 0, 11.5, 7, 0],
-      [3, "13", "Catan", 0, 0, 7.1, 29.7, 0],
-      [3, "405538", "Rafter Five", 0.8, 29.7, 6.3, 3.3, 0],
-      [
-        3,
-        "359871",
-        "Arcs: The Blighted Reach Expansion",
-        7.1,
-        0,
-        12.5,
-        27.5,
-        0
-      ],
-      [3, "413246", "Bomb Busters", 19.6, 0, 5, 27, 0],
-      [3, "223770", "Startups", 24.6, 0, 3.4, 11, 0],
-      [4, "463126", "Arkham Horror: The Card Game", 8.1, 0, 25.4, 7.6, 0],
-      [5, "237182", "Root", 0, 0, 29, 7, 0],
-      [5, "237182", "Root: The Clockwork Expansion", 0, 7, 29, 5.3, 0],
-      [5, "237182", "Root: The Marauder Expansion", 0, 12.3, 29, 5, 0],
-      [5, "237182", "Root: The Underworld Expansion", 0, 17.3, 29, 5.5, 0],
-      [
-        6,
-        "280748",
-        "Escape the Dark Sector: The Collector's Box",
-        21.8,
-        0,
-        11.7,
-        33.3,
-        0
-      ],
-      [6, "397931", "Deep Regrets", 14.8, 0, 7, 27, 0],
-      [7, "16992", "Tsuro", 0, 0, 24, 5.3, 0],
-      [7, "298638", "Sheriff of Nottingham: 2nd Edition", 0.4, 5.3, 8.5, 26, 0],
-      [7, "311322", "Herd Mentality", 13.9, 5.3, 5.1, 17.8, 0],
-      [8, "240980", "Blood on the Clocktower", 25, 0, 8.5, 30, 0],
-      [9, "174430", "Gloomhaven", 0, 0, 29.2, 19.1, 0],
-      [0, "254640", "Just One", 6.8, 0, 16, 23, 0],
-      [0, "367272", "Puerto Rico 1897", 27.9, 0, 5.6, 31.5, 0],
-      [0, "349812", "Ransom Notes", 0, 0, 15.2, 12.7, 1],
-      [0, "406322", "Saboteur: 20th Anniversary Edition", 15.2, 0, 11.9, 16, 1],
-      [0, "463441", "Flip 7: With A Vengeance", 0, 12.7, 15, 3.8, 1],
-      [0, "225694", "Decrypto", 27.2, 0, 5, 23, 1],
-      [1, "181304", "Mysterium", 0, 14.5, 29.7, 7.1, 0],
-      [1, "266192", "Wingspan", 0, 21.6, 29.7, 7.1, 0],
-      [1, "169654", "Deep Sea Adventure", 18, 28.7, 11, 3.5, 0],
-      [1, "411567", "The Gang", 0, 28.7, 18, 4.3, 0],
-      [1, "291453", "SCOUT", 29.7, 0, 3.7, 11.1, 0],
-      [1, "160477", "Onitama", 0, 0, 9.5, 27, 1],
-      [1, "4390", "Carcassonne: Hunters and Gatherers", 9.5, 0, 18.9, 27.2, 1],
-      [2, "624", "Quoridor", 8.9, 0, 6, 28, 0],
-      [2, "244521", "Quacks", 26.4, 0, 7.1, 29.7, 0],
-      [2, "359871", "Arcs", 19.4, 7, 7, 22.5, 0],
-      [2, "167791", "Terraforming Mars", 0, 0, 29.7, 29.7, 1],
-      [3, "13", "Catan: 5-6 Player Expansion", 28, 0, 4.3, 29.8, 0],
-      [3, "372559", "Spots", 7.1, 27.5, 12.7, 5.1, 0],
-      [
-        4,
-        "463126",
-        "Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion",
-        0.1,
-        0,
-        8,
-        29.4,
-        0
-      ],
-      [
-        4,
-        "463126",
-        "Arkham Horror: The Card Game – Children of Blood: Small Campaign Expansion",
-        15.9,
-        7.6,
-        16,
-        23,
-        0
-      ],
-      [
-        4,
-        "429293",
-        "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
-        11.9,
-        7.6,
-        4,
-        21.9,
-        0
-      ],
-      [
-        4,
-        "131835",
-        "Boss Monster: The Dungeon Building Card Game",
-        8.1,
-        7.6,
-        3.8,
-        21.3,
-        0
-      ],
-      [5, "237182", "Root: The Riverfolk Expansion", 0, 22.8, 29, 5.1, 0],
-      [5, "227456", "Escape the Dark Castle", 0, 27.9, 26, 5, 0],
-      [5, "257283", "Tiny Epic Mechs", 29, 0, 4.4, 17.8, 0],
-      [5, "367396", "Avalon: Big Box", 0, 0, 20, 20, 1],
-      [
-        5,
-        "312786",
-        "Poetry for Neanderthals: More Cards Box 1",
-        20,
-        0,
-        7.4,
-        17.5,
-        1
-      ],
-      [5, "386989", "Focus", 27.4, 0, 4.1, 11.7, 1],
-      [6, "373106", "Sky Team", 9.8, 0, 5, 25.5, 0],
-      [6, "266524", "Parks", 3.8, 0, 6, 21.5, 0],
-      [6, "402283", "Courtisans", 0, 0, 10.5, 19.5, 1],
-      [6, "2425", "Battleship", 10.5, 0, 16, 23.5, 1],
-      [7, "262543", "Wavelength", 24, 0, 7.6, 27, 0],
-      [7, "205398", "Citadels", 8.9, 5.3, 5, 22.8, 0],
-      [7, "364073", "Splendor Duel", 19, 5.3, 5, 18, 0],
-      [7, "312786", "Poetry for Neanderthals", 0, 0, 13, 20.2, 1],
-      [8, "2452", "Jenga", 1.6, 0, 8.1, 27.9, 0],
-      [8, "188834", "Secret Hitler", 9.8, 0, 15.2, 5.4, 0],
-      [8, "188530", "My Favourite Things", 10, 5.4, 15, 10, 0],
-      [8, "399088", "UNO: Show 'Em No Mercy", 13.2, 15.4, 11.8, 3.8, 0],
-      [8, "283151", "Monikers: Classics", 13.9, 19.2, 11.1, 10.1, 0],
-      [9, "350663", "Monopoly: Dungeons & Dragons", 0, 19.1, 28, 6, 0],
-      [9, "324856", "The Crew: Mission Deep Sea", 10, 25, 18, 4, 0],
-      [9, "297985", "Battle Line: Medieval", 0, 25, 10, 7.2, 0]
+      {
+        "pile": "Two only",
+        "cubes": [
+          [
+            ["373106", "Sky Team", 0, 0, 5, 25.5],
+            ["160477", "Onitama", 5, 0, 9.5, 9.5],
+            ["297985", "Battle Line: Medieval", 14.5, 0, 7.2, 10],
+            ["386989", "Focus", 21.7, 0, 11.7, 11.7],
+            ["2425", "Battleship", 5, 9.5, 4.5, 23.5],
+            ["364073", "Splendor Duel", 9.5, 9.5, 5, 18]
+          ]
+        ]
+      },
+      {
+        "pile": "Up to 4",
+        "cubes": [
+          [
+            [
+              "280748",
+              "Escape the Dark Sector: The Collector's Box",
+              0.1,
+              0,
+              33.3,
+              11.7
+            ],
+            ["237182", "Root: The Riverfolk Expansion", 0.3, 11.7, 29, 5.1],
+            ["237182", "Root: The Marauder Expansion", 0.3, 16.8, 29, 5],
+            ["237182", "Root: The Underworld Expansion", 0.3, 21.8, 29, 5.5],
+            ["237182", "Root: The Clockwork Expansion", 0.3, 27.3, 29, 5.3],
+            [
+              "131835",
+              "Boss Monster: The Dungeon Building Card Game",
+              29.3,
+              11.7,
+              3.8,
+              21.3
+            ]
+          ],
+          [
+            ["359871", "Arcs: The Blighted Reach Expansion", 0, 0, 12.5, 27.5],
+            ["13", "Catan: 5-6 Player Expansion", 18.5, 0, 14.9, 4.3],
+            ["624", "Quoridor", 12.5, 0, 6, 28],
+            ["463126", "Arkham Horror: The Card Game", 18.5, 4.3, 7.6, 25.4],
+            ["257283", "Tiny Epic Mechs", 26.1, 4.3, 4.4, 17.8]
+          ],
+          [
+            [
+              "463126",
+              "Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion",
+              2.1,
+              7,
+              29.4,
+              8
+            ],
+            ["359871", "Arcs", 2.2, 0, 29, 7],
+            [
+              "463126",
+              "Arkham Horror: The Card Game – Children of Blood: Small Campaign Expansion",
+              2.7,
+              15,
+              23,
+              16
+            ],
+            ["372559", "Spots", 25.7, 15, 5.1, 17.8]
+          ],
+          [
+            [
+              "429293",
+              "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
+              0.2,
+              0,
+              4,
+              21.9
+            ],
+            ["174430", "Gloomhaven", 4.1, 0, 29.2, 19.1],
+            ["237182", "Root", 4.1, 19.1, 29, 7],
+            ["227456", "Escape the Dark Castle", 5.6, 26.1, 26, 5]
+          ],
+          [
+            ["336794", "Galaxy Trucker (Second Edition)", 0.1, 0, 19, 27.5],
+            ["13", "Catan", 19.1, 0, 7.1, 29.7],
+            ["244521", "Quacks", 26.2, 0, 7.1, 29.7]
+          ]
+        ]
+      },
+      {
+        "pile": "Up to 6",
+        "cubes": [
+          [
+            ["350663", "Monopoly: Dungeons & Dragons", 0, 0, 6, 28],
+            ["402283", "Courtisans", 6, 0, 4.5, 19.5],
+            ["413246", "Bomb Busters", 10.5, 0, 5, 27],
+            ["118", "Modern Art", 15.5, 0, 5.1, 24.9],
+            ["349812", "Ransom Notes", 20.6, 0, 12.7, 15.2],
+            ["399088", "UNO: Show 'Em No Mercy", 20.6, 15.2, 11.8, 3.8],
+            ["169654", "Deep Sea Adventure", 20.6, 19.1, 11, 6],
+            ["405538", "Rafter Five", 0, 28, 6.3, 3.3]
+          ],
+          [
+            ["167791", "Terraforming Mars", 1.9, 0, 29.7, 7.1],
+            ["266192", "Wingspan", 1.9, 7.1, 29.7, 7.1],
+            ["260927", "Mississippi Queen", 1.9, 14.2, 29.7, 7.1],
+            ["411567", "The Gang", 13.5, 21.3, 18, 4.3],
+            ["397931", "Even Deeper Regrets", 2, 21.3, 11.5, 7],
+            ["188530", "My Favourite Things", 13.5, 25.6, 15, 7],
+            ["291453", "SCOUT", 2.4, 28.3, 11.1, 3.7]
+          ],
+          [
+            ["4390", "Carcassonne: Hunters and Gatherers", 5.9, 0, 27.2, 6.5],
+            ["397931", "Deep Regrets", 5.9, 6.5, 27, 7],
+            [
+              "298638",
+              "Sheriff of Nottingham: 2nd Edition",
+              5.9,
+              13.5,
+              26,
+              8.5
+            ],
+            ["266524", "Parks", 5.9, 22, 21.5, 6],
+            ["324856", "The Crew: Mission Deep Sea", 5.9, 28, 18, 4],
+            ["367272", "Puerto Rico 1897", 0.4, 0, 5.6, 31.5]
+          ]
+        ]
+      },
+      {
+        "pile": "7 or more",
+        "cubes": [
+          [
+            ["240980", "Blood on the Clocktower", 1.8, 0, 30, 8.5],
+            ["181304", "Mysterium", 1.9, 8.5, 29.7, 7.1],
+            ["283151", "Monikers: Classics", 1.9, 15.6, 11.1, 10.1],
+            ["2452", "Jenga", 13, 15.6, 8.1, 8.1],
+            ["188834", "Secret Hitler", 21.1, 15.6, 5.4, 15.2],
+            ["311322", "Herd Mentality", 26.5, 15.6, 5.1, 17.8],
+            ["223770", "Startups", 1.9, 25.7, 11, 3.4]
+          ],
+          [
+            ["16992", "Tsuro", 8.5, 0, 24, 5.3],
+            ["225694", "Decrypto", 8.5, 5.3, 23, 5],
+            ["254640", "Just One", 8.5, 10.3, 23, 5],
+            ["205398", "Citadels", 8.5, 15.3, 22.8, 5],
+            ["463441", "Flip 7: With A Vengeance", 8.5, 20.3, 3.8, 10.5],
+            ["262543", "Wavelength", 1, 0, 7.6, 27],
+            ["401880", "Werewolves Big Box", 12.4, 20.3, 18.5, 13]
+          ],
+          [
+            ["316377", "7 Wonders (Second Edition)", 1.9, 0, 29.7, 7.4],
+            ["312786", "Poetry for Neanderthals", 11.6, 7.4, 20.2, 8],
+            [
+              "312786",
+              "Poetry for Neanderthals: More Cards Box 1",
+              11.6,
+              15.4,
+              17.5,
+              7.4
+            ],
+            ["367396", "Avalon: Big Box", 1.7, 7.4, 4.5, 20],
+            ["406322", "Saboteur: 20th Anniversary Edition", 6.2, 7.4, 5.4, 16]
+          ]
+        ]
+      }
     ],
     "size": [
-      [
-        0,
-        "280748",
-        "Escape the Dark Sector: The Collector's Box",
-        21.8,
-        0,
-        11.7,
-        33.3,
-        0
-      ],
-      [0, "283151", "Monikers: Classics", 7.4, 0, 10.1, 6.3, 0],
-      [1, "240980", "Blood on the Clocktower", 0, 0, 30, 8.5, 0],
-      [1, "167791", "Terraforming Mars", 0.3, 8.5, 29.7, 7.1, 0],
-      [2, "16992", "Tsuro", 9.5, 0, 24, 5.3, 0],
-      [
-        2,
-        "312786",
-        "Poetry for Neanderthals: More Cards Box 1",
-        11,
-        5.3,
-        17.5,
-        6.3,
-        0
-      ],
-      [2, "297985", "Battle Line: Medieval", 13, 11.7, 7.2, 10, 0],
-      [3, "237182", "Root", 0, 0, 29, 7, 0],
-      [3, "359871", "Arcs", 0, 17.8, 29, 7, 0],
-      [3, "237182", "Root: The Clockwork Expansion", 0, 7, 29, 5.3, 0],
-      [3, "237182", "Root: The Underworld Expansion", 0, 12.3, 29, 5.5, 0],
-      [4, "316377", "7 Wonders (Second Edition)", 3.8, 0, 29.7, 29.7, 0],
-      [5, "260927", "Mississippi Queen", 0, 0, 29.7, 7.1, 0],
-      [
-        5,
-        "463126",
-        "Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion",
-        0,
-        7.1,
-        29.4,
-        8,
-        0
-      ],
-      [5, "463126", "Arkham Horror: The Card Game", 0, 15.1, 29.2, 7.6, 0],
-      [5, "2425", "Battleship", 0, 22.7, 23.5, 4.5, 0],
-      [6, "359871", "Arcs: The Blighted Reach Expansion", 6, 0, 27.5, 12.5, 0],
-      [6, "225694", "Decrypto", 6, 12.5, 23, 5, 0],
-      [6, "364073", "Splendor Duel", 6, 17.5, 18, 5, 0],
-      [7, "266192", "Wingspan", 0, 0, 29.7, 7.1, 0],
-      [8, "262543", "Wavelength", 6.5, 0, 27, 7.6, 0],
-      [8, "298638", "Sheriff of Nottingham: 2nd Edition", 7.5, 7.6, 26, 8.5, 0],
-      [8, "227456", "Escape the Dark Castle", 7.5, 16.1, 26, 5, 0],
-      [8, "399088", "UNO: Show 'Em No Mercy", 21.7, 21.1, 11.8, 9.5, 0],
-      [9, "174430", "Gloomhaven", 0, 0, 19.1, 29.2, 0],
-      [9, "311322", "Herd Mentality", 24.1, 0, 5.1, 17.8, 0],
-      [9, "291453", "SCOUT", 29.2, 0, 3.7, 11.1, 0],
-      [0, "13", "Catan: 5-6 Player Expansion", 17.5, 0, 4.3, 29.8, 0],
-      [0, "254640", "Just One", 2.4, 0, 5, 23, 0],
-      [1, "367272", "Puerto Rico 1897", 5.7, 15.6, 22.6, 5.6, 0],
-      [2, "244521", "Quacks", 2.4, 0, 7.1, 29.7, 0],
-      [1, "237182", "Root: The Marauder Expansion", 5.7, 21.2, 22.5, 5, 0],
-      [
-        0,
-        "429293",
-        "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
-        13.5,
-        6.3,
-        4,
-        21.9,
-        0
-      ],
-      [1, "188834", "Secret Hitler", 5.7, 26.2, 15.2, 5.4, 0],
-      [0, "169654", "Deep Sea Adventure", 7.5, 6.3, 6, 11, 0],
-      [
-        1,
-        "406322",
-        "Saboteur: 20th Anniversary Edition",
-        0.3,
-        15.6,
-        5.4,
-        16,
-        0
-      ],
-      [2, "373106", "Sky Team", 28.5, 5.3, 5, 25.5, 0],
-      [3, "257283", "Tiny Epic Mechs", 8.1, 24.8, 17.8, 4.4, 0],
-      [7, "624", "Quoridor", 0, 7.1, 28, 6, 0],
-      [
-        3,
-        "131835",
-        "Boss Monster: The Dungeon Building Card Game",
-        29,
-        0,
-        3.8,
-        21.3,
-        0
-      ],
-      [5, "372559", "Spots", 0, 27.2, 17.8, 5.1, 0],
-      [6, "413246", "Bomb Busters", 1, 0, 5, 27, 0],
-      [4, "160477", "Onitama", 0, 0, 9.5, 27, 1],
-      [8, "350663", "Monopoly: Dungeons & Dragons", 0.5, 0, 6, 28, 0],
-      [6, "367396", "Avalon: Big Box", 29, 12.5, 4.5, 20, 0],
-      [4, "181304", "Mysterium", 9.5, 0, 7.1, 29.7, 1],
-      [3, "2452", "Jenga", 0, 24.8, 8.1, 8.1, 0],
-      [2, "402283", "Courtisans", 24, 11.7, 4.5, 19.5, 0],
-      [6, "411567", "The Gang", 6, 22.5, 18, 4.3, 0],
-      [2, "463441", "Flip 7: With A Vengeance", 20.2, 11.7, 3.8, 15, 0],
-      [
-        5,
-        "463126",
-        "Arkham Horror: The Card Game – Children of Blood: Small Campaign Expansion",
-        0,
-        0,
-        16,
-        23,
-        1
-      ],
-      [7, "266524", "Parks", 0, 13.1, 21.5, 6, 0],
-      [7, "4390", "Carcassonne: Hunters and Gatherers", 0, 19.1, 18.9, 6.5, 0],
-      [1, "223770", "Startups", 30, 0, 3.4, 11, 0],
-      [8, "349812", "Ransom Notes", 9, 21.1, 12.7, 8.9, 0],
-      [4, "13", "Catan", 16.6, 0, 7.1, 29.7, 1],
-      [6, "324856", "The Crew: Mission Deep Sea", 6, 26.8, 18, 4, 0],
-      [7, "397931", "Deep Regrets", 0, 25.6, 19, 7, 0],
-      [7, "397931", "Even Deeper Regrets", 0, 0, 11.5, 27.4, 1],
-      [7, "336794", "Galaxy Trucker (Second Edition)", 11.5, 0, 19, 27.5, 1],
-      [4, "401880", "Werewolves Big Box", 23.7, 0, 6.5, 18.5, 1],
-      [1, "405538", "Rafter Five", 20.9, 26.2, 6.3, 3.3, 0],
-      [6, "205398", "Citadels", 24, 17.5, 5, 14.8, 0],
-      [9, "118", "Modern Art", 19.1, 0, 5.1, 24.9, 0],
-      [3, "237182", "Root: The Riverfolk Expansion", 0, 0, 29, 22.5, 1],
-      [2, "312786", "Poetry for Neanderthals", 0, 0, 13, 20.2, 1],
-      [9, "386989", "Focus", 0, 29.2, 11.7, 4.1, 0],
-      [2, "188530", "My Favourite Things", 13, 0, 15, 10, 1]
+      {
+        "pile": "Heavy",
+        "cubes": [
+          [
+            [
+              "359871",
+              "Arcs: The Blighted Reach Expansion",
+              5.8,
+              0,
+              27.5,
+              12.5
+            ],
+            ["463126", "Arkham Horror: The Card Game", 5.8, 12.5, 25.4, 7.6],
+            ["367272", "Puerto Rico 1897", 0.2, 0, 5.6, 31.5],
+            [
+              "463126",
+              "Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion",
+              5.8,
+              20.1,
+              25.3,
+              8
+            ],
+            ["237182", "Root: The Marauder Expansion", 5.8, 28.1, 22.5, 5]
+          ],
+          [
+            ["174430", "Gloomhaven", 2.1, 0, 29.2, 19.1],
+            ["359871", "Arcs", 2.2, 19.1, 29, 7],
+            ["237182", "Root", 2.2, 26.1, 29, 7]
+          ],
+          [
+            [
+              "463126",
+              "Arkham Horror: The Card Game – Children of Blood: Small Campaign Expansion",
+              0.9,
+              0,
+              16,
+              9.4
+            ],
+            ["237182", "Root: The Clockwork Expansion", 1, 9.4, 5.3, 22.5],
+            ["237182", "Root: The Underworld Expansion", 6.3, 9.4, 5.5, 22.5],
+            ["240980", "Blood on the Clocktower", 16.9, 0, 8.5, 30],
+            ["167791", "Terraforming Mars", 25.4, 0, 7.1, 29.7],
+            ["237182", "Root: The Riverfolk Expansion", 11.8, 9.4, 5.1, 22.5]
+          ]
+        ]
+      },
+      {
+        "pile": "Medium",
+        "cubes": [
+          [
+            [
+              "280748",
+              "Escape the Dark Sector: The Collector's Box",
+              1.6,
+              0,
+              11.7,
+              33.3
+            ],
+            ["397931", "Even Deeper Regrets", 20.4, 0, 11.5, 7],
+            ["244521", "Quacks", 13.3, 0, 7.1, 29.7],
+            ["13", "Catan: 5-6 Player Expansion", 20.4, 7, 4.3, 14.9],
+            ["397931", "Deep Regrets", 24.7, 7, 7, 19]
+          ],
+          [
+            ["316377", "7 Wonders (Second Edition)", 1.9, 0, 29.7, 7.4],
+            ["13", "Catan", 1.9, 7.4, 29.7, 7.1],
+            ["266192", "Wingspan", 1.9, 14.5, 29.7, 7.1],
+            ["260927", "Mississippi Queen", 1.9, 21.6, 29.7, 7.1],
+            ["257283", "Tiny Epic Mechs", 7.8, 28.7, 17.8, 4.4]
+          ],
+          [
+            ["350663", "Monopoly: Dungeons & Dragons", 5.3, 0, 28, 6],
+            ["336794", "Galaxy Trucker (Second Edition)", 5.3, 6, 27.5, 6.5],
+            ["118", "Modern Art", 5.3, 12.5, 24.9, 5.1],
+            ["225694", "Decrypto", 5.3, 17.6, 23, 5],
+            ["266524", "Parks", 6, 22.6, 21.5, 6],
+            ["205398", "Citadels", 0.3, 0, 5, 22.8]
+          ]
+        ]
+      },
+      {
+        "pile": "Light",
+        "cubes": [
+          [
+            ["324856", "The Crew: Mission Deep Sea", 1.3, 0, 4, 13],
+            ["262543", "Wavelength", 5.2, 0, 27, 7.6],
+            ["188834", "Secret Hitler", 5.2, 7.6, 15.2, 5.4],
+            ["373106", "Sky Team", 20.5, 7.6, 5, 25.5],
+            ["4390", "Carcassonne: Hunters and Gatherers", 1.3, 13, 18.9, 6.5],
+            ["283151", "Monikers: Classics", 1.9, 19.5, 11.1, 10.1],
+            ["367396", "Avalon: Big Box", 25.5, 7.6, 4.5, 20],
+            ["401880", "Werewolves Big Box", 13, 19.5, 6.5, 13],
+            ["223770", "Startups", 2, 29.6, 11, 3.4]
+          ],
+          [
+            ["298638", "Sheriff of Nottingham: 2nd Edition", 7.3, 0, 26, 8.5],
+            ["227456", "Escape the Dark Castle", 7.3, 8.5, 26, 5],
+            [
+              "429293",
+              "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
+              21.5,
+              13.5,
+              10.4,
+              4
+            ],
+            ["297985", "Battle Line: Medieval", 21.5, 17.5, 10, 6.4],
+            ["181304", "Mysterium", 0.2, 0, 7.1, 29.7],
+            ["254640", "Just One", 7.3, 13.5, 5, 16],
+            [
+              "406322",
+              "Saboteur: 20th Anniversary Edition",
+              12.3,
+              13.5,
+              5.4,
+              16
+            ],
+            [
+              "131835",
+              "Boss Monster: The Dungeon Building Card Game",
+              17.7,
+              13.5,
+              3.8,
+              12.7
+            ]
+          ],
+          [
+            ["624", "Quoridor", 5.3, 0, 28, 6],
+            ["411567", "The Gang", 14.8, 6, 18, 4.3],
+            ["364073", "Splendor Duel", 14.8, 10.3, 18, 5],
+            ["413246", "Bomb Busters", 0.3, 0, 5, 27],
+            ["160477", "Onitama", 5.3, 6, 9.5, 27],
+            ["349812", "Ransom Notes", 14.8, 15.3, 15.2, 12.7]
+          ]
+        ]
+      },
+      {
+        "pile": "Quick and simple",
+        "cubes": [
+          [
+            ["16992", "Tsuro", 0.7, 0, 24, 5.3],
+            ["312786", "Poetry for Neanderthals", 0.7, 5.3, 20.2, 8],
+            ["402283", "Courtisans", 1.4, 13.3, 19.5, 4.5],
+            ["311322", "Herd Mentality", 3.1, 17.8, 17.8, 5.1],
+            ["372559", "Spots", 3.1, 22.9, 17.8, 5.1],
+            ["405538", "Rafter Five", 3.3, 28, 6.3, 3.3],
+            ["2452", "Jenga", 24.7, 0, 8.1, 27.9],
+            ["463441", "Flip 7: With A Vengeance", 20.9, 5.3, 3.8, 15],
+            ["169654", "Deep Sea Adventure", 9.7, 28, 11, 3.5]
+          ],
+          [
+            ["188530", "My Favourite Things", 0.5, 0, 15, 10],
+            ["399088", "UNO: Show 'Em No Mercy", 0.5, 10, 11.8, 3.8],
+            ["386989", "Focus", 0.5, 13.8, 11.7, 4.1],
+            ["291453", "SCOUT", 0.8, 17.9, 11.1, 6.6],
+            [
+              "312786",
+              "Poetry for Neanderthals: More Cards Box 1",
+              15.5,
+              0,
+              17.5,
+              6.3
+            ],
+            ["2425", "Battleship", 15.5, 6.3, 16, 23.5]
+          ]
+        ]
+      }
     ],
-    "style": [
-      [
-        0,
-        "280748",
-        "Escape the Dark Sector: The Collector's Box",
-        21.8,
-        0,
-        11.7,
-        33.3,
-        0
-      ],
-      [1, "367272", "Puerto Rico 1897", 0, 0, 22.6, 31.5, 0],
-      [1, "463441", "Flip 7: With A Vengeance", 22.6, 0, 10.5, 3.8, 0],
-      [1, "283151", "Monikers: Classics", 22.6, 3.8, 10.1, 6.3, 0],
-      [1, "188530", "My Favourite Things", 22.6, 10.1, 10, 7, 0],
-      [2, "167791", "Terraforming Mars", 3.8, 0, 29.7, 7.1, 0],
-      [2, "181304", "Mysterium", 3.8, 7.1, 29.7, 7.1, 0],
-      [2, "205398", "Citadels", 10.7, 14.2, 22.8, 5, 0],
-      [3, "359871", "Arcs", 0, 0, 29, 7, 0],
-      [
-        3,
-        "463126",
-        "Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion",
-        0,
-        7,
-        29.4,
-        8,
-        0
-      ],
-      [3, "463126", "Arkham Horror: The Card Game", 0, 15, 29.2, 7.6, 0],
-      [3, "237182", "Root: The Marauder Expansion", 0, 22.6, 29, 5, 0],
-      [3, "227456", "Escape the Dark Castle", 0, 27.6, 26, 5, 0],
-      [4, "260927", "Mississippi Queen", 3.8, 0, 29.7, 7.1, 0],
-      [4, "624", "Quoridor", 5.5, 7.1, 28, 6, 0],
-      [4, "188834", "Secret Hitler", 18.3, 13.1, 15.2, 5.4, 0],
-      [4, "291453", "SCOUT", 0.1, 0, 3.7, 6.6, 0],
-      [5, "359871", "Arcs: The Blighted Reach Expansion", 0, 0, 27.5, 12.5, 0],
-      [5, "350663", "Monopoly: Dungeons & Dragons", 0, 12.5, 28, 6, 0],
-      [5, "2452", "Jenga", 0.1, 18.5, 27.9, 8.1, 0],
-      [6, "411567", "The Gang", 0.2, 0, 4.3, 18, 0],
-      [6, "237182", "Root", 4.5, 0, 29, 7, 0],
-      [6, "237182", "Root: The Underworld Expansion", 4.5, 7, 29, 5.5, 0],
-      [6, "237182", "Root: The Clockwork Expansion", 4.5, 12.5, 29, 5.3, 0],
-      [7, "266192", "Wingspan", 0, 0, 29.7, 29.7, 0],
-      [8, "244521", "Quacks", 19, 0, 7.1, 29.7, 0],
-      [8, "405538", "Rafter Five", 0.1, 0, 3.3, 10.9, 0],
-      [9, "240980", "Blood on the Clocktower", 22.8, 0, 8.5, 30, 0],
-      [9, "349812", "Ransom Notes", 7.6, 0, 15.2, 8.9, 0],
-      [0, "402283", "Courtisans", 0.3, 0, 10.5, 19.5, 0],
-      [0, "367396", "Avalon: Big Box", 10.8, 0, 4.5, 20, 0],
-      [0, "336794", "Galaxy Trucker (Second Edition)", 15.3, 0, 6.5, 27.5, 0],
-      [8, "316377", "7 Wonders (Second Edition)", 26.1, 0, 7.4, 29.7, 0],
-      [2, "397931", "Even Deeper Regrets", 3.7, 14.2, 7, 11.5, 0],
-      [1, "312786", "Poetry for Neanderthals", 22.6, 17.1, 8, 13, 0],
-      [2, "401880", "Werewolves Big Box", 15, 19.2, 18.5, 13, 0],
-      [1, "298638", "Sheriff of Nottingham: 2nd Edition", 0, 0, 26, 26, 1],
-      [4, "364073", "Splendor Duel", 5.3, 13.1, 13, 18, 0],
-      [2, "397931", "Deep Regrets", 0, 0, 19, 27, 1],
-      [3, "399088", "UNO: Show 'Em No Mercy", 29.4, 0, 3.8, 11.8, 0],
-      [5, "413246", "Bomb Busters", 28, 0, 5, 27, 0],
-      [
-        4,
-        "429293",
-        "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
-        23.1,
-        18.5,
-        10.4,
-        4,
-        0
-      ],
-      [4, "297985", "Battle Line: Medieval", 26.3, 22.5, 7.2, 10, 0],
-      [
-        3,
-        "463126",
-        "Arkham Horror: The Card Game – Children of Blood: Small Campaign Expansion",
-        0,
-        0,
-        16,
-        23,
-        1
-      ],
-      [0, "223770", "Startups", 15.5, 27.5, 6.3, 3.4, 0],
-      [4, "324856", "The Crew: Mission Deep Sea", 19.1, 18.5, 4, 13, 0],
-      [6, "257283", "Tiny Epic Mechs", 7.8, 17.8, 17.8, 12.1, 0],
-      [8, "266524", "Parks", 3.4, 0, 6, 21.5, 0],
-      [8, "237182", "Root: The Riverfolk Expansion", 13.9, 0, 5.1, 29, 0],
-      [9, "262543", "Wavelength", 0, 0, 7.6, 27, 0],
-      [
-        6,
-        "131835",
-        "Boss Monster: The Dungeon Building Card Game",
-        29.7,
-        17.8,
-        3.8,
-        12.7,
-        0
-      ],
-      [9, "254640", "Just One", 7.6, 8.9, 5, 23, 0],
-      [7, "160477", "Onitama", 0, 0, 9.5, 27, 1],
-      [7, "13", "Catan", 9.5, 0, 7.1, 29.7, 1],
-      [5, "169654", "Deep Sea Adventure", 0.1, 26.6, 11, 6, 0],
-      [8, "2425", "Battleship", 9.4, 0, 4.5, 23.5, 0],
-      [9, "225694", "Decrypto", 12.6, 8.9, 5, 23, 0],
-      [7, "373106", "Sky Team", 16.6, 0, 5, 25.5, 1],
-      [6, "386989", "Focus", 25.6, 17.8, 4.1, 11.7, 0],
-      [
-        9,
-        "312786",
-        "Poetry for Neanderthals: More Cards Box 1",
-        0.2,
-        27,
-        7.4,
-        6.3,
-        0
-      ],
-      [7, "4390", "Carcassonne: Hunters and Gatherers", 21.6, 0, 6.5, 27.2, 1],
-      [7, "13", "Catan: 5-6 Player Expansion", 28.1, 0, 4.3, 29.8, 1],
-      [6, "16992", "Tsuro", 0, 0, 24, 24, 1],
-      [1, "406322", "Saboteur: 20th Anniversary Edition", 0, 26, 16, 5.4, 1],
-      [9, "311322", "Herd Mentality", 17.6, 8.9, 5.1, 17.8, 0],
-      [1, "372559", "Spots", 26, 0, 5.1, 17.8, 1],
-      [8, "118", "Modern Art", 0, 0, 24.9, 24.9, 1]
+    "against": [
+      {
+        "pile": "Secret enemies",
+        "cubes": [
+          [
+            ["240980", "Blood on the Clocktower", 1.8, 0, 30, 8.5],
+            [
+              "406322",
+              "Saboteur: 20th Anniversary Edition",
+              13.7,
+              8.5,
+              16,
+              5.4
+            ],
+            ["367396", "Avalon: Big Box", 3.8, 8.5, 4.5, 20],
+            ["188834", "Secret Hitler", 8.3, 8.5, 5.4, 15.2],
+            ["401880", "Werewolves Big Box", 13.7, 13.9, 13, 18.5]
+          ]
+        ]
+      },
+      {
+        "pile": "All together",
+        "cubes": [
+          [
+            [
+              "280748",
+              "Escape the Dark Sector: The Collector's Box",
+              1,
+              0,
+              11.7,
+              33.3
+            ],
+            ["181304", "Mysterium", 12.7, 0, 7.1, 29.7],
+            ["463126", "Arkham Horror: The Card Game", 19.9, 0, 7.6, 29.2],
+            ["413246", "Bomb Busters", 27.5, 0, 5, 27]
+          ],
+          [
+            ["174430", "Gloomhaven", 0, 0, 29.2, 19.1],
+            ["386989", "Focus", 29.2, 0, 4.1, 11.7],
+            [
+              "463126",
+              "Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion",
+              0,
+              19.1,
+              29.4,
+              8
+            ],
+            ["411567", "The Gang", 0.5, 27.1, 18, 4.3],
+            [
+              "429293",
+              "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
+              18.5,
+              27.1,
+              10.4,
+              4
+            ]
+          ],
+          [
+            [
+              "463126",
+              "Arkham Horror: The Card Game – Children of Blood: Small Campaign Expansion",
+              0.2,
+              0,
+              23,
+              9.4
+            ],
+            ["254640", "Just One", 0.2, 9.4, 23, 5],
+            ["373106", "Sky Team", 23.3, 0, 5, 25.5],
+            ["227456", "Escape the Dark Castle", 28.3, 0, 5, 26],
+            ["324856", "The Crew: Mission Deep Sea", 0.2, 14.4, 18, 13]
+          ]
+        ]
+      },
+      {
+        "pile": "Team against team",
+        "cubes": [
+          [
+            ["262543", "Wavelength", 0.4, 0, 7.6, 27],
+            ["225694", "Decrypto", 7.9, 0, 5, 23],
+            [
+              "312786",
+              "Poetry for Neanderthals: More Cards Box 1",
+              0.5,
+              27,
+              7.4,
+              6.3
+            ],
+            ["312786", "Poetry for Neanderthals", 13, 0, 20.2, 13]
+          ]
+        ]
+      },
+      {
+        "pile": "One against one",
+        "cubes": [
+          [
+            ["160477", "Onitama", 0.3, 0, 9.5, 27],
+            ["2425", "Battleship", 9.8, 0, 4.5, 23.5],
+            ["624", "Quoridor", 14.2, 0, 6, 28],
+            ["364073", "Splendor Duel", 20.2, 0, 13, 18],
+            ["297985", "Battle Line: Medieval", 1.4, 27, 7.2, 6.4]
+          ]
+        ]
+      },
+      {
+        "pile": "Attack each other",
+        "cubes": [
+          [
+            ["13", "Catan", 0.1, 0, 7.1, 29.7],
+            ["167791", "Terraforming Mars", 7.2, 0, 7.1, 29.7],
+            ["237182", "Root: The Underworld Expansion", 14.3, 0, 5.5, 29],
+            ["350663", "Monopoly: Dungeons & Dragons", 19.8, 0, 6, 28],
+            [
+              "131835",
+              "Boss Monster: The Dungeon Building Card Game",
+              25.8,
+              0,
+              3.8,
+              21.3
+            ],
+            ["399088", "UNO: Show 'Em No Mercy", 29.6, 0, 3.8, 11.8],
+            ["405538", "Rafter Five", 0.1, 29.7, 10.9, 3.3]
+          ],
+          [
+            ["237182", "Root", 4.4, 0, 29, 7],
+            ["237182", "Root: The Riverfolk Expansion", 4.4, 7, 29, 5.1],
+            ["16992", "Tsuro", 8.8, 12.1, 24, 5.3],
+            ["237182", "Root: The Clockwork Expansion", 8.8, 17.4, 22.5, 5.3],
+            ["13", "Catan: 5-6 Player Expansion", 0.1, 0, 4.3, 29.8],
+            ["359871", "Arcs", 8.8, 22.7, 22.5, 7],
+            ["257283", "Tiny Epic Mechs", 4.4, 12.1, 4.4, 17.8]
+          ],
+          [
+            [
+              "359871",
+              "Arcs: The Blighted Reach Expansion",
+              0.3,
+              0,
+              12.5,
+              27.5
+            ],
+            ["463441", "Flip 7: With A Vengeance", 12.7, 0, 10.5, 3.8],
+            ["205398", "Citadels", 23.2, 0, 5, 22.8],
+            ["402283", "Courtisans", 12.7, 3.8, 10.5, 19.5],
+            ["237182", "Root: The Marauder Expansion", 28.2, 0, 5, 29]
+          ]
+        ]
+      },
+      {
+        "pile": "Everyone for themselves",
+        "cubes": [
+          [
+            ["316377", "7 Wonders (Second Edition)", 0, 0, 7.4, 29.7],
+            ["2452", "Jenga", 7.4, 0, 8.1, 27.9],
+            ["397931", "Even Deeper Regrets", 15.5, 0, 11.5, 7],
+            ["118", "Modern Art", 27, 0, 5.1, 24.9],
+            ["266524", "Parks", 15.5, 7, 6, 21.5],
+            ["372559", "Spots", 21.5, 7, 5.1, 17.8],
+            ["223770", "Startups", 7.4, 27.9, 6.3, 3.4],
+            ["169654", "Deep Sea Adventure", 26.5, 24.9, 6, 3.5],
+            ["291453", "SCOUT", 0.8, 29.7, 6.6, 3.7]
+          ],
+          [
+            ["266192", "Wingspan", 1.9, 0, 29.7, 7.1],
+            ["260927", "Mississippi Queen", 1.9, 7.1, 29.7, 7.1],
+            ["244521", "Quacks", 1.9, 14.2, 29.7, 7.1],
+            ["367272", "Puerto Rico 1897", 1.9, 21.3, 22.6, 5.6],
+            [
+              "4390",
+              "Carcassonne: Hunters and Gatherers",
+              1.9,
+              26.9,
+              18.9,
+              6.5
+            ],
+            ["188530", "My Favourite Things", 24.5, 21.3, 7, 10]
+          ],
+          [
+            ["336794", "Galaxy Trucker (Second Edition)", 5.5, 0, 27.5, 6.5],
+            ["397931", "Deep Regrets", 5.5, 6.5, 27, 7],
+            ["298638", "Sheriff of Nottingham: 2nd Edition", 6, 13.5, 26, 8.5],
+            ["349812", "Ransom Notes", 5.9, 22, 15.2, 8.9],
+            ["283151", "Monikers: Classics", 21.1, 22, 11.1, 10.1],
+            ["311322", "Herd Mentality", 0.5, 0, 5.1, 17.8]
+          ]
+        ]
+      }
     ],
     "theme": [
-      [0, "336794", "Galaxy Trucker (Second Edition)", 14.5, 0, 19, 6.5, 0],
-      [0, "402283", "Courtisans", 16, 6.5, 10.5, 19.5, 0],
-      [1, "13", "Catan", 0, 0, 29.7, 7.1, 0],
-      [1, "240980", "Blood on the Clocktower", 0, 7.1, 30, 8.5, 0],
-      [1, "316377", "7 Wonders (Second Edition)", 0, 15.6, 29.7, 7.4, 0],
-      [1, "624", "Quoridor", 0, 23, 28, 6, 0],
-      [2, "244521", "Quacks", 3.8, 0, 29.7, 7.1, 0],
-      [2, "167791", "Terraforming Mars", 3.8, 7.1, 29.7, 7.1, 0],
-      [3, "262543", "Wavelength", 0, 0, 27, 7.6, 0],
-      [5, "237182", "Root: The Clockwork Expansion", 0, 0, 29, 5.3, 0],
-      [5, "237182", "Root", 0, 5.3, 29, 7, 0],
-      [6, "260927", "Mississippi Queen", 3.8, 0, 29.7, 7.1, 0],
-      [6, "266192", "Wingspan", 3.8, 7.1, 29.7, 7.1, 0],
-      [6, "16992", "Tsuro", 4.4, 14.2, 24, 5.3, 0],
-      [
-        6,
-        "429293",
-        "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
-        6.5,
-        19.5,
-        21.9,
-        4,
-        0
-      ],
-      [7, "181304", "Mysterium", 0, 0, 29.7, 7.1, 0],
-      [
-        7,
-        "463126",
-        "Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion",
-        0,
-        7.1,
-        29.4,
-        8,
-        0
-      ],
-      [7, "463126", "Arkham Horror: The Card Game", 0, 15.1, 29.2, 7.6, 0],
-      [
-        7,
-        "463126",
-        "Arkham Horror: The Card Game – Children of Blood: Small Campaign Expansion",
-        0,
-        22.7,
-        16,
-        9.4,
-        0
-      ],
-      [8, "283151", "Monikers: Classics", 16.4, 0, 10.1, 6.3, 0],
-      [8, "188530", "My Favourite Things", 16.5, 6.3, 10, 7, 0],
-      [8, "297985", "Battle Line: Medieval", 16.5, 13.3, 10, 6.4, 0],
-      [8, "291453", "SCOUT", 5.3, 0, 11.1, 3.7, 0],
-      [9, "411567", "The Gang", 15.2, 0, 18, 4.3, 0],
-      [9, "364073", "Splendor Duel", 15.2, 4.3, 13, 5, 0],
-      [9, "254640", "Just One", 15.2, 9.3, 5, 23, 0],
-      [9, "188834", "Secret Hitler", 0, 0, 15.2, 5.4, 0],
-      [
-        0,
-        "131835",
-        "Boss Monster: The Dungeon Building Card Game",
-        1.8,
-        0,
-        12.7,
-        21.3,
-        0
-      ],
-      [0, "359871", "Arcs", 26.5, 6.5, 7, 22.5, 0],
-      [1, "13", "Catan: 5-6 Player Expansion", 0, 29, 14.9, 4.3, 0],
-      [0, "405538", "Rafter Five", 27.1, 29, 6.3, 3.3, 0],
-      [
-        4,
-        "280748",
-        "Escape the Dark Sector: The Collector's Box",
-        0.2,
-        0,
-        33.3,
-        11.7,
-        0
-      ],
-      [2, "312786", "Poetry for Neanderthals", 13.3, 14.2, 20.2, 13, 0],
-      [2, "2425", "Battleship", 3.8, 14.2, 4.5, 16, 0],
-      [1, "463441", "Flip 7: With A Vengeance", 14.9, 29, 10.5, 3.8, 0],
-      [1, "223770", "Startups", 30, 0, 3.4, 11, 0],
-      [3, "413246", "Bomb Busters", 0, 7.6, 27, 5, 0],
-      [2, "225694", "Decrypto", 8.3, 14.2, 5, 16, 0],
-      [3, "227456", "Escape the Dark Castle", 0, 12.6, 26, 5, 0],
-      [3, "397931", "Even Deeper Regrets", 0, 17.6, 11.5, 7, 0],
-      [5, "237182", "Root: The Marauder Expansion", 0, 12.3, 29, 5, 0],
-      [
-        4,
-        "359871",
-        "Arcs: The Blighted Reach Expansion",
-        6,
-        11.7,
-        27.5,
-        12.5,
-        0
-      ],
-      [5, "237182", "Root: The Underworld Expansion", 0, 17.3, 29, 5.5, 0],
-      [5, "237182", "Root: The Riverfolk Expansion", 0, 22.8, 29, 5.1, 0],
-      [3, "160477", "Onitama", 11.5, 17.6, 9.5, 9.5, 0],
-      [3, "266524", "Parks", 27, 0, 6, 21.5, 0],
-      [4, "367396", "Avalon: Big Box", 13.5, 24.2, 20, 4.5, 0],
-      [3, "386989", "Focus", 21, 17.6, 4.1, 11.7, 0],
-      [4, "373106", "Sky Team", 1, 11.7, 5, 18.5, 0],
-      [5, "406322", "Saboteur: 20th Anniversary Edition", 0, 27.9, 16, 5.4, 0],
-      [8, "397931", "Deep Regrets", 26.5, 0, 7, 27, 0],
-      [9, "298638", "Sheriff of Nottingham: 2nd Edition", 6.7, 5.4, 8.5, 26, 0],
-      [9, "350663", "Monopoly: Dungeons & Dragons", 0.7, 5.4, 6, 28, 0],
-      [3, "2452", "Jenga", 0, 24.6, 8.1, 8.1, 0],
-      [4, "257283", "Tiny Epic Mechs", 13.5, 28.7, 17.8, 4.4, 0],
-      [2, "169654", "Deep Sea Adventure", 22.5, 27.2, 11, 3.5, 0],
-      [5, "324856", "The Crew: Mission Deep Sea", 29, 0, 4, 18, 0],
-      [3, "399088", "UNO: Show 'Em No Mercy", 11.5, 27.1, 9.5, 3.8, 0],
-      [8, "367272", "Puerto Rico 1897", 0, 0, 22.6, 31.5, 1],
-      [5, "118", "Modern Art", 0, 0, 24.9, 24.9, 1],
-      [6, "311322", "Herd Mentality", 10.6, 23.5, 17.8, 5.1, 0],
-      [7, "401880", "Werewolves Big Box", 16, 22.7, 13, 6.5, 0],
-      [8, "349812", "Ransom Notes", 22.6, 0, 8.9, 15.2, 1],
-      [
-        4,
-        "312786",
-        "Poetry for Neanderthals: More Cards Box 1",
-        7.2,
-        24.2,
-        6.3,
-        7.4,
-        0
-      ],
-      [5, "4390", "Carcassonne: Hunters and Gatherers", 24.9, 0, 6.5, 27.2, 1],
-      [6, "372559", "Spots", 28.4, 14.2, 5.1, 17.8, 0],
-      [9, "205398", "Citadels", 28.2, 4.3, 5, 22.8, 0]
+      {
+        "pile": "Horror and mystery",
+        "cubes": [
+          [
+            ["181304", "Mysterium", 0.4, 0, 7.1, 29.7],
+            [
+              "463126",
+              "Arkham Horror: The Card Game – The Dunwich Legacy: Campaign Expansion",
+              7.6,
+              0,
+              25.3,
+              8
+            ],
+            ["463126", "Arkham Horror: The Card Game", 7.6, 8, 25.4, 7.6],
+            ["397931", "Deep Regrets", 14.1, 15.6, 19, 7],
+            [
+              "463126",
+              "Arkham Horror: The Card Game – Children of Blood: Small Campaign Expansion",
+              14.1,
+              22.6,
+              16,
+              9.4
+            ],
+            ["401880", "Werewolves Big Box", 7.6, 15.6, 6.5, 13]
+          ],
+          [
+            [
+              "280748",
+              "Escape the Dark Sector: The Collector's Box",
+              0.6,
+              0,
+              11.7,
+              33.3
+            ],
+            ["240980", "Blood on the Clocktower", 12.3, 0, 8.5, 30],
+            ["227456", "Escape the Dark Castle", 20.9, 0, 5, 26],
+            ["397931", "Even Deeper Regrets", 25.9, 0, 7, 27.4]
+          ]
+        ]
+      },
+      {
+        "pile": "Space and machines",
+        "cubes": [
+          [
+            ["359871", "Arcs: The Blighted Reach Expansion", 1, 0, 12.5, 27.5],
+            ["336794", "Galaxy Trucker (Second Edition)", 13.5, 0, 19, 27.5],
+            ["257283", "Tiny Epic Mechs", 1, 27.5, 17.8, 4.4]
+          ],
+          [
+            ["373106", "Sky Team", 0.4, 0, 18.5, 25.5],
+            ["167791", "Terraforming Mars", 18.9, 0, 7.1, 29.7],
+            ["359871", "Arcs", 26, 0, 7, 29]
+          ]
+        ]
+      },
+      {
+        "pile": "Animals and nature",
+        "cubes": [
+          [
+            ["266192", "Wingspan", 1.9, 0, 29.7, 7.1],
+            ["312786", "Poetry for Neanderthals", 18.5, 7.1, 13, 8],
+            ["237182", "Root: The Clockwork Expansion", 2, 7.1, 5.3, 22.5],
+            ["237182", "Root: The Riverfolk Expansion", 7.4, 7.1, 5.1, 22.5],
+            ["372559", "Spots", 18.5, 15.1, 12.7, 17.8],
+            ["266524", "Parks", 12.5, 7.1, 6, 21.5]
+          ],
+          [
+            ["237182", "Root: The Marauder Expansion", 2.2, 0, 29, 5],
+            ["237182", "Root: The Underworld Expansion", 2.2, 5, 22.5, 5.5],
+            ["237182", "Root", 2.2, 10.5, 22.5, 7],
+            ["311322", "Herd Mentality", 2.2, 17.5, 17.8, 5.1],
+            [
+              "312786",
+              "Poetry for Neanderthals: More Cards Box 1",
+              2.4,
+              22.6,
+              17.5,
+              7.4
+            ],
+            ["4390", "Carcassonne: Hunters and Gatherers", 24.8, 5, 6.5, 27.2]
+          ]
+        ]
+      },
+      {
+        "pile": "Fantasy",
+        "cubes": [
+          [
+            ["350663", "Monopoly: Dungeons & Dragons", 5.5, 0, 28, 6],
+            ["367396", "Avalon: Big Box", 5.5, 6, 20, 20],
+            ["406322", "Saboteur: 20th Anniversary Edition", 0, 0, 5.4, 16],
+            [
+              "131835",
+              "Boss Monster: The Dungeon Building Card Game",
+              25.4,
+              6,
+              3.8,
+              21.3
+            ],
+            [
+              "429293",
+              "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
+              29.3,
+              6,
+              4,
+              21.9
+            ]
+          ],
+          [
+            ["244521", "Quacks", 3.7, 0, 7.1, 29.7],
+            ["174430", "Gloomhaven", 10.8, 0, 19.1, 29.2],
+            ["324856", "The Crew: Mission Deep Sea", 11.3, 29.2, 18, 4]
+          ]
+        ]
+      },
+      {
+        "pile": "Sea and rivers",
+        "cubes": [
+          [
+            ["260927", "Mississippi Queen", 1.9, 0, 29.7, 7.1],
+            ["2425", "Battleship", 2, 7.1, 23.5, 16],
+            ["169654", "Deep Sea Adventure", 25.5, 7.1, 6, 11]
+          ]
+        ]
+      },
+      {
+        "pile": "History and trade",
+        "cubes": [
+          [
+            ["13", "Catan: 5-6 Player Expansion", 0.2, 0, 4.3, 29.8],
+            ["298638", "Sheriff of Nottingham: 2nd Edition", 4.5, 0, 8.5, 26],
+            ["118", "Modern Art", 13, 0, 5.1, 24.9],
+            ["188834", "Secret Hitler", 18.1, 0, 15.2, 5.4],
+            ["367272", "Puerto Rico 1897", 18.1, 5.4, 5.6, 22.6],
+            ["364073", "Splendor Duel", 23.7, 5.4, 5, 18],
+            ["402283", "Courtisans", 28.7, 5.4, 4.5, 19.5],
+            ["297985", "Battle Line: Medieval", 4.5, 26, 7.2, 6.4]
+          ],
+          [
+            ["316377", "7 Wonders (Second Edition)", 2.1, 0, 7.4, 29.7],
+            ["13", "Catan", 9.5, 0, 7.1, 29.7],
+            ["205398", "Citadels", 16.6, 0, 14.8, 22.8],
+            ["223770", "Startups", 16.6, 22.8, 11, 3.4]
+          ]
+        ]
+      },
+      {
+        "pile": "No theme",
+        "cubes": [
+          [
+            ["262543", "Wavelength", 0, 0, 27, 7.6],
+            ["411567", "The Gang", 0, 7.6, 13, 4.3],
+            ["349812", "Ransom Notes", 0, 11.9, 12.7, 8.9],
+            ["283151", "Monikers: Classics", 13, 7.6, 11.1, 10.1],
+            ["624", "Quoridor", 27, 0, 6, 28],
+            ["386989", "Focus", 1, 20.8, 11.7, 11.7],
+            ["291453", "SCOUT", 13, 17.7, 11.1, 3.7],
+            ["399088", "UNO: Show 'Em No Mercy", 12.7, 21.4, 11.8, 9.5],
+            ["405538", "Rafter Five", 26.8, 28, 6.3, 3.3]
+          ],
+          [
+            ["413246", "Bomb Busters", 0.6, 0, 27, 5],
+            ["254640", "Just One", 0.6, 5, 16, 23],
+            ["16992", "Tsuro", 27.6, 0, 5.3, 24],
+            ["225694", "Decrypto", 16.6, 5, 5, 23]
+          ],
+          [
+            ["2452", "Jenga", 0.4, 0, 8.1, 27.9],
+            ["463441", "Flip 7: With A Vengeance", 8.6, 0, 15, 3.8],
+            ["188530", "My Favourite Things", 8.6, 3.8, 15, 10],
+            ["160477", "Onitama", 23.6, 0, 9.5, 27]
+          ]
+        ]
+      }
     ]
   }
 }

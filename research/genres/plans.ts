@@ -14,7 +14,7 @@ import { score } from "./.old/src/core/rules";
 const [key, seedText, iterations, cost, full] = process.argv.slice(2);
 const seed = +seedText;
 const { games: labels } = JSON.parse(
-  readFileSync(process.env.LABELS ?? "research/genres/labels.json", "utf8"),
+  readFileSync("research/genres/labels.json", "utf8"),
 );
 const labelOf = new Map<string, string>(
   labels.map((g: any) => [g.id, key === "none" ? "" : g.labels[key]]),

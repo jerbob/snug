@@ -39,7 +39,7 @@ const OPTIONS: { key: string; name: string; idea: string; rules: Rule[] }[] = [
   {
     key: "broad",
     name: "Play style, broad",
-    idea: "The same idea with only four big piles, so each pile fills two or three cubes.",
+    idea: "The same idea with only four big piles.",
     rules: [
       ["Party and bluffing", (g) => is(g, "Party", "Social deduction")],
       ["Big games", (g) => is(g, "Strategy", "Adventure")],
