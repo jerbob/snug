@@ -26,7 +26,6 @@ export interface Known {
   common?: string;
   editions: { id: string; size: string }[];
   code?: number;
-  genres?: string[];
 }
 /** Reads the game store by BGG ids or codes. `assign` gives codes to known games that have none. Answers only the games that it knows. */
 export type Lookup = (q: {

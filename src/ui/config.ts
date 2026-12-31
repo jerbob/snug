@@ -6,8 +6,6 @@ import {
   parseSizes,
   type ShelfConfig,
 } from "../core/data";
-import { siteLookup } from "../core/link";
-import type { Game } from "../core/types";
 
 /** Every game from the BGG import, before the user's edits. */
 export const imported = parseSizes(tsv);
@@ -69,11 +67,8 @@ export interface Tuning {
   together: number;
   each: number;
   steps: number;
-  genre: number;
   support: number;
   supportWeight: number;
-  /** Keep each genre in as few cubes as possible, before fill. */
-  groupGenres: boolean;
   seed: number;
   iterations: number;
 }
@@ -87,10 +82,8 @@ export const DEFAULT_TUNING: Tuning = {
   together: 20,
   each: 3,
   steps: 3.5,
-  genre: 0,
   support: 70,
   supportWeight: 30,
-  groupGenres: false,
   seed: 16,
   iterations: 10000,
 };
@@ -101,42 +94,6 @@ export const useTuning = () =>
     ...DEFAULT_TUNING,
     ...t,
   }));
-
-/**
- * BGG genres (families and the Traitor Game mechanism) by BGG id, for games whose import has none: games from
- * links and pasted plans, and BGG imports from before genres. Asked from the game store (/api/games) once per
- * game, and kept in this browser. Only a copy of public BGG facts: losing it loses nothing, so it needs no
- * migration. The key names the BGG source, so a cache of the old categories or families is not used.
- */
-export function useGenres(games: Game[]): Record<string, string[]> {
-  const [known, setKnown] = useStored<Record<string, string[]>>(
-    "snug-genres-traitor",
-    {},
-  );
-  const want = games
-    .filter((g) => !g.genres && /^\d+$/.test(g.id) && !known[g.id])
-    .map((g) => g.id)
-    .join(",");
-  useEffect(() => {
-    if (!want) return;
-    let live = true;
-    siteLookup({ ids: want.split(",") })
-      .then((found) => {
-        if (live)
-          setKnown((k) => ({
-            ...k,
-            ...Object.fromEntries(
-              found.filter((f) => f.genres).map((f) => [f.id, f.genres!]),
-            ),
-          }));
-      })
-      .catch(() => {}); // offline, or the store failed: the games stay without genres until the next visit
-    return () => {
-      live = false;
-    };
-  }, [want]);
-  return known;
-}
 
 /** A count with its noun, singular for 1: "1 game", "2 games". */
 export const count = (n: number, noun: string) =>

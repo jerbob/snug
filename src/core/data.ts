@@ -1,4 +1,3 @@
-import { isGenreFamily, parseGenres } from "./bgg";
 import type { Cube, Dims, Game, Rules, Shelf, Unit } from "./types";
 
 const INCH = 2.54;
@@ -11,62 +10,13 @@ export function parseSizes(tsv: string, exclude: string[] = []): Game[] {
     .slice(1)
     .map((line) => line.split("\t"))
     .filter(([, name]) => !exclude.includes(name))
-    .map(([id, name, size, baseId, , color, genres]) => ({
+    .map(([id, name, size, baseId, , color]) => ({
       id,
       name,
       dims: size.split("x").map((v) => +v * INCH) as Dims,
       ...(baseId ? { baseId } : {}),
       ...(color ? { color } : {}),
-      ...(genres ? { genres: parseGenres(genres) } : {}),
     }));
-}
-
-/**
- * The games with their genres (BGG families): their own, else from `known` (by BGG id), else their base game's.
- * A game that the user added by hand has none. Every genre stays for the facts and the links.
- * `group` is the one genre used by the grouping search. Game and Series families come before other families,
- * and the Traitor Game mechanism (with Game: Werewolf / Mafia) comes before them, so base games, expansions and
- * social-deduction games get the same group. Otherwise the most common genre wins, so games that share a broad
- * genre get the same group. Games left out of the plan do not count. Ties go to BGG's order.
- */
-export function withGenres<G extends Game & { excluded?: boolean }>(
-  games: G[],
-  known: Record<string, string[]>,
-): G[] {
-  const own = (g: G) => (g.genres ?? known[g.id])?.filter(isGenreFamily);
-  const byId = new Map(games.map((g) => [g.id, g]));
-  const withG = games.map((g) => {
-    const genres =
-      own(g) ??
-      (g.baseId && byId.has(g.baseId) ? own(byId.get(g.baseId)!) : undefined);
-    if (!genres || g.genres?.length === genres.length) return g;
-    return { ...g, genres };
-  });
-  const n = new Map<string, number>();
-  for (const g of withG)
-    if (!g.excluded)
-      for (const x of new Set(g.genres ?? [])) n.set(x, (n.get(x) ?? 0) + 1);
-  return withG.map((g) => {
-    if (!g.genres?.length) return g;
-    // Social-deduction games share one group, whatever their other families say. Saboteur has no Werewolf
-    // family, but its Traitor Game mechanism puts it with Blood on the Clocktower, Avalon and Werewolves.
-    if (
-      g.genres.includes("Mechanism: Traitor Game") ||
-      g.genres.includes("Game: Werewolf / Mafia")
-    ) {
-      const group = "Mechanism: Traitor Game";
-      return g.group === group ? g : { ...g, group };
-    }
-    const priority = (name: string) =>
-      name.startsWith("Game:") ? 3 : name.startsWith("Series:") ? 2 : 1;
-    const group = g.genres.reduce((a, b) => {
-      const pa = priority(a),
-        pb = priority(b);
-      if (pa !== pb) return pb > pa ? b : a;
-      return (n.get(b) ?? 0) > (n.get(a) ?? 0) ? b : a;
-    });
-    return g.group === group ? g : { ...g, group };
-  });
 }
 
 export const KALLAX = { w: 33.5, h: 33.5, d: 39 };

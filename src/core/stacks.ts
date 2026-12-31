@@ -5,13 +5,7 @@ import {
   rng,
   shortOutside,
 } from "./pack";
-import {
-  checkBox,
-  fitsEmptyCube,
-  orientations,
-  rankLayout,
-  score,
-} from "./rules";
+import { checkBox, fitsEmptyCube, orientations, score } from "./rules";
 import type {
   Cube,
   Game,
@@ -20,7 +14,6 @@ import type {
   Pack,
   Placed,
   Rules,
-  Shelf,
 } from "./types";
 
 /**
@@ -247,331 +240,6 @@ function constructiveStart(
   return { cubes, pref };
 }
 
-/**
- * A start for grouping mode: each game with a `group` goes to a cube with the other games of that group, whole
- * groups at a time, balanced by game count. Games without a group fill the remaining space. The search can still
- * move any game: this only gives it a grouped layout to start from.
- */
-function groupAssignment(
-  games: Game[],
-  cubes: Cube[],
-  pin: (g: Game) => string | undefined,
-): Map<string, string> {
-  const groups = new Map<string, Game[]>();
-  const loose: Game[] = [];
-  for (const g of games) {
-    if (!g.group) loose.push(g);
-    else groups.set(g.group, [...(groups.get(g.group) ?? []), g]);
-  }
-  const cap = Math.max(1, Math.ceil(games.length / cubes.length));
-  const count = new Map(cubes.map((c) => [c.id, 0]));
-  const where = new Map<string, string>();
-  const put = (g: Game, cube: Cube) => {
-    where.set(g.id, cube.id);
-    count.set(cube.id, count.get(cube.id)! + 1);
-  };
-  for (const [, group] of [...groups].sort(
-    (a, b) => b[1].length - a[1].length,
-  )) {
-    const pinned = group.map(pin).filter((id): id is string => !!id);
-    const target =
-      cubes.find((c) => pinned.includes(c.id)) ??
-      cubes.find((c) => count.get(c.id)! + group.length <= cap) ??
-      cubes.reduce((a, b) => (count.get(a.id)! <= count.get(b.id)! ? a : b));
-    for (const g of group) put(g, target);
-  }
-  for (const g of loose) {
-    const target =
-      cubes.find((c) => c.id === pin(g)) ??
-      cubes.reduce((a, b) => (count.get(a.id)! <= count.get(b.id)! ? a : b));
-    put(g, target);
-  }
-  // A pin in the Games window always wins, even when it splits a group.
-  for (const g of games) {
-    const p = pin(g);
-    if (p) where.set(g.id, p);
-  }
-  return where;
-}
-
-const gameVolume = (g: Game) => g.dims[0] * g.dims[1] * g.dims[2];
-
-/**
- * Packs games into one cube, trying several orders, for the grouping swaps after the search. The orders do not
- * depend on the input order, so the same set of games always gets the same answer. Returns null when no order fits.
- */
-function packGames(cube: Cube, games: Game[], rules: Rules): Placed[] | null {
-  const by = (cmp: (a: Game, b: Game) => number) =>
-    [...games].sort((a, b) => cmp(a, b) || a.id.localeCompare(b.id));
-  const maxSide = (g: Game) => Math.max(...g.dims);
-  const orders = [
-    by((a, b) => gameVolume(b) - gameVolume(a)),
-    by((a, b) => gameVolume(a) - gameVolume(b)),
-    by((a, b) => maxSide(b) - maxSide(a)),
-    by((a, b) => maxSide(a) - maxSide(b)),
-    by((a, b) => b.dims[1] - a.dims[1]),
-    by((a, b) => a.id.localeCompare(b.id)),
-  ];
-  const flatFirst = (g: Game) =>
-    [...orientations(g.dims)].sort((a, b) => a.h - b.h);
-  const tallFirst = (g: Game) =>
-    [...orientations(g.dims)].sort((a, b) => b.h - a.h);
-  const smallFace = (g: Game) =>
-    [...orientations(g.dims)].sort((a, b) => a.w * a.h - b.w * b.h);
-  for (const order of orders)
-    for (const oris of [
-      (g: Game) => orientations(g.dims),
-      flatFirst,
-      tallFirst,
-      smallFace,
-    ]) {
-      const placed: Placed[] = [];
-      for (const g of order) {
-        const at = placeInCube(cube, placed, g, oris(g), rules);
-        if (!at) break;
-        placed.push(at);
-      }
-      if (placed.length === games.length) return placed;
-    }
-  return null;
-}
-
-/**
- * A layout built group by group, largest first: each whole group goes into one cube when it fits. This gives the
- * search a candidate that keeps every group together. Returns null when the pinned games cannot share their cube.
- */
-function groupedLayout(
-  shelf: Shelf,
-  games: Game[],
-  rules: Rules,
-  pin: (g: Game) => string | undefined,
-  variant: number,
-): Layout | null {
-  const groups = new Map<string, Game[]>();
-  const loose: Game[] = [];
-  for (const g of games) {
-    if (g.group) groups.set(g.group, [...(groups.get(g.group) ?? []), g]);
-    else loose.push(g);
-  }
-  const assigned = new Map<string, Game[]>(shelf.cubes.map((c) => [c.id, []]));
-  const placements = new Map<string, Placed[]>(
-    shelf.cubes.map((c) => [c.id, []]),
-  );
-  const unplaced: Layout["unplaced"] = [];
-  // Pinned games stay in their cube. Their cube must pack first.
-  for (const g of games) {
-    const p = pin(g);
-    if (p) assigned.get(p)!.push(g);
-  }
-  for (const cube of shelf.cubes) {
-    const pinned = assigned.get(cube.id)!;
-    if (!pinned.length) continue;
-    const packed = packGames(cube, pinned, rules);
-    if (!packed) return null;
-    placements.set(cube.id, packed);
-  }
-  const used = (id: string) =>
-    assigned.get(id)!.reduce((sum, g) => sum + gameVolume(g), 0);
-  const capacity = (cube: Cube) => cube.w * cube.h * cube.d;
-  const tryAssign = (extra: Game[], preferred: string[] = []) => {
-    const cubes = [...shelf.cubes].sort((a, b) => {
-      const pa = preferred.includes(a.id) ? 0 : 1;
-      const pb = preferred.includes(b.id) ? 0 : 1;
-      if (pa !== pb) return pa - pb;
-      const free = capacity(a) - used(a.id) - (capacity(b) - used(b.id));
-      return variant & 2 ? free : -free;
-    });
-    for (const cube of cubes) {
-      const packed = packGames(
-        cube,
-        [...assigned.get(cube.id)!, ...extra],
-        rules,
-      );
-      if (!packed) continue;
-      assigned.set(cube.id, [...assigned.get(cube.id)!, ...extra]);
-      placements.set(cube.id, packed);
-      return true;
-    }
-    return false;
-  };
-  const byVolume = (a: Game, b: Game) => gameVolume(b) - gameVolume(a);
-  const large = [...groups].sort((a, b) =>
-    variant & 1
-      ? b[1].length - a[1].length
-      : b[1].reduce((sum, g) => sum + gameVolume(g), 0) -
-        a[1].reduce((sum, g) => sum + gameVolume(g), 0),
-  );
-  for (const [, group] of large) {
-    const movable = group.filter((g) => !pin(g)).sort(byVolume);
-    if (!movable.length) continue;
-    const preferred = group
-      .map((g) => pin(g))
-      .filter((id): id is string => !!id);
-    if (tryAssign(movable, preferred)) continue;
-    // Too big for one cube: fill the cubes that already have this group first.
-    for (const g of movable) {
-      const withGroup = shelf.cubes
-        .filter((c) => assigned.get(c.id)!.some((x) => x.group === g.group))
-        .map((c) => c.id);
-      if (!tryAssign([g], [...preferred, ...withGroup]))
-        unplaced.push({ gameId: g.id, reason: "no room left" });
-    }
-  }
-  for (const g of loose.sort(byVolume)) {
-    if (pin(g)) continue;
-    if (!tryAssign([g]))
-      unplaced.push({ gameId: g.id, reason: "no room left" });
-  }
-  const out: Layout = {
-    placed: [...placements.values()].flat(),
-    unplaced,
-  };
-  return shortOutside(
-    placeLeftovers(out, shelf, games, rules),
-    shelf,
-    rules,
-    games,
-  );
-}
-
-/**
- * After the search, makes the grouping promise stronger: it tries to put every game of a group in one cube by
- * swapping the games that are in the way into other cubes. A swap happens only when every cube still packs, so
- * no game leaves the shelf. Groups that cannot fit stay as they are.
- */
-function polishGroups(
-  layout: Layout,
-  shelf: Shelf,
-  games: Game[],
-  rules: Rules,
-): Layout {
-  if (layout.unplaced.length) return layout;
-  const byId = new Map(games.map((g) => [g.id, g]));
-  const cubeGames = new Map<string, Game[]>();
-  let placements = new Map<string, Placed[]>();
-  for (const cube of shelf.cubes) {
-    cubeGames.set(cube.id, []);
-    placements.set(cube.id, []);
-  }
-  for (const p of layout.placed) {
-    cubeGames.get(p.cubeId)!.push(byId.get(p.gameId)!);
-    placements.get(p.cubeId)!.push(p);
-  }
-  const groups = new Map<string, Game[]>();
-  for (const g of games)
-    if (g.group) groups.set(g.group, [...(groups.get(g.group) ?? []), g]);
-  // Groups already put together stay together: later swaps cannot use their games as filler.
-  const settled = new Set<string>();
-  const split = (group: Game[]) => {
-    const ids = new Set(group.map((g) => g.id));
-    return shelf.cubes.filter((c) =>
-      cubeGames.get(c.id)!.some((g) => ids.has(g.id)),
-    ).length;
-  };
-  const order = [...groups].sort(
-    (a, b) => split(b[1]) - split(a[1]) || b[1].length - a[1].length,
-  );
-  for (const [, group] of order) {
-    const ids = new Set(group.map((g) => g.id));
-    for (let pass = 0; pass < 4; pass++) {
-      const withGroup = shelf.cubes.filter((c) =>
-        cubeGames.get(c.id)!.some((g) => ids.has(g.id)),
-      );
-      if (withGroup.length < 2) break;
-      const targets = [...shelf.cubes].sort(
-        (a, b) =>
-          cubeGames.get(b.id)!.filter((g) => ids.has(g.id)).length -
-          cubeGames.get(a.id)!.filter((g) => ids.has(g.id)).length,
-      );
-      let done = false;
-      for (const target of targets) {
-        const moving = group.filter(
-          (g) => !cubeGames.get(target.id)!.includes(g),
-        );
-        if (!moving.length) continue;
-        const targetGames = cubeGames.get(target.id)!;
-        const targetOthers = targetGames.filter(
-          (g) => !ids.has(g.id) && !settled.has(g.id),
-        );
-        const kMax = Math.min(targetOthers.length, 4);
-        for (let k = 0; k <= kMax && !done; k++) {
-          const combos = (items: Game[], n: number): Game[][] =>
-            n === 0
-              ? [[]]
-              : items.flatMap((g, i) =>
-                  combos(items.slice(i + 1), n - 1).map((rest) => [g, ...rest]),
-                );
-          for (const evicted of combos(targetOthers, k)) {
-            const evictIds = new Set(evicted.map((g) => g.id));
-            const nextTarget = [
-              ...targetGames.filter(
-                (g) => !ids.has(g.id) && !evictIds.has(g.id),
-              ),
-              ...targetGames.filter((g) => ids.has(g.id)),
-              ...moving,
-            ];
-            const pt = packGames(target, nextTarget, rules);
-            if (!pt) continue;
-            const nextCubeGames = new Map(
-              [...cubeGames].map(([id, gs]) => [
-                id,
-                gs.filter((g) => !ids.has(g.id)),
-              ]),
-            );
-            const nextPlacements = new Map(
-              [...placements].map(([id, ps]) => [
-                id,
-                ps.filter((p) => !ids.has(p.gameId)),
-              ]),
-            );
-            nextCubeGames.set(target.id, nextTarget);
-            nextPlacements.set(target.id, pt);
-            let ok = true;
-            for (const g of evicted) {
-              let placed = false;
-              for (const dest of shelf.cubes) {
-                if (dest.id === target.id) continue;
-                const gs = [...nextCubeGames.get(dest.id)!, g];
-                const p = packGames(dest, gs, rules);
-                if (!p) continue;
-                nextCubeGames.set(dest.id, gs);
-                nextPlacements.set(dest.id, p);
-                placed = true;
-                break;
-              }
-              if (!placed) {
-                ok = false;
-                break;
-              }
-            }
-            if (!ok) continue;
-            cubeGames.clear();
-            placements = new Map(nextPlacements);
-            for (const [id, gs] of nextCubeGames) cubeGames.set(id, gs);
-            for (const g of group) settled.add(g.id);
-            done = true;
-            break;
-          }
-        }
-        if (done) break;
-      }
-      if (!done) break;
-    }
-  }
-  const out: Layout = {
-    placed: [...placements.values()].flat(),
-    unplaced: [],
-  };
-  // Never lose a game to a bug in the swap: the same games must come out as went in.
-  const before = new Set(layout.placed.map((p) => p.gameId));
-  if (
-    out.placed.length !== before.size ||
-    out.placed.some((p) => !before.has(p.gameId))
-  )
-    return layout;
-  return shortOutside(out, shelf, rules, games);
-}
-
 // The help window (src/ui/Help.tsx) explains this in plain English. When this changes, update it in the same commit.
 /** Annealing over columns of layers. Each layer is flat boxes or standing boxes side by side. */
 export const stacks: Pack = ({
@@ -582,7 +250,6 @@ export const stacks: Pack = ({
   iterations,
   tidy,
   weights,
-  groupGenres = false,
   onProgress,
 }) => {
   const rand = rng(seed);
@@ -597,83 +264,11 @@ export const stacks: Pack = ({
   }
 
   const kind = (): Layer["kind"] => (rand() < 0.5 ? "flat" : "upright");
-  const allGroups = [
-    ...new Set(
-      games.map((g) => g.group).filter((g): g is string => g !== undefined),
-    ),
-  ];
-  /**
-   * Grouping move: take every game of one group out of one cube, into a cube that has most of that group.
-   * One such move removes a cube from the group, where single-game moves need several steps.
-   */
-  const gatherGroup = (next: State): boolean => {
-    if (!allGroups.length) return false;
-    const group = pickOne(allGroups);
-    const has = (cols: Column[]) =>
-      cols.some((c) =>
-        c.layers.some((l) =>
-          l.ids.some((id) => gameById.get(id)?.group === group),
-        ),
-      );
-    const withGroup = [...next.cubes]
-      .filter(([, cols]) => has(cols))
-      .map(([id]) => id);
-    if (withGroup.length < 2) return false;
-    const count = (id: string) =>
-      next.cubes
-        .get(id)!
-        .flatMap((c) => c.layers)
-        .flatMap((l) => l.ids)
-        .filter((id) => gameById.get(id)?.group === group).length;
-    const byCount = withGroup
-      .map((id) => ({ id, n: count(id) }))
-      .sort((a, b) => b.n - a.n);
-    // The smallest part moves into the biggest: that empties a cube of this group with the fewest games.
-    const target = byCount[0].id;
-    const source = byCount[byCount.length - 1].id;
-    const moving: string[] = [];
-    for (const col of next.cubes.get(source)!) {
-      for (const layer of col.layers) {
-        const keep: string[] = [];
-        for (const id of layer.ids)
-          (gameById.get(id)?.group === group ? moving : keep).push(id);
-        layer.ids = keep;
-      }
-    }
-    if (!moving.length) return false;
-    next.cubes
-      .get(target)!
-      .push({ layers: moving.map((id) => ({ kind: kind(), ids: [id] })) });
-    return true;
-  };
   // Pins to cubes that the shelves have. A move that takes a pinned game out of its cube is not tried.
   const ids = new Set(main.map((c) => c.id));
   const pin = (g: Game) => (g.cube && ids.has(g.cube) ? g.cube : undefined);
   const pins = games.filter((g) => pin(g));
-  const assigned = groupGenres ? groupAssignment(games, main, pin) : undefined;
-  // A grouped layout with every game placed and every group in one cube cannot be beaten, so skip the search.
-  // Four packings try different group and cube orders. They take a fraction of a second, and the best one wins.
-  let quick: Layout | null = null;
-  let quickRank = -Infinity;
-  if (groupGenres)
-    for (const variant of [0, 1, 2, 3]) {
-      const candidate = groupedLayout(shelf, games, rules, pin, variant);
-      if (!candidate) continue;
-      const value = score(candidate, shelf, games, tidy, weights).value;
-      const rank = rankLayout(candidate, value, true, games);
-      if (rank > quickRank) {
-        quick = candidate;
-        quickRank = rank;
-      }
-    }
-  if (quick && quickRank === score(quick, shelf, games, tidy, weights).value)
-    return quick;
-  const start = constructiveStart(
-    main,
-    games,
-    rules,
-    assigned ? (g) => assigned.get(g.id) : pin,
-  );
+  const start = constructiveStart(main, games, rules, pin);
 
   const decode = (s: State): Layout => {
     const layout: Layout = { placed: [], unplaced: [] };
@@ -712,9 +307,7 @@ export const stacks: Pack = ({
     const layer = pickOne(allLayers);
     const i = Math.floor(rand() * layer.ids.length);
     const r = rand();
-    if (groupGenres && r < 0.2 && gatherGroup(next)) {
-      // The whole genre moved: no single-game move this step.
-    } else if (r < 0.3) {
+    if (r < 0.3) {
       // Move a game into another layer, a new layer, or a new column.
       const id = layer.ids.splice(i, 1)[0];
       const target = next.cubes.get(
@@ -773,11 +366,10 @@ export const stacks: Pack = ({
 
   const evaluate = (s: State) => {
     const layout = decode(s);
-    const value = score(layout, shelf, games, tidy, weights).value;
     return {
       state: s,
       layout,
-      value: rankLayout(layout, value, groupGenres, games),
+      value: score(layout, shelf, games, tidy, weights).value,
     };
   };
   let current = evaluate(start);
@@ -795,26 +387,5 @@ export const stacks: Pack = ({
     }
     if (onProgress && i % 50 === 0) onProgress(i, best.layout);
   }
-  if (!groupGenres) return best.layout;
-  const rank = (layout: Layout) =>
-    rankLayout(
-      layout,
-      score(layout, shelf, games, tidy, weights).value,
-      true,
-      games,
-    );
-  let chosen = best.layout;
-  let chosenRank = best.value;
-  for (const candidate of [
-    polishGroups(best.layout, shelf, games, rules),
-    quick,
-  ]) {
-    if (!candidate) continue;
-    const value = rank(candidate);
-    if (value > chosenRank) {
-      chosen = candidate;
-      chosenRank = value;
-    }
-  }
-  return chosen;
+  return best.layout;
 };

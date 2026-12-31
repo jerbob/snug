@@ -111,8 +111,6 @@ it("version 3: adds steps = 0 to each tuning and to the tuning in each plan key,
       seed: 0,
       iterations: 0,
       steps: 0,
-      genre: 0,
-      groupGenres: false,
     },
   });
   expect([
@@ -122,7 +120,7 @@ it("version 3: adds steps = 0 to each tuning and to the tuning in each plan key,
   expect(saves[1].result).toBe(null);
 });
 
-it("version 4: adds genre = 0 to each tuning and to the tuning in each plan key", () => {
+it("version 4: the genre setting of version 4 is gone from each tuning, and from the key of a plan that did not use it", () => {
   const key = canonical({
     config: { shelf: 1 },
     tuning: { tidy: 3, steps: 2, seed: 0, iterations: 0 },
@@ -134,8 +132,8 @@ it("version 4: adds genre = 0 to each tuning and to the tuning in each plan key"
     "snug-saves": [{ name: "A", tuning: { tidy: 1, genre: 4 }, result: null }],
   });
   migrate(s);
-  expect(JSON.parse(s.getItem("snug-tuning")!).genre).toBe(0);
-  expect(JSON.parse(s.getItem("snug-saves")!)[0].tuning.genre).toBe(4);
+  expect(JSON.parse(s.getItem("snug-tuning")!).genre).toBe(undefined);
+  expect(JSON.parse(s.getItem("snug-saves")!)[0].tuning.genre).toBe(undefined);
   expect(JSON.parse(s.getItem("snug-result")!).key).toBe(
     canonical({
       config: { shelf: 1 },
@@ -144,40 +142,47 @@ it("version 4: adds genre = 0 to each tuning and to the tuning in each plan key"
         steps: 2,
         seed: 0,
         iterations: 0,
-        genre: 0,
-        groupGenres: false,
       },
     }),
   );
 });
 
-it("version 5: adds groupGenres = false to each tuning and to the tuning in each plan key", () => {
-  const key = canonical({
-    config: { shelf: 1 },
-    tuning: { tidy: 3, steps: 2, genre: 0, seed: 0, iterations: 0 },
+it("version 6: removes the genre settings, and a plan that used them shows as out of date", () => {
+  const tuning = { tidy: 3, genre: 0, groupGenres: false, seed: 0 };
+  const setup = (on: object) => ({
+    tuning: { ...tuning, ...on },
+    result: {
+      key: canonical({ config: { shelf: 1 }, tuning: { ...tuning, ...on } }),
+      layout: {},
+      rank: 1,
+      score: {
+        value: 1,
+        offGenre: 0,
+        parts: { fill: 1, genre: "genre" in on ? -0.1 : 0 },
+      },
+    },
   });
+  const plain = setup({});
   const s = store({
-    "snug-version": 4,
-    "snug-tuning": { tidy: 3, steps: 2, genre: 0 },
-    "snug-result": { key, layout: {} },
-    "snug-saves": [{ name: "A", tuning: { tidy: 1 }, result: null }],
+    "snug-version": 5,
+    "snug-tuning": plain.tuning,
+    "snug-result": plain.result,
+    "snug-saves": [setup({ genre: 5 }), setup({ groupGenres: true })],
+    "snug-genres-traitor": { "1": ["Game: Root"] },
   });
   migrate(s);
-  expect(JSON.parse(s.getItem("snug-tuning")!).groupGenres).toBe(false);
-  expect(JSON.parse(s.getItem("snug-saves")!)[0].tuning.groupGenres).toBe(
-    false,
-  );
-  expect(JSON.parse(s.getItem("snug-result")!).key).toBe(
-    canonical({
-      config: { shelf: 1 },
-      tuning: {
-        tidy: 3,
-        steps: 2,
-        genre: 0,
-        seed: 0,
-        iterations: 0,
-        groupGenres: false,
-      },
-    }),
-  );
+  const now = canonical({ config: { shelf: 1 }, tuning: { tidy: 3, seed: 0 } });
+  expect(JSON.parse(s.getItem("snug-tuning")!)).toEqual({ tidy: 3, seed: 0 });
+  expect(JSON.parse(s.getItem("snug-result")!)).toEqual({
+    key: now,
+    layout: {},
+    score: { value: 1, parts: { fill: 1 } },
+  });
+  const saves = JSON.parse(s.getItem("snug-saves")!);
+  for (const x of saves) {
+    expect(x.tuning).toEqual({ tidy: 3, seed: 0 });
+    expect(x.result.key).not.toBe(now);
+  }
+  expect(saves[0].result.score.parts).toBe(undefined);
+  expect(s.getItem("snug-genres-traitor")).toBe(null);
 });

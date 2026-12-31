@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { bggGet, formatGenres, readCollection } from "../src/core/bgg.ts";
+import { bggGet, readCollection } from "../src/core/bgg.ts";
 
 process.loadEnvFile(".env.local");
 const user = process.argv[2] ?? "jerblob";
@@ -93,15 +93,7 @@ for (const g of games) {
   const color =
     knownColor.get(g.id) ?? (g.thumb ? await coverColor(g.thumb) : "");
   rows.push(
-    [
-      g.id,
-      g.name,
-      size,
-      g.baseId,
-      g.versions,
-      color,
-      g.genres?.length ? formatGenres(g.genres) : "",
-    ]
+    [g.id, g.name, size, g.baseId, g.versions, color]
       .join("\t")
       .replace(/\t+$/, ""),
   );
@@ -111,9 +103,8 @@ rows.sort((a, b) => a.split("\t")[1].localeCompare(b.split("\t")[1]));
 rmSync(tmp, { recursive: true });
 writeFileSync(
   out,
-  [
-    "bgg_id\tname\tsize_in\tbase_id\tversions_with_size\tcolor\tgenres",
-    ...rows,
-  ].join("\n") + "\n",
+  ["bgg_id\tname\tsize_in\tbase_id\tversions_with_size\tcolor", ...rows].join(
+    "\n",
+  ) + "\n",
 );
 console.log(`wrote ${rows.length} games to ${out}`);

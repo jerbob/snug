@@ -70,6 +70,34 @@ const steps: ((s: Store) => void)[] = [
           });
       }
     }),
+  // 5 → 6 (2026-12-31): the genre feature went, with its settings "genre" and "groupGenres".
+  // A plan made with one of them on keeps it in its key, so the plan shows as out of date: no setting makes it now.
+  // Its score had a genre cost, so its parts go too, and the app works them out again without it.
+  (s) => {
+    const drop = ({ genre: _, groupGenres: __, ...rest }: any) => rest;
+    eachSetup(s, (x) => {
+      if (x.tuning && typeof x.tuning === "object") x.tuning = drop(x.tuning);
+      if (!x.result) return;
+      delete x.result.rank;
+      if (x.result.score) {
+        delete x.result.score.offGenre;
+        if (x.result.score.parts?.genre) delete x.result.score.parts;
+        else delete x.result.score.parts?.genre;
+      }
+      if (typeof x.result.key === "string") {
+        const k = JSON.parse(x.result.key);
+        if (k?.tuning && !k.tuning.genre && !k.tuning.groupGenres)
+          x.result.key = canonical({ ...k, tuning: drop(k.tuning) });
+      }
+    });
+    // Copies of public BGG facts, under the name of each source that Snug tried.
+    for (const k of [
+      "snug-genres",
+      "snug-genres-families",
+      "snug-genres-traitor",
+    ])
+      s.removeItem(k);
+  },
 ];
 
 export const VERSION = steps.length;

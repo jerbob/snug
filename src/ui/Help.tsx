@@ -297,52 +297,6 @@ export function Help({ onClose }: { onClose: () => void }) {
               A step is where boxes on top stop more than 1 cm short of a side.
               Each step costs {T.steps}% fill (in More options).
             </Card>
-            <Card
-              title="8. Games grouped by genre"
-              art={
-                <>
-                  <Cube
-                    boxes={[
-                      [0, 38, 52, 14, C.a],
-                      [0, 26, 52, 12, C.e],
-                      [0, 16, 52, 10, C.a],
-                    ]}
-                    label="mixed"
-                    bad
-                  />
-                  <Cube
-                    boxes={[
-                      [0, 38, 52, 14, C.a],
-                      [0, 26, 52, 12, C.a],
-                      [0, 16, 52, 10, C.a],
-                    ]}
-                    label="one genre"
-                  />
-                </>
-              }
-            >
-              BGG gives each game family labels, such as "Game: Werewolf /
-              Mafia". A family label is not a base game and its expansions. Snug
-              ignores labels that start with "Misc:", "Crowdfunding:", "Digital
-              Implementations:", "Components:", "Theme:", "Players:",
-              "Animals:", "Country:" or "Creatures:". Snug also reads BGG
-              mechanisms, which say how a game plays. The "Traitor Game"
-              mechanism gives Saboteur the same group as Blood on the
-              Clocktower, Avalon and Werewolves. Games with "Game: Werewolf /
-              Mafia" join that group too. Game and Series labels come before
-              other labels when Snug picks a group. Otherwise it uses the label
-              that the game shares with the most other games in your collection.
-              A game counts in each of its labels. The main genre of a cube is
-              the label that most of its games have. The side panel has a
-              switch, "Keep each genre together". It is off at first. The search
-              builds four layouts group by group. If every game fits and every
-              group is in one cube, it keeps the best of those and skips the
-              long search. Otherwise it tries swaps that put a whole group in
-              one cube. A swap happens only when every game still fits. A group
-              can still span cubes when it does not fit in one. More options has
-              a slider for the cost of a game outside its cube's main genre. At
-              0, genres can mix in a cube at no cost.
-            </Card>
           </div>
 
           <h3>What it never does</h3>

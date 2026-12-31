@@ -1,10 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import {
-  applyCollection,
-  buildShelf,
-  rulesFor,
-  withGenres,
-} from "../core/data";
+import { applyCollection, buildShelf, rulesFor } from "../core/data";
 import { algorithms } from "../core/algorithms";
 import { fitPlan } from "../core/pack";
 import { score, type Score } from "../core/rules";
@@ -21,7 +16,6 @@ import {
   type Save,
   type Tuning,
   useConfig,
-  useGenres,
   useStored,
   useTuning,
 } from "./config";
@@ -42,11 +36,7 @@ interface Result {
   key?: string;
   /** The seed whose search made this plan. Plans from before this field have none. */
   seed?: number;
-  /** The order of the search that made this plan: genre spread before score when grouping is on. */
-  rank?: number;
 }
-
-const rankOf = (r: Pick<Result, "rank" | "score">) => r.rank ?? r.score.value;
 
 /**
  * A slider with its label above it. The track fills up to the thumb.
@@ -108,7 +98,6 @@ const weightsOf = (t: Tuning) => ({
   together: t.together / 100,
   each: t.each / 100,
   steps: t.steps / 100,
-  genre: t.genre / 100,
 });
 
 /** The side panel's width in px: the default, and the narrowest that its settings fit in. */
@@ -189,11 +178,7 @@ export function App() {
     () => applyCollection(imported, config.collection),
     [config.collection],
   );
-  const genres = useGenres(all);
-  const games = useMemo(
-    () => withGenres(all, genres).filter((g) => !g.excluded),
-    [all, genres],
-  );
+  const games = useMemo(() => all.filter((g) => !g.excluded), [all]);
   const shelf = useMemo(() => buildShelf(config.shelf), [config.shelf]);
   const rules = useMemo(
     () => ({
@@ -246,12 +231,9 @@ export function App() {
   const shownGameById = useMemo(
     () =>
       new Map(
-        withGenres(
-          applyCollection(imported, shownConfig.collection),
-          genres,
-        ).map((g) => [g.id, g]),
+        applyCollection(imported, shownConfig.collection).map((g) => [g.id, g]),
       ),
-    [shownConfig.collection, genres],
+    [shownConfig.collection],
   );
 
   const stop = () => {
@@ -283,12 +265,11 @@ export function App() {
       });
       w.onmessage = ({ data }: MessageEvent<RunMessage>) => {
         done[i] = data.type === "progress" ? data.done / data.total : 1;
-        if (!best || data.rank > rankOf(best))
+        if (!best || data.score.value > best.score.value)
           best = {
             layout: data.layout,
             score: data.score,
             seed: first + i,
-            rank: data.rank,
           };
         const progress = done.reduce((a, b) => a + b) / PARALLEL;
         if (data.type === "done" && --left === 0) {
@@ -313,7 +294,6 @@ export function App() {
         iterations,
         tidy: tidy / 100,
         weights: weightsOf(t),
-        groupGenres: t.groupGenres,
         games,
         shelf,
         rules,
@@ -396,10 +376,9 @@ export function App() {
         added: r.collection.added.map(({ cube: _, ...g }) => g),
       },
     };
-    const nextGames = withGenres(
-      applyCollection(imported, pinned.collection),
-      genres,
-    ).filter((g) => !g.excluded);
+    const nextGames = applyCollection(imported, pinned.collection).filter(
+      (g) => !g.excluded,
+    );
     const nextShelf = buildShelf(next.shelf);
     const nextRules = {
       ...rulesFor(next.shelf),
@@ -462,39 +441,10 @@ export function App() {
   }, [result, shownShelf, shownGameById]);
   const behind = shownLayout?.placed.filter((p) => p.z) ?? [];
   // The open cube, or the cube under the pointer: the scores box shows its facts instead of the whole shelf's.
-  // When the pointer leaves a cube, its facts stay a moment, and for as long as the pointer is on the box, so
-  // that you can reach the genre links in it.
   const [activeCube, setActiveCube] = useState<string | null>(null);
-  const [onBox, setOnBox] = useState(false);
-  const leave = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const onActive = (id: string | null) => {
-    clearTimeout(leave.current);
-    if (id) setActiveCube(id);
-    else leave.current = setTimeout(() => setActiveCube(null), 400);
-  };
-  // A genre under the pointer: every game outside it turns see-through.
-  const [hoverGenre, setHoverGenre] = useState<string | null>(null);
-  const genreLink = (g: string) => (
-    <a
-      className="link"
-      href="#"
-      title="Point here to see every game of this genre"
-      onClick={(e) => e.preventDefault()}
-      onMouseEnter={() => setHoverGenre(g)}
-      onMouseLeave={() => setHoverGenre(null)}
-    >
-      {g}
-    </a>
-  );
   const facts =
     activeCube && shownLayout && shelf.cubes.some((c) => c.id === activeCube)
-      ? cubeFacts(
-          shelf,
-          activeCube,
-          shownLayout.placed,
-          shownGameById,
-          genreLink,
-        )
+      ? cubeFacts(shelf, activeCube, shownLayout.placed, shownGameById)
       : null;
   // The cube that a score is about: the first cube with that value.
   const cubeWith = (
@@ -660,10 +610,7 @@ export function App() {
             peek={hover}
             peekCube={hoverCube}
             onPick={(cube, game = null) => setView({ cube, game })}
-            peekGenre={hoverGenre}
-            onActive={(id) => {
-              if (!onBox || id) onActive(id);
-            }}
+            onActive={setActiveCube}
           >
             <div className="search">
               {find === null ? (
@@ -767,24 +714,12 @@ export function App() {
             {s && (
               <div className="corner">
                 {facts ? (
-                  <dl
-                    className="stats cube"
-                    onMouseEnter={() => {
-                      clearTimeout(leave.current);
-                      setOnBox(true);
-                    }}
-                    onMouseLeave={() => {
-                      setOnBox(false);
-                      setHoverGenre(null);
-                      if (!view.cube) onActive(null);
-                    }}
-                  >
+                  <dl className="stats cube">
                     <dt className="title">{facts.title}</dt>
-                    {/* A long value (a list of genres) goes under its label. */}
-                    {facts.facts.map(({ k, v, wide }) => (
+                    {facts.facts.map(({ k, v }) => (
                       <Fragment key={k}>
-                        <dt className={wide ? "wide" : undefined}>{k}</dt>
-                        <dd className={wide ? "wide" : undefined}>{v}</dd>
+                        <dt>{k}</dt>
+                        <dd>{v}</dd>
                       </Fragment>
                     ))}
                   </dl>
@@ -926,19 +861,6 @@ export function App() {
           step={1}
           onChange={set("minShown")}
         />
-        <label
-          className="check"
-          title="The search first keeps each genre in as few cubes as it can, then fills the cubes"
-        >
-          <input
-            type="checkbox"
-            checked={t.groupGenres}
-            onChange={(e) =>
-              setT((x) => ({ ...x, groupGenres: e.target.checked }))
-            }
-          />
-          <span>Keep each genre together</span>
-        </label>
         {/* Settings that most people leave alone. New settings go here unless the user says otherwise. */}
         <button className="more-open" popoverTarget="more">
           More options…
@@ -946,17 +868,6 @@ export function App() {
         {/* A popover: no backdrop, so the shelves stay in view. A click outside or Escape closes it. */}
         <div id="more" popover="auto" className="more-pop">
           <div className="more-body">
-            <Slider
-              label={
-                t.genre
-                  ? `A game outside its cube's main genre costs ${t.genre}% fill`
-                  : "Genres can mix in a cube at no cost"
-              }
-              value={t.genre}
-              max={20}
-              step={0.5}
-              onChange={set("genre")}
-            />
             <Slider
               label={`The emptiest cube counts ×${t.worst} next to the average`}
               value={t.worst}

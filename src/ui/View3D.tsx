@@ -57,8 +57,6 @@ interface Props {
   peekCube?: string | null;
   /** Open a cube, and show a game in it if one is given. Null goes back to the whole shelf. */
   onPick: (cubeId: string | null, gameId?: string | null) => void;
-  /** A genre under the pointer in a link: every game outside it turns see-through. */
-  peekGenre?: string | null;
   /** The active cube: the open one, else the one under the pointer. The scores box shows its facts. */
   onActive?: (cubeId: string | null) => void;
 }
@@ -75,7 +73,6 @@ export function View3D({
   reveal,
   peek,
   peekCube,
-  peekGenre,
   onPick,
   onActive,
 }: Props) {
@@ -120,16 +117,7 @@ export function View3D({
           .map((p) => p.gameId)
       : lit
         ? layout.placed.filter((p) => p.cubeId !== lit).map((p) => p.gameId)
-        : // In an open cube, only its own games: the other cubes stay hidden.
-          peekGenre
-          ? layout.placed
-              .filter(
-                (p) =>
-                  (!focus || p.cubeId === focus) &&
-                  !gameById.get(p.gameId)?.genres?.includes(peekGenre),
-              )
-              .map((p) => p.gameId)
-          : [],
+        : [],
   );
   // Opacity of the other boxes: 1, fading to SEE_THROUGH while a game is shown.
   const veil = useRef(1);

@@ -1,9 +1,8 @@
 // What the score is made of, as bars: the price of each rule, and each rule's share of a plan's score.
 // Bonuses are blue and costs are orange, with a + or − beside each value, so the color is never the only sign.
-import { frontRow, gapCorners, genreCounts, type Score } from "../core/rules";
+import { frontRow, gapCorners, type Score } from "../core/rules";
 import type { Game, Layout, Placed, Shelf } from "../core/types";
-import { Fragment, type ReactNode } from "react";
-import { count, type Tuning } from "./config";
+import type { Tuning } from "./config";
 
 /** One row: a label, a bar from the middle (costs go left, bonuses right), and the value. */
 function Bars({
@@ -50,7 +49,6 @@ export function Prices({ t }: { t: Tuning }) {
           ["Game below the minimum", -t.few],
           ["Cube front of hidden games", -t.hidden],
           ["Step in a pile side", -t.steps],
-          ["Game outside its cube's genre", -t.genre],
         ]}
       />
     </div>
@@ -74,7 +72,6 @@ export function ScoreBars({ score }: { score: Score }) {
       ["Cubes with too few games", p.few],
       ["Hidden games", p.hidden],
       ["Steps in pile sides", p.steps],
-      ["Games outside their cube's genre", p.genre ?? 0],
       ["Games not placed", p.unplaced],
     ] as [string, number][]
   )
@@ -141,7 +138,6 @@ const facts = (
   ["Games in view", Object.values(s.shown).reduce((a, b) => a + b, 0), String],
   ["Games in the back row", l.placed.filter((p) => p.z).length, String],
   ["Expansions with their base game", s.together, String],
-  ["Games outside their cube's genre", s.offGenre ?? 0, String],
   ["Games not placed", l.unplaced.length, String],
 ];
 
@@ -180,24 +176,13 @@ export function Changes({
   );
 }
 
-/** One fact: a label and its value. Wide: the value goes under the label (lists of genres). */
-export interface Fact {
-  k: string;
-  v: ReactNode;
-  wide?: boolean;
-}
-
-/**
- * Facts about one cube, for the scores box while the cube is active: its games, fill, gap corners and genres.
- * `genre` draws a genre's name: a link that shows the games of that genre.
- */
+/** Facts about one cube, for the scores box while the cube is active: its games, fill and gap corners. */
 export function cubeFacts(
   shelf: Shelf,
   cubeId: string,
   placed: Placed[],
   gameById: Map<string, Game>,
-  genre: (name: string) => ReactNode,
-): { title: string; facts: Fact[] } {
+): { title: string; facts: { k: string; v: string | number }[] } {
   const cube = shelf.cubes.find((c) => c.id === cubeId)!;
   const unit = shelf.units.find((u) => u.id === cube.unitId);
   const boxes = placed.filter(
@@ -207,23 +192,9 @@ export function cubeFacts(
   const fill = front.reduce((a, b) => a + b.w * b.h, 0) / (cube.w * cube.h);
   const corners = boxes.length ? Math.max(0, gapCorners(cube, front) - 4) : 0;
   const games = boxes.map((p) => gameById.get(p.gameId)!);
-  // Every family of every game: a game counts in each of its families.
-  const genres = genreCounts(games.map((g) => g.genres));
-  const known = games.filter((g) => g.genres?.length).length;
-  // Genres in a tie for the most games are all main.
-  const main = genres.filter(([, n]) => n === genres[0]?.[1]);
   const families = games.filter(
     (g) => g.baseId && boxes.some((p) => p.gameId === g.baseId),
   ).length;
-  // Genre names, each a link, split by commas.
-  const list = (xs: [string, number][], n: boolean) =>
-    xs.map(([g, k], i) => (
-      <Fragment key={g}>
-        {i ? ", " : ""}
-        {genre(g)}
-        {n ? ` ${k}` : ""}
-      </Fragment>
-    ));
   return {
     title: `${unit?.name ?? "Cube"} · row ${cube.row + 1}, column ${cube.col + 1}`,
     facts: [
@@ -232,31 +203,6 @@ export function cubeFacts(
       { k: "Back row", v: boxes.length - front.length },
       { k: "Extra corners", v: corners },
       ...(families ? [{ k: "With their base game", v: families }] : []),
-      { k: "With a genre", v: `${known} of ${boxes.length}` },
-      main.length
-        ? {
-            k: main.length > 1 ? "Main genres" : "Main genre",
-            v: (
-              <>
-                {list(main, false)} (
-                {main.length > 1
-                  ? `${main[0][1]} each`
-                  : count(main[0][1], "game")}
-                )
-              </>
-            ),
-            wide: true,
-          }
-        : { k: "Main genre", v: "Not known" },
-      ...(genres.length > main.length
-        ? [
-            {
-              k: "Other genres",
-              v: list(genres.slice(main.length), true),
-              wide: true,
-            },
-          ]
-        : []),
     ],
   };
 }

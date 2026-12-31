@@ -6,15 +6,9 @@
 // a person in a browser (secret TURNSTILE_SECRET). /mcp is open to AI apps, so the BGG cache and limits below
 // guard both routes. The D1 database GAMES keeps public facts about games (src/games.ts): BGG is asked only for new
 // or old facts, and /api/games gives pages what a short link leaves out.
-import { bggGet, fetchThings, formatGenres, readCollection } from "./core/bgg";
+import { bggGet, readCollection } from "./core/bgg";
 import type { Known } from "./core/link";
-import {
-  type D1,
-  findGame,
-  saveThings,
-  storedThings,
-  thingLoader,
-} from "./games";
+import { type D1, findGame, storedThings, thingLoader } from "./games";
 import { mcp } from "./mcp";
 
 interface Env {
@@ -68,9 +62,6 @@ export class BggBudget {
     return new Response("ok");
   }
 }
-
-/** Games without genres that one /api/games request reads from BGG again: 5 BGG requests of 20 games. */
-const GENRE_READS = 100;
 
 const GOOGLE = "googledf72502e776b8fbe";
 
@@ -256,14 +247,10 @@ async function lookup(
 /**
  * What D1 knows about these games, by BGG ids or by link codes, for links. Any age: a link must open for as long as
  * the store has the game. `assign` gives a code to each known game that has none (migrations/0002_codes.sql).
- * With `get`, games stored before Snug read genres are read from BGG again, up to GENRE_READS of them, so that the
- * page always gets genres. If BGG does not answer, they come without genres.
  */
 async function known(
   env: Env,
   q: { ids?: string[]; codes?: number[]; assign?: boolean },
-  get?: (path: string) => Promise<string>,
-  ctx?: Ctx,
 ): Promise<Known[]> {
   const db = env.GAMES;
   let ids = q.ids ?? [];
@@ -292,27 +279,13 @@ async function known(
     .bind(list)
     .all<{ n: number; game_id: string }>();
   const code = new Map(results.map((r) => [r.game_id, r.n]));
-  let things = await storedThings(db, ids);
-  const old = things
-    .filter((t) => !t.genres)
-    .map((t) => t.id)
-    .slice(0, GENRE_READS);
-  if (get && ctx && old.length) {
-    try {
-      const read = new Map((await fetchThings(old, get)).map((t) => [t.id, t]));
-      ctx.waitUntil(saveThings(db, [...read.values()]));
-      things = things.map((t) => read.get(t.id) ?? t);
-    } catch {
-      /* the stored facts, without genres */
-    }
-  }
+  const things = await storedThings(db, ids);
   return things.map((t) => ({
     id: t.id,
     name: t.name,
     ...(t.common ? { common: t.common } : {}),
     editions: t.editions.map(({ id, size }) => ({ id, size })),
     ...(code.has(t.id) ? { code: code.get(t.id) } : {}),
-    ...(t.genres ? { genres: t.genres } : {}),
   }));
 }
 
@@ -346,17 +319,9 @@ async function bggCollection(
     );
     const sized = games.filter((g) => g.mine ?? g.common);
     const tsv = [
-      "bgg_id\tname\tsize_in\tbase_id\tversions_with_size\tcolor\tgenres",
+      "bgg_id\tname\tsize_in\tbase_id\tversions_with_size\tcolor",
       ...sized.map((g) =>
-        [
-          g.id,
-          g.name,
-          g.mine ?? g.common,
-          g.baseId,
-          g.versions,
-          "",
-          g.genres?.length ? formatGenres(g.genres) : "",
-        ]
+        [g.id, g.name, g.mine ?? g.common, g.baseId, g.versions, ""]
           .join("\t")
           .replace(/\t+$/, ""),
       ),
@@ -416,12 +381,7 @@ export default {
       )
         return json({ error: "Send up to 2000 BGG ids or codes." }, 400);
       return json({
-        games: await known(
-          env,
-          { ids, codes, assign: q.assign === true },
-          bggAccess(req, env),
-          ctx,
-        ),
+        games: await known(env, { ids, codes, assign: q.assign === true }),
       });
     }
     if (url.pathname !== "/api/bgg") return json({ error: "Not found" }, 404);

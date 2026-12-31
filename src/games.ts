@@ -1,12 +1,6 @@
 // The Worker's store of BGG facts in D1 (migrations/): games, their editions with box sizes, and name searches.
 // It holds only public facts about games. It answers before BGG, so repeat lookups cost no BGG requests.
-import {
-  fetchThings,
-  formatGenres,
-  parseGenres,
-  searchGame,
-  type Thing,
-} from "./core/bgg";
+import { fetchThings, searchGame, type Thing } from "./core/bgg";
 
 /** The part of Cloudflare's D1 binding that Snug uses. */
 export interface D1 {
@@ -33,7 +27,6 @@ interface GameRow {
   versions: string;
   bases: string;
   thumb: string | null;
-  genres: string | null;
 }
 interface EditionRow {
   id: string;
@@ -42,10 +35,7 @@ interface EditionRow {
   size_in: string;
 }
 
-/**
- * The stored facts of these games, read from BGG since `since` (ms). Two queries, whatever the number of games.
- * With `since`, a game stored before Snug read genres counts as not fresh.
- */
+/** The stored facts of these games, read from BGG since `since` (ms). Two queries, whatever the number of games. */
 export async function storedThings(
   db: D1,
   ids: string[],
@@ -56,7 +46,7 @@ export async function storedThings(
   const [{ results: games }, { results: eds }] = await Promise.all([
     db
       .prepare(
-        "SELECT id, name, size_in, versions, bases, thumb, genres FROM games WHERE id IN (SELECT value FROM json_each(?1)) AND read_at >= ?2 AND (?2 = 0 OR genres IS NOT NULL)",
+        "SELECT id, name, size_in, versions, bases, thumb FROM games WHERE id IN (SELECT value FROM json_each(?1)) AND read_at >= ?2",
       )
       .bind(list, since)
       .all<GameRow>(),
@@ -77,7 +67,6 @@ export async function storedThings(
       .filter((e) => e.game_id === g.id)
       .map((e) => ({ id: e.id, name: e.name, size: e.size_in })),
     ...(g.thumb ? { thumb: g.thumb } : {}),
-    ...(g.genres !== null ? { genres: parseGenres(g.genres) } : {}),
   }));
 }
 
@@ -93,7 +82,6 @@ export async function saveThings(db: D1, things: Thing[]): Promise<void> {
         versions: t.versions,
         bases: t.bases.join(","),
         thumb: t.thumb ?? null,
-        genres: t.genres?.length ? formatGenres(t.genres) : "",
       })),
     );
     const eds = JSON.stringify(
@@ -109,8 +97,8 @@ export async function saveThings(db: D1, things: Thing[]): Promise<void> {
     await db.batch([
       db
         .prepare(
-          `INSERT OR REPLACE INTO games (id, name, size_in, versions, bases, thumb, genres, read_at)
-        SELECT value ->> 'id', value ->> 'name', value ->> 'size', value ->> 'versions', value ->> 'bases', value ->> 'thumb', value ->> 'genres', ?2 FROM json_each(?1)`,
+          `INSERT OR REPLACE INTO games (id, name, size_in, versions, bases, thumb, read_at)
+        SELECT value ->> 'id', value ->> 'name', value ->> 'size', value ->> 'versions', value ->> 'bases', value ->> 'thumb', ?2 FROM json_each(?1)`,
         )
         .bind(games, now),
       db

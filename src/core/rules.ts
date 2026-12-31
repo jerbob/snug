@@ -191,8 +191,6 @@ export interface Score {
   fewestShown: number;
   /** Front faces of back-row games, hidden by the front row, in cube fronts: 1.0 is one whole cube front. */
   hidden: number;
-  /** Games outside the main genre of their cube, in all cubes. 0 when the genre setting is off. */
-  offGenre?: number;
   /** What each rule adds to `value`: the parts add up to it. Results saved before this field have none. */
   parts?: ScoreParts;
 }
@@ -213,8 +211,6 @@ export interface ScoreParts {
   worst: number;
   /** Expansions in the same cube as their base game. */
   together: number;
-  /** Games outside the main genre of their cube. */
-  genre: number;
   /** Back-row games that the front row hides. */
   hidden: number;
   /** Games that did not fit. */
@@ -311,8 +307,6 @@ export interface Weights {
   each: number;
   /** Fill that each step in the side of a pile costs its cube (pileSteps). 0: off. */
   steps: number;
-  /** Fill that each game outside the main genre of its cube costs the cube (offGenre). 0: off. */
-  genre: number;
 }
 export const DEFAULT_WEIGHTS: Weights = {
   worst: 0.5,
@@ -322,91 +316,7 @@ export const DEFAULT_WEIGHTS: Weights = {
   together: 0.001,
   each: EACH_SHOWN,
   steps: 0,
-  genre: 0,
 };
-
-/**
- * Games outside the main genre of their cube: the genre that the most of its games have. A game with several genres
- * counts in each of them, so it is outside only when it shares none with the main genre.
- * Games with no known genre count nothing. A cube of party games and one strategy game has 1.
- */
-export function offGenre(cube: (string[] | undefined)[]): number {
-  return (
-    cube.filter((g) => g?.length).length - (genreCounts(cube)[0]?.[1] ?? 0)
-  );
-}
-
-/** The cubes that each genre uses, by game, for the genres that `which` gives. */
-function genreCubes(
-  layout: Layout,
-  games: Game[],
-  which: (g: Game) => string[] | undefined,
-) {
-  const byId = new Map(games.map((g) => [g.id, which(g)]));
-  const cubes = new Map<string, Map<string, number>>();
-  for (const p of layout.placed)
-    for (const g of new Set(byId.get(p.gameId) ?? [])) {
-      const count = cubes.get(g) ?? new Map<string, number>();
-      count.set(p.cubeId, (count.get(p.cubeId) ?? 0) + 1);
-      cubes.set(g, count);
-    }
-  return cubes;
-}
-
-const spreadOf = (cubes: Map<string, Map<string, number>>) =>
-  [...cubes.values()].reduce((n, c) => n + c.size - 1, 0);
-
-const splitOf = (cubes: Map<string, Map<string, number>>) => {
-  let split = 0;
-  for (const count of cubes.values()) {
-    const all = [...count.values()].reduce((a, b) => a + b, 0);
-    split += all - Math.max(...count.values());
-  }
-  return split;
-};
-
-/** Extra cubes that the genres use: 0 when every genre is in one cube. */
-export function genreSpread(layout: Layout, games: Game[]): number {
-  return spreadOf(genreCubes(layout, games, (g) => g.genres));
-}
-
-/** The grouping search uses each game's one `group` family, so it can put every group in one cube. */
-const groupCubes = (layout: Layout, games: Game[]) =>
-  genreCubes(layout, games, (g) => (g.group ? [g.group] : undefined));
-
-/**
- * The order of the search: unplaced games first, then grouping, then the score. Grouping is a separate step,
- * not a fill weight: one game outside its group's main cube costs more than any gain in fill, and an unplaced game
- * costs most. Extra cubes break ties between layouts with the same number of grouped games.
- */
-export const GROUP_SPLIT = 100;
-export const GROUP_SPREAD = 1;
-export const GROUP_UNPLACED = 1_000_000;
-export function rankLayout(
-  layout: Layout,
-  value: number,
-  group: boolean,
-  games: Game[],
-): number {
-  if (!group) return value;
-  const cubes = groupCubes(layout, games);
-  return (
-    value -
-    GROUP_UNPLACED * layout.unplaced.length -
-    GROUP_SPLIT * splitOf(cubes) -
-    GROUP_SPREAD * spreadOf(cubes)
-  );
-}
-
-/** How many of a cube's games have each genre, the most common first. The first is the cube's main genre. */
-export function genreCounts(
-  cube: (string[] | undefined)[],
-): [string, number][] {
-  const n = new Map<string, number>();
-  for (const g of cube)
-    for (const x of new Set(g ?? [])) n.set(x, (n.get(x) ?? 0) + 1);
-  return [...n].sort((a, b) => b[1] - a[1]);
-}
 
 // The help window (src/ui/Help.tsx) explains this in plain English. When this changes, update it in the same commit.
 export function score(
@@ -421,12 +331,9 @@ export function score(
   const extraCorners: Record<string, number> = {};
   const quality: Record<string, number> = {};
   const shown: Record<string, number> = {};
-  const parts = { corners: 0, few: 0, each: 0, steps: 0, genre: 0 };
-  let offGenres = 0;
-  const genres = w.genre ? new Map(games.map((g) => [g.id, g.genres])) : null;
+  const parts = { corners: 0, few: 0, each: 0, steps: 0 };
   for (const cube of shelf.cubes) {
-    const inCube = layout.placed.filter((p) => p.cubeId === cube.id);
-    const boxes = frontRow(inCube);
+    const boxes = frontRow(layout.placed.filter((p) => p.cubeId === cube.id));
     fills[cube.id] =
       boxes.reduce((a, b) => a + b.w * b.h, 0) / (cube.w * cube.h);
     extraCorners[cube.id] = Math.max(0, gapCorners(cube, boxes) - 4);
@@ -437,20 +344,9 @@ export function score(
       few: -w.few * few,
       each: w.each * boxes.length,
       steps: w.steps ? -w.steps * pileSteps(boxes) : 0,
-      genre: 0,
     };
-    if (genres) {
-      const off = offGenre(inCube.map((p) => genres.get(p.gameId)));
-      offGenres += off;
-      part.genre = -w.genre * off;
-    }
     quality[cube.id] =
-      fills[cube.id] +
-      part.corners +
-      part.few +
-      part.each +
-      part.steps +
-      part.genre;
+      fills[cube.id] + part.corners + part.few + part.each + part.steps;
     for (const k of Object.keys(parts) as (keyof typeof parts)[])
       parts[k] += part[k] / shelf.cubes.length;
   }
@@ -500,6 +396,5 @@ export function score(
     shown,
     fewestShown: min(shown),
     hidden,
-    offGenre: offGenres,
   };
 }

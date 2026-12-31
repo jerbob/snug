@@ -24,13 +24,6 @@ export interface Game {
   cube?: string;
   /** The user's favourite: the planner keeps this game on the front row of its cube, never in the back row. */
   favourite?: boolean;
-  /** BGG's families and the Traitor Game mechanism, in BGG's order (src/core/bgg.ts). Left out: not known. */
-  genres?: string[];
-  /**
-   * The family or mechanism used by the grouping search (withGenres): Game and Series first, then the most
-   * common one. The facts and the links use every family, so a broad family does not hide a more telling one.
-   */
-  group?: string;
 }
 
 export interface Cube {
@@ -128,8 +121,6 @@ export interface PackInput {
   tidy: number;
   /** The other weights of the score. Missing ones take their defaults (DEFAULT_WEIGHTS in rules.ts). */
   weights?: Partial<import("./rules").Weights>;
-  /** Keep each genre in as few cubes as possible, before fill. Off: only the genre weight counts. */
-  groupGenres?: boolean;
   onProgress?: (done: number, best: Layout) => void;
 }
 

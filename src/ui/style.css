@@ -228,63 +228,6 @@ body.resizing .splitter::after {
 .field b {
   color: var(--accent);
 }
-.check {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: var(--tile);
-  color: #d5dbe3;
-  font-size: 12px;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-.check:hover {
-  background: #2b323e;
-}
-.check:has(input:checked) {
-  background: #313a47;
-}
-.check input[type="checkbox"] {
-  appearance: none;
-  -webkit-appearance: none;
-  flex: none;
-  width: 36px;
-  height: 20px;
-  margin: 0;
-  padding: 0;
-  border: none;
-  border-radius: 999px;
-  background: #3a4250;
-  position: relative;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-.check input[type="checkbox"]::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #8b96a6;
-  transition:
-    transform 0.15s,
-    background 0.15s;
-}
-.check input[type="checkbox"]:checked {
-  background: var(--accent);
-}
-.check input[type="checkbox"]:checked::after {
-  transform: translateX(16px);
-  background: #fff;
-}
-.check input[type="checkbox"]:focus-visible {
-  outline: 1px solid var(--accent);
-  outline-offset: 2px;
-}
 
 .star {
   padding: 2px 6px;
@@ -452,7 +395,7 @@ button.primary:hover {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-/* The active cube's facts, in the same box: its name on top, and long values (genres) under their label. */
+/* The active cube's facts, in the same box, with its name on top. */
 .view3d .stats.cube {
   width: 240px;
 }
@@ -460,13 +403,6 @@ button.primary:hover {
   grid-column: 1 / -1;
   color: #d5dbe3;
   margin-bottom: 4px;
-}
-.view3d .stats .wide {
-  grid-column: 1 / -1;
-}
-.view3d .stats dd.wide {
-  text-align: left;
-  margin-top: -2px;
 }
 .top {
   display: flex;
@@ -1833,14 +1769,6 @@ button.primary.stale:hover {
   input[type="checkbox"] {
     width: 20px;
     height: 20px;
-  }
-  .check input[type="checkbox"] {
-    width: 40px;
-    height: 24px;
-  }
-  .check input[type="checkbox"]::after {
-    width: 18px;
-    height: 18px;
   }
   .top .help {
     width: 36px;
