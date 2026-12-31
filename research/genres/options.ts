@@ -25,16 +25,32 @@ const OPTIONS: { key: string; name: string; idea: string; rules: Rule[] }[] = [
   {
     key: "style",
     name: "Play style",
-    idea: "What kind of game is it? The closest to the piles you gave me, plus Family and Adventure.",
+    idea: "What kind of game is it? Your five piles, plus Adventure, Dexterity, Cooperative, Dice and luck, and Light strategy.",
     rules: [
-      "Party",
-      "Social deduction",
-      "Card games",
-      "Abstract",
-      "Family",
-      "Adventure",
-      "Strategy",
-    ].map((s) => [s, (g) => is(g, s)] as Rule),
+      ["Dexterity", (g) => has(g, "Action / Dexterity")],
+      ["Party", (g) => is(g, "Party")],
+      ["Social deduction", (g) => is(g, "Social deduction")],
+      [
+        "Card games",
+        (g) => is(g, "Card games") || (is(g, "Family") && has(g, "Card Game")),
+      ],
+      // Battleship is the one game of the second kind: two players, a grid and logic.
+      [
+        "Abstract",
+        (g) =>
+          is(g, "Abstract") || (g.max === 2 && has(g, "Deduction") && !coop(g)),
+      ],
+      ["Adventure", (g) => is(g, "Adventure")],
+      ["Cooperative", (g) => is(g, "Family") && coop(g)],
+      [
+        "Dice and luck",
+        (g) =>
+          is(g, "Family") &&
+          has(g, "Push Your Luck", "Dice Rolling", "Roll / Spin and Move"),
+      ],
+      ["Strategy", (g) => is(g, "Strategy")],
+      ["Light strategy", rest],
+    ],
   },
   {
     key: "broad",
