@@ -1,0 +1,1144 @@
+{
+  "options": [
+    {
+      "key": "style",
+      "name": "Play style",
+      "idea": "What kind of game is it? The closest to the piles you gave me, plus Family and Adventure.",
+      "piles": [
+        "Party",
+        "Social deduction",
+        "Card games",
+        "Abstract",
+        "Family",
+        "Adventure",
+        "Strategy"
+      ]
+    },
+    {
+      "key": "broad",
+      "name": "Play style, broad",
+      "idea": "The same idea with only four big piles, so each pile fills two or three cubes.",
+      "piles": [
+        "Party and bluffing",
+        "Big games",
+        "Card games",
+        "Light board games"
+      ]
+    },
+    {
+      "key": "fine",
+      "name": "Play style, fine",
+      "idea": "Small, exact piles by the main thing you do. Most piles fit in one cube.",
+      "piles": [
+        "Hidden roles",
+        "Stacking",
+        "Words and clues",
+        "Tricks and shared hands",
+        "Abstract duels",
+        "Story and campaign",
+        "Fight for the map",
+        "Build an engine",
+        "Push your luck",
+        "Quick cards",
+        "Move and place"
+      ]
+    },
+    {
+      "key": "occasion",
+      "name": "Occasion",
+      "idea": "When would you take it off the shelf? Mixes group size, length and weight.",
+      "piles": [
+        "Just the two of us",
+        "The whole evening",
+        "A room full of people",
+        "Warm-up or last game",
+        "Normal game night"
+      ]
+    },
+    {
+      "key": "players",
+      "name": "Group size",
+      "idea": "How many people are at the table? Uses only the most players that the box allows.",
+      "piles": ["Two only", "Up to 4", "Up to 6", "7 or more"]
+    },
+    {
+      "key": "size",
+      "name": "Length and weight",
+      "idea": "How much game is it? From a quick, simple game to a long, heavy one.",
+      "piles": ["Heavy", "Medium", "Light", "Quick and simple"]
+    },
+    {
+      "key": "against",
+      "name": "With or against",
+      "idea": "Who do you play against? Together, in teams, one enemy, or a race where nobody attacks.",
+      "piles": [
+        "Secret enemies",
+        "All together",
+        "Team against team",
+        "One against one",
+        "Attack each other",
+        "Everyone for themselves"
+      ]
+    },
+    {
+      "key": "theme",
+      "name": "Theme",
+      "idea": "What world is the box about? Ignores how the game plays.",
+      "piles": [
+        "Horror and mystery",
+        "Space and machines",
+        "Animals and nature",
+        "Fantasy",
+        "Sea and rivers",
+        "History and trade",
+        "No theme"
+      ]
+    }
+  ],
+  "games": [
+    {
+      "id": "316377",
+      "name": "7 Wonders",
+      "min": 3,
+      "max": 7,
+      "time": 30,
+      "weight": 2.3,
+      "labels": {
+        "style": "Card games",
+        "broad": "Card games",
+        "fine": "Build an engine",
+        "occasion": "Normal game night",
+        "players": "7 or more",
+        "size": "Medium",
+        "against": "Everyone for themselves",
+        "theme": "History and trade"
+      }
+    },
+    {
+      "id": "359871",
+      "name": "Arcs",
+      "min": 2,
+      "max": 4,
+      "time": 120,
+      "weight": 3.5,
+      "labels": {
+        "style": "Strategy",
+        "broad": "Big games",
+        "fine": "Fight for the map",
+        "occasion": "The whole evening",
+        "players": "Up to 4",
+        "size": "Heavy",
+        "against": "Attack each other",
+        "theme": "Space and machines"
+      }
+    },
+    {
+      "id": "463126",
+      "name": "Arkham Horror: The Card Game",
+      "min": 1,
+      "max": 4,
+      "time": 120,
+      "weight": 3.8,
+      "labels": {
+        "style": "Adventure",
+        "broad": "Big games",
+        "fine": "Story and campaign",
+        "occasion": "The whole evening",
+        "players": "Up to 4",
+        "size": "Heavy",
+        "against": "All together",
+        "theme": "Horror and mystery"
+      }
+    },
+    {
+      "id": "367396",
+      "name": "Avalon",
+      "min": 5,
+      "max": 10,
+      "time": 30,
+      "weight": 2.2,
+      "labels": {
+        "style": "Social deduction",
+        "broad": "Party and bluffing",
+        "fine": "Hidden roles",
+        "occasion": "A room full of people",
+        "players": "7 or more",
+        "size": "Light",
+        "against": "Secret enemies",
+        "theme": "Fantasy"
+      }
+    },
+    {
+      "id": "297985",
+      "name": "Battle Line: Medieval",
+      "min": 2,
+      "max": 2,
+      "time": 30,
+      "weight": 1.8,
+      "labels": {
+        "style": "Card games",
+        "broad": "Card games",
+        "fine": "Quick cards",
+        "occasion": "Just the two of us",
+        "players": "Two only",
+        "size": "Light",
+        "against": "One against one",
+        "theme": "History and trade"
+      }
+    },
+    {
+      "id": "2425",
+      "name": "Battleship",
+      "min": 2,
+      "max": 2,
+      "time": 30,
+      "weight": 1.2,
+      "labels": {
+        "style": "Family",
+        "broad": "Light board games",
+        "fine": "Move and place",
+        "occasion": "Just the two of us",
+        "players": "Two only",
+        "size": "Quick and simple",
+        "against": "One against one",
+        "theme": "Sea and rivers"
+      }
+    },
+    {
+      "id": "240980",
+      "name": "Blood on the Clocktower",
+      "min": 5,
+      "max": 21,
+      "time": 120,
+      "weight": 3,
+      "labels": {
+        "style": "Social deduction",
+        "broad": "Party and bluffing",
+        "fine": "Hidden roles",
+        "occasion": "The whole evening",
+        "players": "7 or more",
+        "size": "Heavy",
+        "against": "Secret enemies",
+        "theme": "Horror and mystery"
+      }
+    },
+    {
+      "id": "413246",
+      "name": "Bomb Busters",
+      "min": 2,
+      "max": 5,
+      "time": 30,
+      "weight": 2,
+      "labels": {
+        "style": "Family",
+        "broad": "Light board games",
+        "fine": "Tricks and shared hands",
+        "occasion": "Warm-up or last game",
+        "players": "Up to 6",
+        "size": "Light",
+        "against": "All together",
+        "theme": "No theme"
+      }
+    },
+    {
+      "id": "131835",
+      "name": "Boss Monster: The Dungeon Building Card Game",
+      "min": 2,
+      "max": 4,
+      "time": 30,
+      "weight": 1.8,
+      "labels": {
+        "style": "Card games",
+        "broad": "Card games",
+        "fine": "Quick cards",
+        "occasion": "Warm-up or last game",
+        "players": "Up to 4",
+        "size": "Light",
+        "against": "Attack each other",
+        "theme": "Fantasy"
+      }
+    },
+    {
+      "id": "4390",
+      "name": "Carcassonne: Hunters and Gatherers",
+      "min": 2,
+      "max": 5,
+      "time": 40,
+      "weight": 1.9,
+      "labels": {
+        "style": "Family",
+        "broad": "Light board games",
+        "fine": "Move and place",
+        "occasion": "Normal game night",
+        "players": "Up to 6",
+        "size": "Light",
+        "against": "Everyone for themselves",
+        "theme": "Animals and nature"
+      }
+    },
+    {
+      "id": "13",
+      "name": "Catan",
+      "min": 3,
+      "max": 4,
+      "time": 120,
+      "weight": 2.3,
+      "labels": {
+        "style": "Strategy",
+        "broad": "Big games",
+        "fine": "Build an engine",
+        "occasion": "The whole evening",
+        "players": "Up to 4",
+        "size": "Medium",
+        "against": "Attack each other",
+        "theme": "History and trade"
+      }
+    },
+    {
+      "id": "205398",
+      "name": "Citadels",
+      "min": 2,
+      "max": 8,
+      "time": 60,
+      "weight": 2,
+      "labels": {
+        "style": "Family",
+        "broad": "Light board games",
+        "fine": "Quick cards",
+        "occasion": "Normal game night",
+        "players": "7 or more",
+        "size": "Medium",
+        "against": "Attack each other",
+        "theme": "History and trade"
+      }
+    },
+    {
+      "id": "402283",
+      "name": "Courtisans",
+      "min": 2,
+      "max": 5,
+      "time": 30,
+      "weight": 1.3,
+      "labels": {
+        "style": "Party",
+        "broad": "Party and bluffing",
+        "fine": "Quick cards",
+        "occasion": "Warm-up or last game",
+        "players": "Up to 6",
+        "size": "Quick and simple",
+        "against": "Attack each other",
+        "theme": "History and trade"
+      }
+    },
+    {
+      "id": "225694",
+      "name": "Decrypto",
+      "min": 3,
+      "max": 8,
+      "time": 45,
+      "weight": 1.8,
+      "labels": {
+        "style": "Party",
+        "broad": "Party and bluffing",
+        "fine": "Words and clues",
+        "occasion": "A room full of people",
+        "players": "7 or more",
+        "size": "Medium",
+        "against": "Team against team",
+        "theme": "No theme"
+      }
+    },
+    {
+      "id": "397931",
+      "name": "Deep Regrets",
+      "min": 1,
+      "max": 5,
+      "time": 150,
+      "weight": 2.4,
+      "labels": {
+        "style": "Adventure",
+        "broad": "Big games",
+        "fine": "Push your luck",
+        "occasion": "The whole evening",
+        "players": "Up to 6",
+        "size": "Medium",
+        "against": "Everyone for themselves",
+        "theme": "Horror and mystery"
+      }
+    },
+    {
+      "id": "169654",
+      "name": "Deep Sea Adventure",
+      "min": 2,
+      "max": 6,
+      "time": 30,
+      "weight": 1.2,
+      "labels": {
+        "style": "Family",
+        "broad": "Light board games",
+        "fine": "Push your luck",
+        "occasion": "Warm-up or last game",
+        "players": "Up to 6",
+        "size": "Quick and simple",
+        "against": "Everyone for themselves",
+        "theme": "Sea and rivers"
+      }
+    },
+    {
+      "id": "227456",
+      "name": "Escape the Dark Castle",
+      "min": 1,
+      "max": 4,
+      "time": 45,
+      "weight": 1.2,
+      "labels": {
+        "style": "Adventure",
+        "broad": "Big games",
+        "fine": "Story and campaign",
+        "occasion": "Normal game night",
+        "players": "Up to 4",
+        "size": "Light",
+        "against": "All together",
+        "theme": "Horror and mystery"
+      }
+    },
+    {
+      "id": "280748",
+      "name": "Escape the Dark Sector",
+      "min": 1,
+      "max": 4,
+      "time": 60,
+      "weight": 2.1,
+      "labels": {
+        "style": "Adventure",
+        "broad": "Big games",
+        "fine": "Story and campaign",
+        "occasion": "Normal game night",
+        "players": "Up to 4",
+        "size": "Medium",
+        "against": "All together",
+        "theme": "Horror and mystery"
+      }
+    },
+    {
+      "id": "463441",
+      "name": "Flip 7: With A Vengeance",
+      "min": 3,
+      "max": 28,
+      "time": 20,
+      "weight": 1,
+      "labels": {
+        "style": "Party",
+        "broad": "Party and bluffing",
+        "fine": "Push your luck",
+        "occasion": "A room full of people",
+        "players": "7 or more",
+        "size": "Quick and simple",
+        "against": "Attack each other",
+        "theme": "No theme"
+      }
+    },
+    {
+      "id": "386989",
+      "name": "Focus",
+      "min": 2,
+      "max": 2,
+      "time": 15,
+      "weight": 1.1,
+      "labels": {
+        "style": "Party",
+        "broad": "Party and bluffing",
+        "fine": "Words and clues",
+        "occasion": "Just the two of us",
+        "players": "Two only",
+        "size": "Quick and simple",
+        "against": "All together",
+        "theme": "No theme"
+      }
+    },
+    {
+      "id": "336794",
+      "name": "Galaxy Trucker",
+      "min": 2,
+      "max": 4,
+      "time": 30,
+      "weight": 2.3,
+      "labels": {
+        "style": "Strategy",
+        "broad": "Big games",
+        "fine": "Push your luck",
+        "occasion": "Normal game night",
+        "players": "Up to 4",
+        "size": "Medium",
+        "against": "Everyone for themselves",
+        "theme": "Space and machines"
+      }
+    },
+    {
+      "id": "174430",
+      "name": "Gloomhaven",
+      "min": 1,
+      "max": 4,
+      "time": 120,
+      "weight": 3.9,
+      "labels": {
+        "style": "Adventure",
+        "broad": "Big games",
+        "fine": "Story and campaign",
+        "occasion": "The whole evening",
+        "players": "Up to 4",
+        "size": "Heavy",
+        "against": "All together",
+        "theme": "Fantasy"
+      }
+    },
+    {
+      "id": "311322",
+      "name": "Herd Mentality",
+      "min": 4,
+      "max": 20,
+      "time": 30,
+      "weight": 1,
+      "labels": {
+        "style": "Party",
+        "broad": "Party and bluffing",
+        "fine": "Words and clues",
+        "occasion": "A room full of people",
+        "players": "7 or more",
+        "size": "Quick and simple",
+        "against": "Everyone for themselves",
+        "theme": "Animals and nature"
+      }
+    },
+    {
+      "id": "2452",
+      "name": "Jenga",
+      "min": 1,
+      "max": 8,
+      "time": 20,
+      "weight": 1.1,
+      "labels": {
+        "style": "Party",
+        "broad": "Party and bluffing",
+        "fine": "Stacking",
+        "occasion": "A room full of people",
+        "players": "7 or more",
+        "size": "Quick and simple",
+        "against": "Everyone for themselves",
+        "theme": "No theme"
+      }
+    },
+    {
+      "id": "254640",
+      "name": "Just One",
+      "min": 3,
+      "max": 7,
+      "time": 60,
+      "weight": 1,
+      "labels": {
+        "style": "Party",
+        "broad": "Party and bluffing",
+        "fine": "Words and clues",
+        "occasion": "A room full of people",
+        "players": "7 or more",
+        "size": "Light",
+        "against": "All together",
+        "theme": "No theme"
+      }
+    },
+    {
+      "id": "260927",
+      "name": "Mississippi Queen",
+      "min": 2,
+      "max": 6,
+      "time": 45,
+      "weight": 1.9,
+      "labels": {
+        "style": "Family",
+        "broad": "Light board games",
+        "fine": "Move and place",
+        "occasion": "Normal game night",
+        "players": "Up to 6",
+        "size": "Medium",
+        "against": "Everyone for themselves",
+        "theme": "Sea and rivers"
+      }
+    },
+    {
+      "id": "118",
+      "name": "Modern Art",
+      "min": 3,
+      "max": 5,
+      "time": 45,
+      "weight": 2.3,
+      "labels": {
+        "style": "Card games",
+        "broad": "Card games",
+        "fine": "Quick cards",
+        "occasion": "Normal game night",
+        "players": "Up to 6",
+        "size": "Medium",
+        "against": "Everyone for themselves",
+        "theme": "History and trade"
+      }
+    },
+    {
+      "id": "283151",
+      "name": "Monikers",
+      "min": 4,
+      "max": 20,
+      "time": 60,
+      "weight": 1,
+      "labels": {
+        "style": "Party",
+        "broad": "Party and bluffing",
+        "fine": "Words and clues",
+        "occasion": "A room full of people",
+        "players": "7 or more",
+        "size": "Light",
+        "against": "Everyone for themselves",
+        "theme": "No theme"
+      }
+    },
+    {
+      "id": "350663",
+      "name": "Monopoly: Dungeons & Dragons",
+      "min": 2,
+      "max": 6,
+      "time": 60,
+      "weight": 2,
+      "labels": {
+        "style": "Family",
+        "broad": "Light board games",
+        "fine": "Move and place",
+        "occasion": "Normal game night",
+        "players": "Up to 6",
+        "size": "Medium",
+        "against": "Attack each other",
+        "theme": "Fantasy"
+      }
+    },
+    {
+      "id": "188530",
+      "name": "My Favourite Things",
+      "min": 3,
+      "max": 6,
+      "time": 30,
+      "weight": 1.3,
+      "labels": {
+        "style": "Party",
+        "broad": "Party and bluffing",
+        "fine": "Tricks and shared hands",
+        "occasion": "A room full of people",
+        "players": "Up to 6",
+        "size": "Quick and simple",
+        "against": "Everyone for themselves",
+        "theme": "No theme"
+      }
+    },
+    {
+      "id": "181304",
+      "name": "Mysterium",
+      "min": 2,
+      "max": 7,
+      "time": 42,
+      "weight": 1.9,
+      "labels": {
+        "style": "Adventure",
+        "broad": "Big games",
+        "fine": "Words and clues",
+        "occasion": "Normal game night",
+        "players": "7 or more",
+        "size": "Light",
+        "against": "All together",
+        "theme": "Horror and mystery"
+      }
+    },
+    {
+      "id": "160477",
+      "name": "Onitama",
+      "min": 2,
+      "max": 2,
+      "time": 20,
+      "weight": 1.7,
+      "labels": {
+        "style": "Abstract",
+        "broad": "Light board games",
+        "fine": "Abstract duels",
+        "occasion": "Just the two of us",
+        "players": "Two only",
+        "size": "Light",
+        "against": "One against one",
+        "theme": "No theme"
+      }
+    },
+    {
+      "id": "266524",
+      "name": "Parks",
+      "min": 1,
+      "max": 5,
+      "time": 60,
+      "weight": 2.1,
+      "labels": {
+        "style": "Family",
+        "broad": "Light board games",
+        "fine": "Move and place",
+        "occasion": "Normal game night",
+        "players": "Up to 6",
+        "size": "Medium",
+        "against": "Everyone for themselves",
+        "theme": "Animals and nature"
+      }
+    },
+    {
+      "id": "312786",
+      "name": "Poetry for Neanderthals",
+      "min": 2,
+      "max": 12,
+      "time": 15,
+      "weight": 1.1,
+      "labels": {
+        "style": "Party",
+        "broad": "Party and bluffing",
+        "fine": "Words and clues",
+        "occasion": "A room full of people",
+        "players": "7 or more",
+        "size": "Quick and simple",
+        "against": "Team against team",
+        "theme": "Animals and nature"
+      }
+    },
+    {
+      "id": "367272",
+      "name": "Puerto Rico 1897",
+      "min": 2,
+      "max": 5,
+      "time": 120,
+      "weight": 3,
+      "labels": {
+        "style": "Strategy",
+        "broad": "Big games",
+        "fine": "Build an engine",
+        "occasion": "The whole evening",
+        "players": "Up to 6",
+        "size": "Heavy",
+        "against": "Everyone for themselves",
+        "theme": "History and trade"
+      }
+    },
+    {
+      "id": "244521",
+      "name": "Quacks",
+      "min": 2,
+      "max": 4,
+      "time": 45,
+      "weight": 1.9,
+      "labels": {
+        "style": "Family",
+        "broad": "Light board games",
+        "fine": "Push your luck",
+        "occasion": "Normal game night",
+        "players": "Up to 4",
+        "size": "Medium",
+        "against": "Everyone for themselves",
+        "theme": "Fantasy"
+      }
+    },
+    {
+      "id": "624",
+      "name": "Quoridor",
+      "min": 2,
+      "max": 4,
+      "time": 15,
+      "weight": 1.8,
+      "labels": {
+        "style": "Abstract",
+        "broad": "Light board games",
+        "fine": "Abstract duels",
+        "occasion": "Warm-up or last game",
+        "players": "Up to 4",
+        "size": "Light",
+        "against": "One against one",
+        "theme": "No theme"
+      }
+    },
+    {
+      "id": "405538",
+      "name": "Rafter Five",
+      "min": 1,
+      "max": 6,
+      "time": 20,
+      "weight": 1.1,
+      "labels": {
+        "style": "Family",
+        "broad": "Light board games",
+        "fine": "Stacking",
+        "occasion": "Warm-up or last game",
+        "players": "Up to 6",
+        "size": "Quick and simple",
+        "against": "Attack each other",
+        "theme": "No theme"
+      }
+    },
+    {
+      "id": "349812",
+      "name": "Ransom Notes",
+      "min": 3,
+      "max": 6,
+      "time": 90,
+      "weight": 1,
+      "labels": {
+        "style": "Party",
+        "broad": "Party and bluffing",
+        "fine": "Words and clues",
+        "occasion": "A room full of people",
+        "players": "Up to 6",
+        "size": "Light",
+        "against": "Everyone for themselves",
+        "theme": "No theme"
+      }
+    },
+    {
+      "id": "237182",
+      "name": "Root",
+      "min": 2,
+      "max": 4,
+      "time": 90,
+      "weight": 3.8,
+      "labels": {
+        "style": "Strategy",
+        "broad": "Big games",
+        "fine": "Fight for the map",
+        "occasion": "The whole evening",
+        "players": "Up to 4",
+        "size": "Heavy",
+        "against": "Attack each other",
+        "theme": "Animals and nature"
+      }
+    },
+    {
+      "id": "406322",
+      "name": "Saboteur",
+      "min": 2,
+      "max": 12,
+      "time": 30,
+      "weight": 1.8,
+      "labels": {
+        "style": "Social deduction",
+        "broad": "Party and bluffing",
+        "fine": "Hidden roles",
+        "occasion": "A room full of people",
+        "players": "7 or more",
+        "size": "Light",
+        "against": "Secret enemies",
+        "theme": "Fantasy"
+      }
+    },
+    {
+      "id": "291453",
+      "name": "SCOUT",
+      "min": 2,
+      "max": 5,
+      "time": 20,
+      "weight": 1.4,
+      "labels": {
+        "style": "Card games",
+        "broad": "Card games",
+        "fine": "Tricks and shared hands",
+        "occasion": "Warm-up or last game",
+        "players": "Up to 6",
+        "size": "Quick and simple",
+        "against": "Everyone for themselves",
+        "theme": "No theme"
+      }
+    },
+    {
+      "id": "188834",
+      "name": "Secret Hitler",
+      "min": 5,
+      "max": 10,
+      "time": 45,
+      "weight": 1.7,
+      "labels": {
+        "style": "Social deduction",
+        "broad": "Party and bluffing",
+        "fine": "Hidden roles",
+        "occasion": "A room full of people",
+        "players": "7 or more",
+        "size": "Light",
+        "against": "Secret enemies",
+        "theme": "History and trade"
+      }
+    },
+    {
+      "id": "298638",
+      "name": "Sheriff of Nottingham",
+      "min": 3,
+      "max": 6,
+      "time": 60,
+      "weight": 1.7,
+      "labels": {
+        "style": "Party",
+        "broad": "Party and bluffing",
+        "fine": "Quick cards",
+        "occasion": "A room full of people",
+        "players": "Up to 6",
+        "size": "Light",
+        "against": "Everyone for themselves",
+        "theme": "History and trade"
+      }
+    },
+    {
+      "id": "373106",
+      "name": "Sky Team",
+      "min": 2,
+      "max": 2,
+      "time": 20,
+      "weight": 2,
+      "labels": {
+        "style": "Family",
+        "broad": "Light board games",
+        "fine": "Tricks and shared hands",
+        "occasion": "Just the two of us",
+        "players": "Two only",
+        "size": "Light",
+        "against": "All together",
+        "theme": "Space and machines"
+      }
+    },
+    {
+      "id": "364073",
+      "name": "Splendor Duel",
+      "min": 2,
+      "max": 2,
+      "time": 30,
+      "weight": 2,
+      "labels": {
+        "style": "Card games",
+        "broad": "Card games",
+        "fine": "Quick cards",
+        "occasion": "Just the two of us",
+        "players": "Two only",
+        "size": "Light",
+        "against": "One against one",
+        "theme": "History and trade"
+      }
+    },
+    {
+      "id": "372559",
+      "name": "Spots",
+      "min": 1,
+      "max": 4,
+      "time": 30,
+      "weight": 1.3,
+      "labels": {
+        "style": "Family",
+        "broad": "Light board games",
+        "fine": "Push your luck",
+        "occasion": "Warm-up or last game",
+        "players": "Up to 4",
+        "size": "Quick and simple",
+        "against": "Everyone for themselves",
+        "theme": "Animals and nature"
+      }
+    },
+    {
+      "id": "223770",
+      "name": "Startups",
+      "min": 3,
+      "max": 7,
+      "time": 20,
+      "weight": 1.6,
+      "labels": {
+        "style": "Card games",
+        "broad": "Card games",
+        "fine": "Quick cards",
+        "occasion": "Warm-up or last game",
+        "players": "7 or more",
+        "size": "Light",
+        "against": "Everyone for themselves",
+        "theme": "History and trade"
+      }
+    },
+    {
+      "id": "167791",
+      "name": "Terraforming Mars",
+      "min": 1,
+      "max": 5,
+      "time": 120,
+      "weight": 3.3,
+      "labels": {
+        "style": "Strategy",
+        "broad": "Big games",
+        "fine": "Build an engine",
+        "occasion": "The whole evening",
+        "players": "Up to 6",
+        "size": "Heavy",
+        "against": "Attack each other",
+        "theme": "Space and machines"
+      }
+    },
+    {
+      "id": "324856",
+      "name": "The Crew: Mission Deep Sea",
+      "min": 3,
+      "max": 5,
+      "time": 20,
+      "weight": 2.1,
+      "labels": {
+        "style": "Card games",
+        "broad": "Card games",
+        "fine": "Tricks and shared hands",
+        "occasion": "Warm-up or last game",
+        "players": "Up to 6",
+        "size": "Light",
+        "against": "All together",
+        "theme": "Fantasy"
+      }
+    },
+    {
+      "id": "411567",
+      "name": "The Gang",
+      "min": 3,
+      "max": 6,
+      "time": 20,
+      "weight": 1.6,
+      "labels": {
+        "style": "Card games",
+        "broad": "Card games",
+        "fine": "Tricks and shared hands",
+        "occasion": "Warm-up or last game",
+        "players": "Up to 6",
+        "size": "Light",
+        "against": "All together",
+        "theme": "No theme"
+      }
+    },
+    {
+      "id": "429293",
+      "name": "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
+      "min": 1,
+      "max": 4,
+      "time": 20,
+      "weight": 1.9,
+      "labels": {
+        "style": "Card games",
+        "broad": "Card games",
+        "fine": "Tricks and shared hands",
+        "occasion": "Warm-up or last game",
+        "players": "Up to 4",
+        "size": "Light",
+        "against": "All together",
+        "theme": "Fantasy"
+      }
+    },
+    {
+      "id": "257283",
+      "name": "Tiny Epic Mechs",
+      "min": 1,
+      "max": 4,
+      "time": 60,
+      "weight": 2.6,
+      "labels": {
+        "style": "Strategy",
+        "broad": "Big games",
+        "fine": "Fight for the map",
+        "occasion": "Normal game night",
+        "players": "Up to 4",
+        "size": "Medium",
+        "against": "Attack each other",
+        "theme": "Space and machines"
+      }
+    },
+    {
+      "id": "16992",
+      "name": "Tsuro",
+      "min": 2,
+      "max": 8,
+      "time": 20,
+      "weight": 1.2,
+      "labels": {
+        "style": "Abstract",
+        "broad": "Light board games",
+        "fine": "Abstract duels",
+        "occasion": "Warm-up or last game",
+        "players": "7 or more",
+        "size": "Quick and simple",
+        "against": "Attack each other",
+        "theme": "No theme"
+      }
+    },
+    {
+      "id": "399088",
+      "name": "UNO: Show 'Em No Mercy",
+      "min": 2,
+      "max": 6,
+      "time": 30,
+      "weight": 1.4,
+      "labels": {
+        "style": "Party",
+        "broad": "Party and bluffing",
+        "fine": "Quick cards",
+        "occasion": "A room full of people",
+        "players": "Up to 6",
+        "size": "Quick and simple",
+        "against": "Attack each other",
+        "theme": "No theme"
+      }
+    },
+    {
+      "id": "262543",
+      "name": "Wavelength",
+      "min": 2,
+      "max": 12,
+      "time": 45,
+      "weight": 1.1,
+      "labels": {
+        "style": "Party",
+        "broad": "Party and bluffing",
+        "fine": "Words and clues",
+        "occasion": "A room full of people",
+        "players": "7 or more",
+        "size": "Light",
+        "against": "Team against team",
+        "theme": "No theme"
+      }
+    },
+    {
+      "id": "401880",
+      "name": "Werewolves",
+      "min": 8,
+      "max": 50,
+      "time": 90,
+      "weight": 0,
+      "labels": {
+        "style": "Social deduction",
+        "broad": "Party and bluffing",
+        "fine": "Hidden roles",
+        "occasion": "A room full of people",
+        "players": "7 or more",
+        "size": "Light",
+        "against": "Secret enemies",
+        "theme": "Horror and mystery"
+      }
+    },
+    {
+      "id": "266192",
+      "name": "Wingspan",
+      "min": 1,
+      "max": 5,
+      "time": 70,
+      "weight": 2.5,
+      "labels": {
+        "style": "Strategy",
+        "broad": "Big games",
+        "fine": "Build an engine",
+        "occasion": "Normal game night",
+        "players": "Up to 6",
+        "size": "Medium",
+        "against": "Everyone for themselves",
+        "theme": "Animals and nature"
+      }
+    }
+  ]
+}
