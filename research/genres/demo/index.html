@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Snug genre lab</title>
+    <meta
+      name="claude:search"
+      content="An interactive comparison of six ways to group a board game collection by genre. It draws two shelves side by side, before and after grouping, scores each approach against hand-sorted piles, and lets a person sort the remaining games and copy the answers. Dark page with colored game boxes on shelves."
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0e12;
+        --panel: #14181f;
+        --tile: #1f252f;
+        --on: #38424f;
+        --ink: #e6eaf0;
+        --mute: #98a3b3;
+        --s0: #4a5361;
+        --s1: #338ced;
+        --s2: #e76624;
+        --s3: #00a888;
+        --s4: #d28e05;
+        --s5: #e24d8b;
+        --s6: #0aac23;
+        --s7: #9887ef;
+        --s8: #eb6263;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.6 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Consolas,
+          monospace;
+        font-weight: 400;
+        overflow-x: clip;
+      }
+      h1,
+      h2,
+      h3 {
+        font-weight: 400;
+        margin: 0;
+        line-height: 1.15;
+      }
+      h1,
+      h2 {
+        font-family: "Archivo Black", ui-sans-serif, sans-serif;
+      }
+      h1 {
+        font-size: clamp(28px, 4.4vw, 46px);
+        max-width: 30ch;
+      }
+      h2 {
+        font-size: 26px;
+        margin-bottom: 10px;
+      }
+      h3 {
+        font-size: 16px;
+      }
+      .shelf h3 {
+        margin-bottom: 12px;
+      }
+      p {
+        margin: 0;
+        max-width: 70ch;
+      }
+      main {
+        max-width: 1240px;
+        margin: auto;
+        padding: 36px 20px 80px;
+        display: grid;
+        gap: 64px;
+      }
+      .mute {
+        color: var(--mute);
+      }
+      section {
+        display: grid;
+        gap: 18px;
+      }
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      button,
+      select {
+        font: inherit;
+        font-weight: 400;
+        color: var(--ink);
+        background: var(--tile);
+        border: 0;
+        border-radius: 8px;
+        min-height: 44px;
+        padding: 8px 14px;
+        cursor: pointer;
+      }
+      select {
+        font-size: 16px;
+        width: 100%;
+      }
+      button:hover,
+      select:hover {
+        background: #2b333f;
+      }
+      button[aria-pressed="true"] {
+        background: var(--ink);
+        color: #0b0e12;
+      }
+      :focus-visible {
+        outline: 2px solid var(--s1);
+        outline-offset: 2px;
+      }
+      .lab {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 300px);
+        gap: 20px;
+        align-items: start;
+      }
+      .shelf {
+        background: var(--panel);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .shelf svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 820px;
+      }
+      .facts {
+        display: grid;
+        gap: 18px;
+      }
+      .big {
+        font-size: 32px;
+        line-height: 1.1;
+      }
+      .key {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        font-size: 13px;
+      }
+      .key span::before,
+      .chip::before {
+        content: "";
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border-radius: 3px;
+        background: var(--c);
+        margin-right: 7px;
+      }
+      .score {
+        display: grid;
+        grid-template-columns: minmax(120px, 190px) minmax(0, 1fr) minmax(
+            0,
+            1fr
+          );
+        gap: 12px 24px;
+        align-items: center;
+      }
+      .score .head {
+        color: var(--mute);
+        font-size: 13px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .bar i {
+        flex: 1;
+        height: 14px;
+        border-radius: 4px;
+        background: var(--tile);
+        display: block;
+      }
+      .bar i b {
+        display: block;
+        height: 100%;
+        border-radius: 4px;
+        background: var(--s1);
+        min-width: 2px;
+      }
+      .bar span {
+        width: 9ch;
+        text-align: right;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .piles {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 14px;
+      }
+      .pile {
+        background: var(--panel);
+        border-radius: 12px;
+        padding: 14px;
+        display: grid;
+        gap: 8px;
+        align-content: start;
+        font-size: 13px;
+      }
+      .pile ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 4px;
+      }
+      .pile h3::before {
+        content: "";
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        background: var(--c);
+        margin-right: 8px;
+      }
+      .yes::after {
+        content: " ✓ yours";
+        color: var(--mute);
+      }
+      .no::after {
+        content: " ✗ you: " attr(data-p);
+        color: #ff8a9c;
+      }
+      .asks {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+        gap: 14px;
+      }
+      .ask {
+        background: var(--panel);
+        border-radius: 12px;
+        padding: 14px;
+        display: grid;
+        gap: 8px;
+        align-content: start;
+      }
+      .ask small {
+        color: var(--mute);
+        font-size: 13px;
+      }
+      .how {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+      }
+      .how > div {
+        background: var(--panel);
+        border-radius: 12px;
+        padding: 18px;
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+      .how ol,
+      .how ul {
+        margin: 0;
+        padding-left: 22px;
+      }
+      #tip {
+        position: fixed;
+        z-index: 9;
+        pointer-events: none;
+        background: #2b333f;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 13px;
+        max-width: 260px;
+        display: none;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+      rect.g {
+        cursor: default;
+      }
+      rect.g:hover {
+        filter: brightness(1.2);
+      }
+      @media (max-width: 900px) {
+        .lab {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+        .facts {
+          grid-column: 1/-1;
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+      }
+      @media (max-width: 560px) {
+        .shelf {
+          padding: 8px;
+        }
+        .score {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+        .score .name {
+          grid-column: 1/-1;
+          margin-top: 8px;
+        }
+        .score .head:first-child {
+          display: none;
+        }
+        .bar {
+          gap: 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h1>Sort by how a game plays</h1>
+        <p>
+          Two of the six approaches agree with nearly all of your 16 sorted
+          games. Both read BGG’s categories, mechanics and weight together, and
+          then name one genre. Pick an approach to see your shelves with it.
+        </p>
+        <div class="tabs" id="tabs" role="group" aria-label="Approach"></div>
+        <div class="lab">
+          <div class="shelf">
+            <h3>Plan with no genres</h3>
+            <div id="before"></div>
+          </div>
+          <div class="shelf">
+            <h3 id="aname"></h3>
+            <div id="after"></div>
+          </div>
+          <div class="facts" id="facts"></div>
+        </div>
+        <div class="key" id="key"></div>
+        <p class="mute">
+          Both shelves use the same colors, so scattered colors on the left
+          become blocks on the right. Expansions take the genre of their base
+          game. Faint boxes are in the back row. Point at a box, or tap it, for
+          its name.
+        </p>
+      </section>
+      <section>
+        <h2>Agreement with your piles</h2>
+        <p>
+          Each pair of your sorted games is one check. Does the approach keep
+          the two together when you do, and apart when you do? A good approach
+          has two long bars. <span id="npairs"></span>
+        </p>
+        <div class="score" id="score"></div>
+      </section>
+      <section>
+        <h2>What lands in each pile</h2>
+        <p class="mute" id="pnote"></p>
+        <div class="piles" id="piles"></div>
+      </section>
+      <section>
+        <h2>Your turn: the games that decide it</h2>
+        <p>
+          The rules and the learned weights disagree on the first games below,
+          so your answers there tell us the most. Each answer updates the bars
+          above. When you finish, copy the answers and paste them into the chat.
+        </p>
+        <div class="asks" id="asks"></div>
+        <div class="row">
+          <button id="more">Show the other games</button
+          ><button id="copy">Copy my answers</button
+          ><button id="clear">Clear my answers</button
+          ><span id="said" class="mute" role="status"></span>
+        </div>
+      </section>
+      <section>
+        <h2>How the two best ones work</h2>
+        <div class="how">
+          <div>
+            <h3>Rules in order</h3>
+            <p>The first rule that fits names the genre.</p>
+            <ol id="rules"></ol>
+          </div>
+          <div>
+            <h3>Learned weights</h3>
+            <p id="learnt"></p>
+            <ul id="weights"></ul>
+          </div>
+          <div>
+            <h3>How far to trust this</h3>
+            <ul>
+              <li>
+                You sorted only 16 games, and the rules were written after
+                seeing them. A perfect score there is weak proof.
+              </li>
+              <li id="ref"></li>
+              <li>
+                You named five piles. Family and Adventure are guesses, for
+                games that fit none of the five.
+              </li>
+              <li>
+                The shelves are test plans from short searches. Use them to
+                compare looks, not to rank approaches.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div id="tip"></div>
+    <script>
+      fetch("data.json")
+        .then((r) => r.json())
+        .then((D) => {
+          const $ = (i) => document.getElementById(i),
+            esc = (s) =>
+              String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`),
+            pct = (v) => Math.round(v * 100) + "%";
+          const A = {
+            rules: [
+              "Rules in order",
+              "Seven rules, checked from top to bottom. You can read and correct them.",
+            ],
+            learned: [
+              "Learned weights",
+              "Every category, mechanic and weight step adds or takes points for each genre. The points come from a reference shelf of well-known games.",
+            ],
+            clusters: [
+              "Automatic clusters",
+              "Finds games in your collection that share unusual features. Nobody names the piles, so the names are the features they share most.",
+            ],
+            subdomain: [
+              "BGG subdomain",
+              "The BGG list where the game ranks best: party, abstract, strategy, family and so on. Snug’s first genre feature used this.",
+            ],
+            heaviness: [
+              "Weight only",
+              "BGG’s complexity rating in four steps. Simple, but it mixes party games with light card games.",
+            ],
+            families: [
+              "BGG families",
+              "The feature that we just removed. Most games get a family of their own, so there is little to group.",
+            ],
+          };
+          const byId = new Map(D.games.map((g) => [g.id, g])),
+            SLOT = [1, 2, 3, 4, 6, 7, 5];
+          let cur = "rules",
+            all = false,
+            picks = {};
+          try {
+            picks = JSON.parse(localStorage.getItem("genre-picks") || "{}");
+          } catch {}
+          const label = (k, id) => byId.get(id)?.labels[k];
+          const owned = D.games.filter((g) => g.owned);
+          // Colors: a genre keeps its color in every approach. Other labels get a color by size, and groups of one game are gray.
+          function colors(k) {
+            if (k === "heaviness")
+              return new Map([
+                ["Light", "#9ec9f7"],
+                ["Medium", "#5fa5ec"],
+                ["Medium-heavy", "#2f77c4"],
+                ["Heavy", "#1d4a80"],
+              ]);
+            const n = new Map();
+            for (const g of owned)
+              n.set(label(k, g.id), (n.get(label(k, g.id)) || 0) + 1);
+            const m = new Map();
+            if (["rules", "learned", "subdomain"].includes(k))
+              D.genres.forEach((g, i) => {
+                if (n.has(g)) m.set(g, `var(--s${SLOT[i]})`);
+              });
+            else
+              [...n]
+                .filter((x) => x[1] > 1)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 8)
+                .forEach(([l], i) => m.set(l, `var(--s${i + 1})`));
+            return m;
+          }
+          const pileOf = (g) => g.pile || picks[g.id];
+          const sorted = () => D.games.filter(pileOf);
+          function pairs(k) {
+            const t = sorted();
+            let s = 0,
+              S = 0,
+              x = 0,
+              X = 0;
+            for (let i = 0; i < t.length; i++)
+              for (let j = i + 1; j < t.length; j++) {
+                const p = pileOf(t[i]),
+                  same = p === pileOf(t[j]) && p !== "Another pile",
+                  b = t[i].labels[k] === t[j].labels[k];
+                if (same) {
+                  S++;
+                  if (b) s++;
+                } else {
+                  X++;
+                  if (!b) x++;
+                }
+              }
+            return { s, S, x, X };
+          }
+          function purity(p, k) {
+            let a = 0;
+            for (let c = 0; c < 10; c++) {
+              const n = {};
+              for (const b of p.boxes)
+                if (b[0] === c) {
+                  const l = label(k, b[1]);
+                  n[l] = (n[l] || 0) + 1;
+                }
+              a += Math.max(0, ...Object.values(n));
+            }
+            return a / p.boxes.length;
+          }
+          function shelf(p, k) {
+            const C = 33.5,
+              G = 1.8,
+              col = colors(k);
+            let o = "";
+            for (let c = 0; c < 10; c++) {
+              const X = G + (c % 2) * (C + G),
+                Y = G + (c >> 1) * (C + G);
+              o += `<rect x="${X}" y="${Y}" width="${C}" height="${C}" fill="#07090c"/>`;
+              for (const b of p.boxes
+                .filter((b) => b[0] === c)
+                .sort((a, b) => b[7] - a[7])) {
+                const [, r, n, x, y, w, h, back] = b,
+                  x0 = X + x,
+                  y0 = Y + C - y - h,
+                  l = label(k, r),
+                  v = h > w * 1.15,
+                  len = v ? h : w,
+                  th = v ? w : h,
+                  fs = Math.min(1.9, th * 0.6),
+                  t = n.slice(
+                    0,
+                    Math.max(0, Math.floor((len - 1) / (fs * 0.62))),
+                  ),
+                  cx = x0 + w / 2,
+                  cy = y0 + h / 2;
+                o += `<g opacity="${back ? 0.35 : 1}"><rect class="g" data-t="${esc(n)}" data-l="${esc(l)}${back ? " (back row)" : ""}" x="${x0 + 0.12}" y="${y0 + 0.12}" width="${Math.max(0.2, w - 0.24)}" height="${Math.max(0.2, h - 0.24)}" rx=".4" fill="${col.get(l) || "var(--s0)"}"/>${fs > 1 && !back ? `<text x="${cx}" y="${cy}" font-size="${fs}" fill="#fff" text-anchor="middle" dominant-baseline="central" pointer-events="none"${v ? ` transform="rotate(90 ${cx} ${cy})"` : ""}>${esc(t)}</text>` : ""}</g>`;
+              }
+            }
+            return `<svg viewBox="0 0 ${3 * G + 2 * C} ${6 * G + 5 * C}" role="img" aria-label="Shelf plan, colored by ${esc(A[k][0])}"><rect width="100%" height="100%" rx="1" fill="#303844"/>${o}</svg>`;
+          }
+          function draw() {
+            $("tabs").innerHTML = Object.entries(A)
+              .map(
+                ([k, a]) =>
+                  `<button data-k="${k}" aria-pressed="${k === cur}">${a[0]}</button>`,
+              )
+              .join("");
+            const P = D.plans[cur],
+              N = D.plans.none,
+              col = colors(cur);
+            $("aname").textContent = A[cur][0];
+            $("before").innerHTML = shelf(N, cur);
+            $("after").innerHTML = shelf(P, cur);
+            $("facts").innerHTML =
+              `<p>${A[cur][1]}</p><div><div class="big">${pct(purity(N, cur))} → ${pct(purity(P, cur))}</div><p class="mute">of games are in a cube where their genre is the most common</p></div><div><div class="big">${pct(N.fill)} → ${pct(P.fill)}</div><p class="mute">average cube fill</p></div><div><div class="big">${N.hidden} → ${P.hidden}</div><p class="mute">games in the back row</p></div>`;
+            const others = owned.some((g) => !col.has(label(cur, g.id)));
+            $("key").innerHTML =
+              [...col]
+                .map(([l, c]) => `<span style="--c:${c}">${esc(l)}</span>`)
+                .join("") +
+              (others
+                ? `<span style="--c:var(--s0)">Alone in its group</span>`
+                : "");
+            const t = sorted(),
+              q = pairs(cur);
+            $("npairs").textContent =
+              `${t.length} sorted games give ${q.S + q.X} pairs.`;
+            $("score").innerHTML =
+              `<div class="head">Approach</div><div class="head">Kept together, like you</div><div class="head">Kept apart, like you</div>` +
+              Object.keys(A)
+                .map((k) => {
+                  const p = pairs(k),
+                    b = (v, m) =>
+                      `<div class="bar"><i><b style="width:${(100 * v) / m}%"></b></i><span>${v} of ${m}</span></div>`;
+                  return `<div class="name">${A[k][0]}</div>${b(p.s, p.S)}${b(p.x, p.X)}`;
+                })
+                .join("");
+            const by = new Map();
+            for (const g of owned) {
+              const l = label(cur, g.id);
+              by.set(l, [...(by.get(l) || []), g]);
+            }
+            const named = ["rules", "learned", "subdomain"].includes(cur),
+              big = [...by]
+                .filter((x) => x[1].length > 1)
+                .sort((a, b) => b[1].length - a[1].length),
+              one = [...by].filter((x) => x[1].length < 2).flatMap((x) => x[1]);
+            $("pnote").textContent =
+              `${A[cur][0]}: ${by.size} piles for ${owned.length} base games.${named ? " A tick marks a game that you sorted the same way." : ""}`;
+            const li = (g) => {
+              const p = pileOf(g);
+              return `<li${named && p ? (p === label(cur, g.id) ? ' class="yes"' : ` class="no" data-p="${esc(p)}"`) : ""}>${esc(g.name)}</li>`;
+            };
+            $("piles").innerHTML =
+              big
+                .map(
+                  ([l, gs]) =>
+                    `<div class="pile" style="--c:${col.get(l) || "var(--s0)"}"><h3>${esc(l)}</h3><ul>${gs.map(li).join("")}</ul></div>`,
+                )
+                .join("") +
+              (one.length
+                ? `<div class="pile" style="--c:var(--s0)"><h3>Alone in a group (${one.length})</h3><ul>${one.map(li).join("")}</ul></div>`
+                : "");
+          }
+          function asks() {
+            const open = owned.filter((g) => !g.pile),
+              dis = open.filter((g) => g.labels.rules !== g.labels.learned),
+              rest = open.filter((g) => !dis.includes(g));
+            $("more").textContent = all
+              ? "Hide the other games"
+              : `Show the other ${rest.length} games`;
+            $("asks").innerHTML = [...dis, ...(all ? rest : [])]
+              .map(
+                (g) =>
+                  `<div class="ask"><label for="p${g.id}">${esc(g.name)}</label><small>${g.labels.rules === g.labels.learned ? `Both say ${esc(g.labels.rules)}` : `Rules: ${esc(g.labels.rules)}. Learned: ${esc(g.labels.learned)}`}</small><select id="p${g.id}" data-g="${g.id}"><option value="">Not sorted</option>${[...D.genres, "Another pile"].map((x) => `<option${picks[g.id] === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></div>`,
+              )
+              .join("");
+          }
+          const keep = () => {
+            try {
+              localStorage.setItem("genre-picks", JSON.stringify(picks));
+            } catch {}
+          };
+          $("tabs").onclick = (e) => {
+            const k = e.target.dataset.k;
+            if (k) {
+              cur = k;
+              draw();
+              document.querySelector(`[data-k=${k}]`).focus();
+            }
+          };
+          $("asks").onchange = (e) => {
+            const s = e.target;
+            if (s.value) picks[s.dataset.g] = s.value;
+            else delete picks[s.dataset.g];
+            keep();
+            draw();
+          };
+          $("more").onclick = () => {
+            all = !all;
+            asks();
+          };
+          $("clear").onclick = () => {
+            picks = {};
+            keep();
+            asks();
+            draw();
+            $("said").textContent = "Answers cleared.";
+          };
+          $("copy").onclick = () => {
+            const l = Object.entries(picks).map(
+              ([i, p]) => `${byId.get(i).name}: ${p}`,
+            );
+            if (!l.length)
+              return void ($("said").textContent = "Sort a game first.");
+            navigator.clipboard.writeText(l.join("\n")).then(
+              () => ($("said").textContent = `Copied ${l.length} answers.`),
+              () => ($("said").textContent = l.join("; ")),
+            );
+          };
+          const tip = $("tip");
+          for (const ev of ["pointermove", "pointerdown"])
+            document.addEventListener(ev, (e) => {
+              const r = e.target.closest?.("rect.g");
+              if (!r) return void (tip.style.display = "none");
+              tip.replaceChildren(
+                r.dataset.t,
+                document.createElement("br"),
+                r.dataset.l,
+              );
+              tip.style.display = "block";
+              tip.style.left =
+                Math.min(e.clientX + 14, innerWidth - 270) + "px";
+              tip.style.top = e.clientY + 16 + "px";
+            });
+          $("rules").innerHTML = D.rules
+            .map(([g, w]) => `<li>${esc(g)}: ${esc(w)}</li>`)
+            .join("");
+          $("weights").innerHTML = Object.entries(D.weights)
+            .map(
+              ([g, w]) =>
+                `<li>${esc(g)}: ${w
+                  .slice(0, 4)
+                  .map((x) => esc(x[0]))
+                  .join(", ")}</li>`,
+            )
+            .join("");
+          const R = D.reference;
+          $("learnt").textContent =
+            `Claude sorted ${R.n} well-known games by the meaning of your piles. These features add the most points:`;
+          $("ref").textContent =
+            `On those ${R.n} games, the learned weights match ${pct(R.learned)} (tested on games they had not seen), the rules ${pct(R.rules)} and the BGG subdomain ${pct(R.subdomain)}. Claude chose those genres, not you.`;
+          asks();
+          draw();
+        })
+        .catch((e) => {
+          document.getElementById("facts").textContent =
+            "The data did not load: " + e.message;
+        });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1158 @@
+{
+  "genres": [
+    "Party",
+    "Social deduction",
+    "Abstract",
+    "Card games",
+    "Strategy",
+    "Family",
+    "Adventure"
+  ],
+  "rules": [
+    ["Social deduction", "hidden roles, a traitor, or bluffing with votes"],
+    ["Abstract", "BGG calls it abstract"],
+    ["Adventure", "a story, a campaign or a role to play, against the game"],
+    ["Party", "on BGG's party list, or a word game"],
+    ["Card games", "a card game of 45 minutes or less, lighter than 2.3"],
+    ["Strategy", "weight 2.2 or more"],
+    ["Family", "everything else"]
+  ],
+  "weights": {
+    "Party": [
+      ["BGG list: Party Game", 1.01],
+      ["Party Game", 0.63],
+      ["Word Game", 0.6],
+      ["Humor", 0.54],
+      ["Paper-and-Pencil", 0.45],
+      ["Communication Limits", 0.37]
+    ],
+    "Social deduction": [
+      ["Bluffing", 1.11],
+      ["Hidden Roles", 0.86],
+      ["Deduction", 0.65],
+      ["Traitor Game", 0.58],
+      ["Variable Player Powers", 0.46],
+      ["Party Game", 0.46]
+    ],
+    "Abstract": [
+      ["BGG list: Abstract Game", 1.18],
+      ["Abstract Strategy", 1.09],
+      ["2 players only", 0.53],
+      ["Square Grid", 0.44],
+      ["Grid Movement", 0.42],
+      ["Pattern Building", 0.32]
+    ],
+    "Card games": [
+      ["Card Game", 1.06],
+      ["BGG list: Family Game", 0.68],
+      ["Hand Management", 0.61],
+      ["Score-and-Reset Game", 0.51],
+      ["Set Collection", 0.5],
+      ["Predictive Bid", 0.37]
+    ],
+    "Strategy": [
+      ["BGG list: Strategy Game", 0.92],
+      ["Weight 2.5+", 0.59],
+      ["Over 60 min", 0.48],
+      ["Weight 2+", 0.47],
+      ["Worker Placement", 0.46],
+      ["Economic", 0.44]
+    ],
+    "Family": [
+      ["BGG list: Family Game", 1.36],
+      ["Solo / Solitaire Game", 0.4],
+      ["Dice Rolling", 0.38],
+      ["Contracts", 0.33],
+      ["Dice", 0.32],
+      ["Race", 0.31]
+    ],
+    "Adventure": [
+      ["BGG list: Thematic", 0.84],
+      ["Scenario / Mission / Campaign Game", 0.56],
+      ["Adventure", 0.43],
+      ["Weight 2+", 0.41],
+      ["Solo / Solitaire Game", 0.39],
+      ["Fighting", 0.39]
+    ]
+  },
+  "reference": {
+    "n": 176,
+    "rules": 0.8806818181818182,
+    "subdomain": 0.7386363636363636,
+    "learned": 0.9318181818181818
+  },
+  "games": [
+    {
+      "id": "316377",
+      "name": "7 Wonders",
+      "weight": 2.3,
+      "time": 30,
+      "max": 7,
+      "probs": [0.008, 0.03, 0.011, 0.724, 0.116, 0.103, 0.008],
+      "labels": {
+        "families": "Game: 7 Wonders",
+        "subdomain": "Family",
+        "heaviness": "Medium-heavy",
+        "clusters": "Card Game + Score-and-Reset Game",
+        "rules": "Card games",
+        "learned": "Card games"
+      }
+    },
+    {
+      "id": "359871",
+      "name": "Arcs",
+      "weight": 3.5,
+      "time": 120,
+      "max": 4,
+      "probs": [0.005, 0.019, 0.009, 0.014, 0.869, 0.022, 0.063],
+      "labels": {
+        "families": "Game: Arcs",
+        "subdomain": "Strategy",
+        "heaviness": "Heavy",
+        "clusters": "Solo / Solitaire Game + Environmental",
+        "rules": "Strategy",
+        "learned": "Strategy"
+      }
+    },
+    {
+      "id": "463126",
+      "name": "Arkham Horror: The Card Game",
+      "weight": 3.8,
+      "time": 120,
+      "max": 4,
+      "probs": [0.005, 0.009, 0.003, 0.013, 0.039, 0.013, 0.918],
+      "labels": {
+        "families": "Game: Arkham Horror – The Card Game",
+        "subdomain": "Card games",
+        "heaviness": "Heavy",
+        "clusters": "Solo / Solitaire Game + Environmental",
+        "rules": "Adventure",
+        "learned": "Adventure"
+      }
+    },
+    {
+      "id": "367396",
+      "name": "Avalon",
+      "weight": 2.2,
+      "time": 30,
+      "max": 10,
+      "pile": "Social deduction",
+      "probs": [0.018, 0.963, 0.003, 0.007, 0.004, 0.004, 0.002],
+      "labels": {
+        "families": "Mechanism: Traitor Game",
+        "subdomain": "Party",
+        "heaviness": "Medium",
+        "clusters": "Hidden Roles + Bluffing",
+        "rules": "Social deduction",
+        "learned": "Social deduction"
+      }
+    },
+    {
+      "id": "297985",
+      "name": "Battle Line: Medieval",
+      "weight": 1.8,
+      "time": 30,
+      "max": 2,
+      "probs": [0.039, 0.033, 0.072, 0.713, 0.095, 0.026, 0.021],
+      "labels": {
+        "families": "Game: Schotten-Totten",
+        "subdomain": "Strategy",
+        "heaviness": "Medium",
+        "clusters": "Card Game + Score-and-Reset Game",
+        "rules": "Card games",
+        "learned": "Card games"
+      }
+    },
+    {
+      "id": "2425",
+      "name": "Battleship",
+      "weight": 1.2,
+      "time": 30,
+      "max": 2,
+      "probs": [0.341, 0.072, 0.238, 0.085, 0.055, 0.159, 0.05],
+      "labels": {
+        "families": "Series: World's Smallest (Super Impulse)",
+        "subdomain": "Family",
+        "heaviness": "Light",
+        "clusters": "Roll / Spin and Move + Nautical",
+        "rules": "Family",
+        "learned": "Party"
+      }
+    },
+    {
+      "id": "240980",
+      "name": "Blood on the Clocktower",
+      "weight": 3,
+      "time": 120,
+      "max": 21,
+      "pile": "Social deduction",
+      "probs": [0.003, 0.975, 0.001, 0, 0.018, 0.001, 0.002],
+      "labels": {
+        "families": "Mechanism: Traitor Game",
+        "subdomain": "Party",
+        "heaviness": "Heavy",
+        "clusters": "Hidden Roles + Bluffing",
+        "rules": "Social deduction",
+        "learned": "Social deduction"
+      }
+    },
+    {
+      "id": "413246",
+      "name": "Bomb Busters",
+      "weight": 2,
+      "time": 30,
+      "max": 5,
+      "probs": [0.073, 0.107, 0.065, 0.202, 0.027, 0.437, 0.088],
+      "labels": {
+        "families": "Mechanism: Deduction – Blind Man's Buff",
+        "subdomain": "Family",
+        "heaviness": "Medium",
+        "clusters": "Communication Limits + Deduction",
+        "rules": "Family",
+        "learned": "Family"
+      }
+    },
+    {
+      "id": "131835",
+      "name": "Boss Monster: The Dungeon Building Card Game",
+      "weight": 1.8,
+      "time": 30,
+      "max": 4,
+      "probs": [0.021, 0.05, 0.031, 0.53, 0.023, 0.322, 0.022],
+      "labels": {
+        "families": "Game: Boss Monster",
+        "subdomain": "Family",
+        "heaviness": "Medium",
+        "clusters": "Card Game + Score-and-Reset Game",
+        "rules": "Card games",
+        "learned": "Card games"
+      }
+    },
+    {
+      "id": "4390",
+      "name": "Carcassonne: Hunters and Gatherers",
+      "weight": 1.9,
+      "time": 40,
+      "max": 5,
+      "probs": [0.015, 0.006, 0.124, 0.05, 0.03, 0.761, 0.013],
+      "labels": {
+        "families": "Game: Carcassonne",
+        "subdomain": "Family",
+        "heaviness": "Medium",
+        "clusters": "Roll / Spin and Move + Nautical",
+        "rules": "Family",
+        "learned": "Family"
+      }
+    },
+    {
+      "id": "13",
+      "name": "Catan",
+      "weight": 2.3,
+      "time": 120,
+      "max": 4,
+      "probs": [0.004, 0.005, 0.012, 0.033, 0.686, 0.242, 0.018],
+      "labels": {
+        "families": "Game: Catan",
+        "subdomain": "Family",
+        "heaviness": "Medium-heavy",
+        "clusters": "Solo / Solitaire Game + Environmental",
+        "rules": "Strategy",
+        "learned": "Strategy"
+      }
+    },
+    {
+      "id": "171",
+      "name": "Chess",
+      "weight": 3.6,
+      "time": 0,
+      "max": 2,
+      "probs": [0.005, 0.005, 0.953, 0.007, 0.018, 0.004, 0.009],
+      "labels": {
+        "families": "Series: World's Smallest (Super Impulse)",
+        "subdomain": "Abstract",
+        "heaviness": "Heavy",
+        "clusters": "Abstract Strategy + Pattern Movement",
+        "rules": "Abstract",
+        "learned": "Abstract"
+      }
+    },
+    {
+      "id": "205398",
+      "name": "Citadels",
+      "weight": 2,
+      "time": 60,
+      "max": 8,
+      "probs": [0.013, 0.161, 0.015, 0.233, 0.085, 0.472, 0.02],
+      "labels": {
+        "families": "Game: Citadels",
+        "subdomain": "Family",
+        "heaviness": "Medium",
+        "clusters": "Card Game + Score-and-Reset Game",
+        "rules": "Family",
+        "learned": "Family"
+      }
+    },
+    {
+      "id": "131357",
+      "name": "Coup",
+      "weight": 1.4,
+      "time": 15,
+      "max": 6,
+      "probs": [0.123, 0.839, 0.005, 0.011, 0.006, 0.013, 0.004],
+      "labels": {
+        "families": "Series: Postcard Box Games (Indie Boards and Cards)",
+        "subdomain": "Party",
+        "heaviness": "Light",
+        "clusters": "Hidden Roles + Bluffing",
+        "rules": "Social deduction",
+        "learned": "Social deduction"
+      }
+    },
+    {
+      "id": "402283",
+      "name": "Courtisans",
+      "weight": 1.3,
+      "time": 30,
+      "max": 5,
+      "probs": [0.212, 0.067, 0.034, 0.362, 0.055, 0.257, 0.013],
+      "labels": {
+        "families": "Mechanism: Tableau Building",
+        "subdomain": "Party",
+        "heaviness": "Light",
+        "clusters": "Card Game + Score-and-Reset Game",
+        "rules": "Party",
+        "learned": "Card games"
+      }
+    },
+    {
+      "id": "225694",
+      "name": "Decrypto",
+      "weight": 1.8,
+      "time": 45,
+      "max": 8,
+      "pile": "Party",
+      "probs": [0.898, 0.055, 0.01, 0.008, 0.005, 0.019, 0.006],
+      "labels": {
+        "families": "Mechanism: Give a Clue / Get a Clue",
+        "subdomain": "Party",
+        "heaviness": "Medium",
+        "clusters": "Party Game + Action / Dexterity",
+        "rules": "Party",
+        "learned": "Party"
+      }
+    },
+    {
+      "id": "397931",
+      "name": "Deep Regrets",
+      "weight": 2.4,
+      "time": 150,
+      "max": 5,
+      "probs": [0.008, 0.014, 0.019, 0.073, 0.06, 0.508, 0.318],
+      "labels": {
+        "families": "Game: Deep Regrets",
+        "subdomain": "Adventure",
+        "heaviness": "Medium-heavy",
+        "clusters": "Solo / Solitaire Game + Environmental",
+        "rules": "Adventure",
+        "learned": "Family"
+      }
+    },
+    {
+      "id": "169654",
+      "name": "Deep Sea Adventure",
+      "weight": 1.2,
+      "time": 30,
+      "max": 6,
+      "probs": [0.061, 0.021, 0.012, 0.042, 0.008, 0.842, 0.014],
+      "labels": {
+        "families": "No family: Deep Sea Adventure",
+        "subdomain": "Family",
+        "heaviness": "Light",
+        "clusters": "Roll / Spin and Move + Nautical",
+        "rules": "Family",
+        "learned": "Family"
+      }
+    },
+    {
+      "id": "227456",
+      "name": "Escape the Dark Castle",
+      "weight": 1.2,
+      "time": 45,
+      "max": 4,
+      "probs": [0.056, 0.02, 0.009, 0.053, 0.007, 0.146, 0.71],
+      "labels": {
+        "families": "Series: Escape the Dark",
+        "subdomain": "Adventure",
+        "heaviness": "Light",
+        "clusters": "Die Icon Resolution + Storytelling",
+        "rules": "Adventure",
+        "learned": "Adventure"
+      }
+    },
+    {
+      "id": "280748",
+      "name": "Escape the Dark Sector",
+      "weight": 2.1,
+      "time": 60,
+      "max": 4,
+      "probs": [0.025, 0.009, 0.011, 0.034, 0.01, 0.063, 0.849],
+      "labels": {
+        "families": "Series: Escape the Dark",
+        "subdomain": "Adventure",
+        "heaviness": "Medium",
+        "clusters": "Die Icon Resolution + Storytelling",
+        "rules": "Adventure",
+        "learned": "Adventure"
+      }
+    },
+    {
+      "id": "463441",
+      "name": "Flip 7: With A Vengeance",
+      "weight": 1,
+      "time": 20,
+      "max": 28,
+      "probs": [0.681, 0.082, 0.012, 0.163, 0.012, 0.039, 0.011],
+      "labels": {
+        "families": "Game: Flip 7",
+        "subdomain": "Party",
+        "heaviness": "Light",
+        "clusters": "Card Game + Score-and-Reset Game",
+        "rules": "Party",
+        "learned": "Party"
+      }
+    },
+    {
+      "id": "386989",
+      "name": "Focus",
+      "weight": 1.1,
+      "time": 15,
+      "max": 2,
+      "probs": [0.525, 0.118, 0.079, 0.187, 0.016, 0.035, 0.04],
+      "labels": {
+        "families": "No family: Focus",
+        "subdomain": "No subdomain",
+        "heaviness": "Light",
+        "clusters": "Communication Limits + Deduction",
+        "rules": "Party",
+        "learned": "Party"
+      }
+    },
+    {
+      "id": "336794",
+      "name": "Galaxy Trucker",
+      "weight": 2.3,
+      "time": 30,
+      "max": 4,
+      "probs": [0.029, 0.014, 0.035, 0.02, 0.028, 0.715, 0.159],
+      "labels": {
+        "families": "Game: Galaxy Trucker",
+        "subdomain": "Family",
+        "heaviness": "Medium-heavy",
+        "clusters": "Communication Limits + Deduction",
+        "rules": "Strategy",
+        "learned": "Family"
+      }
+    },
+    {
+      "id": "174430",
+      "name": "Gloomhaven",
+      "weight": 3.9,
+      "time": 120,
+      "max": 4,
+      "probs": [0.001, 0.002, 0.002, 0.002, 0.021, 0.005, 0.967],
+      "labels": {
+        "families": "Game: Gloomhaven",
+        "subdomain": "Adventure",
+        "heaviness": "Heavy",
+        "clusters": "Solo / Solitaire Game + Environmental",
+        "rules": "Adventure",
+        "learned": "Adventure"
+      }
+    },
+    {
+      "id": "311322",
+      "name": "Herd Mentality",
+      "weight": 1,
+      "time": 30,
+      "max": 20,
+      "pile": "Party",
+      "probs": [0.831, 0.084, 0.018, 0.014, 0.01, 0.036, 0.007],
+      "labels": {
+        "families": "No family: Herd Mentality",
+        "subdomain": "Party",
+        "heaviness": "Light",
+        "clusters": "Roll / Spin and Move + Nautical",
+        "rules": "Party",
+        "learned": "Party"
+      }
+    },
+    {
+      "id": "154597",
+      "name": "Hive Pocket",
+      "weight": 2.2,
+      "time": 20,
+      "max": 2,
+      "probs": [0.005, 0.003, 0.959, 0.003, 0.008, 0.017, 0.006],
+      "labels": {
+        "families": "Game: Hive",
+        "subdomain": "Abstract",
+        "heaviness": "Medium-heavy",
+        "clusters": "Abstract Strategy + Pattern Movement",
+        "rules": "Abstract",
+        "learned": "Abstract"
+      }
+    },
+    {
+      "id": "427593",
+      "name": "Hive Ultimate",
+      "weight": 2.3,
+      "time": 20,
+      "max": 2,
+      "probs": [0.005, 0.003, 0.959, 0.003, 0.008, 0.017, 0.006],
+      "labels": {
+        "families": "Game: Hive",
+        "subdomain": "Abstract",
+        "heaviness": "Medium-heavy",
+        "clusters": "Abstract Strategy + Pattern Movement",
+        "rules": "Abstract",
+        "learned": "Abstract"
+      }
+    },
+    {
+      "id": "2452",
+      "name": "Jenga",
+      "weight": 1.1,
+      "time": 20,
+      "max": 8,
+      "probs": [0.753, 0.103, 0.025, 0.02, 0.012, 0.076, 0.012],
+      "labels": {
+        "families": "Game: Jenga (Official)",
+        "subdomain": "Party",
+        "heaviness": "Light",
+        "clusters": "Party Game + Action / Dexterity",
+        "rules": "Party",
+        "learned": "Party"
+      }
+    },
+    {
+      "id": "254640",
+      "name": "Just One",
+      "weight": 1,
+      "time": 60,
+      "max": 7,
+      "pile": "Party",
+      "probs": [0.89, 0.061, 0.007, 0.012, 0.004, 0.019, 0.008],
+      "labels": {
+        "families": "Mechanism: Give a Clue / Get a Clue",
+        "subdomain": "Party",
+        "heaviness": "Light",
+        "clusters": "Party Game + Action / Dexterity",
+        "rules": "Party",
+        "learned": "Party"
+      }
+    },
+    {
+      "id": "129622",
+      "name": "Love Letter",
+      "weight": 1.2,
+      "time": 20,
+      "max": 4,
+      "probs": [0.052, 0.1, 0.027, 0.616, 0.018, 0.173, 0.013],
+      "labels": {
+        "families": "Game: Love Letter",
+        "subdomain": "Family",
+        "heaviness": "Light",
+        "clusters": "Card Game + Score-and-Reset Game",
+        "rules": "Card games",
+        "learned": "Card games"
+      }
+    },
+    {
+      "id": "29223",
+      "name": "Marrakech",
+      "weight": 1.3,
+      "time": 30,
+      "max": 4,
+      "probs": [0.047, 0.013, 0.044, 0.053, 0.02, 0.805, 0.018],
+      "labels": {
+        "families": "Versions & Editions: Bigger Versions of Regular-Size Games",
+        "subdomain": "Family",
+        "heaviness": "Light",
+        "clusters": "Roll / Spin and Move + Nautical",
+        "rules": "Family",
+        "learned": "Family"
+      }
+    },
+    {
+      "id": "260927",
+      "name": "Mississippi Queen",
+      "weight": 1.9,
+      "time": 45,
+      "max": 6,
+      "probs": [0.031, 0.013, 0.072, 0.111, 0.024, 0.72, 0.029],
+      "labels": {
+        "families": "Rivers: Mississippi",
+        "subdomain": "Family",
+        "heaviness": "Medium",
+        "clusters": "Roll / Spin and Move + Nautical",
+        "rules": "Family",
+        "learned": "Family"
+      }
+    },
+    {
+      "id": "118",
+      "name": "Modern Art",
+      "weight": 2.3,
+      "time": 45,
+      "max": 5,
+      "probs": [0.033, 0.021, 0.047, 0.42, 0.378, 0.054, 0.047],
+      "labels": {
+        "families": "Series: 31 Minutos (Fractal Juegos)",
+        "subdomain": "Strategy",
+        "heaviness": "Medium-heavy",
+        "clusters": "Card Game + Score-and-Reset Game",
+        "rules": "Card games",
+        "learned": "Card games"
+      }
+    },
+    {
+      "id": "283151",
+      "name": "Monikers",
+      "weight": 1,
+      "time": 60,
+      "max": 20,
+      "probs": [0.539, 0.098, 0.059, 0.093, 0.036, 0.136, 0.039],
+      "labels": {
+        "families": "No family: Monikers: Classics",
+        "subdomain": "No subdomain",
+        "heaviness": "Light",
+        "clusters": "Party Game + Action / Dexterity",
+        "rules": "Party",
+        "learned": "Party"
+      }
+    },
+    {
+      "id": "350663",
+      "name": "Monopoly: Dungeons & Dragons",
+      "weight": 2,
+      "time": 60,
+      "max": 6,
+      "probs": [0.084, 0.102, 0.096, 0.231, 0.179, 0.225, 0.083],
+      "labels": {
+        "families": "Game: Monopoly (Official)",
+        "subdomain": "No subdomain",
+        "heaviness": "Medium",
+        "clusters": "Roll / Spin and Move + Nautical",
+        "rules": "Family",
+        "learned": "Card games"
+      }
+    },
+    {
+      "id": "188530",
+      "name": "My Favourite Things",
+      "weight": 1.3,
+      "time": 30,
+      "max": 6,
+      "probs": [0.782, 0.118, 0.014, 0.054, 0.009, 0.014, 0.009],
+      "labels": {
+        "families": "Mechanism: Give a Clue / Get a Clue",
+        "subdomain": "Party",
+        "heaviness": "Light",
+        "clusters": "Communication Limits + Deduction",
+        "rules": "Party",
+        "learned": "Party"
+      }
+    },
+    {
+      "id": "181304",
+      "name": "Mysterium",
+      "weight": 1.9,
+      "time": 42,
+      "max": 7,
+      "probs": [0.183, 0.241, 0.025, 0.184, 0.01, 0.275, 0.082],
+      "labels": {
+        "families": "Game: Mysterium",
+        "subdomain": "Family",
+        "heaviness": "Medium",
+        "clusters": "Communication Limits + Deduction",
+        "rules": "Adventure",
+        "learned": "Family"
+      }
+    },
+    {
+      "id": "160477",
+      "name": "Onitama",
+      "weight": 1.7,
+      "time": 20,
+      "max": 2,
+      "pile": "Abstract",
+      "probs": [0.006, 0.005, 0.954, 0.016, 0.004, 0.01, 0.005],
+      "labels": {
+        "families": "Game: Onitama",
+        "subdomain": "Abstract",
+        "heaviness": "Medium",
+        "clusters": "Abstract Strategy + Pattern Movement",
+        "rules": "Abstract",
+        "learned": "Abstract"
+      }
+    },
+    {
+      "id": "266524",
+      "name": "Parks",
+      "weight": 2.1,
+      "time": 60,
+      "max": 5,
+      "probs": [0.005, 0.002, 0.013, 0.01, 0.148, 0.8, 0.022],
+      "labels": {
+        "families": "Series: PARKS",
+        "subdomain": "Family",
+        "heaviness": "Medium",
+        "clusters": "Solo / Solitaire Game + Environmental",
+        "rules": "Family",
+        "learned": "Family"
+      }
+    },
+    {
+      "id": "312786",
+      "name": "Poetry for Neanderthals",
+      "weight": 1.1,
+      "time": 15,
+      "max": 12,
+      "probs": [0.971, 0.015, 0.004, 0.003, 0.001, 0.004, 0.001],
+      "labels": {
+        "families": "Mechanism: Give a Clue / Get a Clue",
+        "subdomain": "Party",
+        "heaviness": "Light",
+        "clusters": "Communication Limits + Deduction",
+        "rules": "Party",
+        "learned": "Party"
+      }
+    },
+    {
+      "id": "367272",
+      "name": "Puerto Rico 1897",
+      "weight": 3,
+      "time": 120,
+      "max": 5,
+      "probs": [0.005, 0.003, 0.008, 0.007, 0.953, 0.009, 0.014],
+      "labels": {
+        "families": "Game: Puerto Rico",
+        "subdomain": "Strategy",
+        "heaviness": "Heavy",
+        "clusters": "Solo / Solitaire Game + Environmental",
+        "rules": "Strategy",
+        "learned": "Strategy"
+      }
+    },
+    {
+      "id": "244521",
+      "name": "Quacks",
+      "weight": 1.9,
+      "time": 45,
+      "max": 4,
+      "probs": [0.006, 0.005, 0.014, 0.049, 0.018, 0.883, 0.024],
+      "labels": {
+        "families": "Game: The Quacks of Quedlinburg",
+        "subdomain": "Family",
+        "heaviness": "Medium",
+        "clusters": "Card Game + Score-and-Reset Game",
+        "rules": "Family",
+        "learned": "Family"
+      }
+    },
+    {
+      "id": "624",
+      "name": "Quoridor",
+      "weight": 1.8,
+      "time": 15,
+      "max": 4,
+      "pile": "Abstract",
+      "probs": [0.013, 0.005, 0.912, 0.008, 0.008, 0.047, 0.008],
+      "labels": {
+        "families": "Game: Blockade",
+        "subdomain": "Abstract",
+        "heaviness": "Medium",
+        "clusters": "Abstract Strategy + Pattern Movement",
+        "rules": "Abstract",
+        "learned": "Abstract"
+      }
+    },
+    {
+      "id": "405538",
+      "name": "Rafter Five",
+      "weight": 1.1,
+      "time": 20,
+      "max": 6,
+      "probs": [0.136, 0.045, 0.064, 0.184, 0.023, 0.528, 0.02],
+      "labels": {
+        "families": "No family: Rafter Five",
+        "subdomain": "Family",
+        "heaviness": "Light",
+        "clusters": "Party Game + Action / Dexterity",
+        "rules": "Family",
+        "learned": "Family"
+      }
+    },
+    {
+      "id": "349812",
+      "name": "Ransom Notes",
+      "weight": 1,
+      "time": 90,
+      "max": 6,
+      "probs": [0.871, 0.033, 0.015, 0.012, 0.024, 0.028, 0.017],
+      "labels": {
+        "families": "Game: Ransom Notes",
+        "subdomain": "Party",
+        "heaviness": "Light",
+        "clusters": "Party Game + Action / Dexterity",
+        "rules": "Party",
+        "learned": "Party"
+      }
+    },
+    {
+      "id": "237182",
+      "name": "Root",
+      "weight": 3.8,
+      "time": 90,
+      "max": 4,
+      "pile": "Strategy",
+      "probs": [0.003, 0.013, 0.006, 0.013, 0.88, 0.061, 0.024],
+      "labels": {
+        "families": "Game: Root",
+        "subdomain": "Strategy",
+        "heaviness": "Heavy",
+        "clusters": "Solo / Solitaire Game + Environmental",
+        "rules": "Strategy",
+        "learned": "Strategy"
+      }
+    },
+    {
+      "id": "406322",
+      "name": "Saboteur",
+      "weight": 1.8,
+      "time": 30,
+      "max": 12,
+      "pile": "Social deduction",
+      "probs": [0.045, 0.883, 0.006, 0.036, 0.006, 0.019, 0.004],
+      "labels": {
+        "families": "Mechanism: Traitor Game",
+        "subdomain": "Party",
+        "heaviness": "Medium",
+        "clusters": "Hidden Roles + Bluffing",
+        "rules": "Social deduction",
+        "learned": "Social deduction"
+      }
+    },
+    {
+      "id": "291453",
+      "name": "SCOUT",
+      "weight": 1.4,
+      "time": 20,
+      "max": 5,
+      "pile": "Card games",
+      "probs": [0.034, 0.016, 0.023, 0.79, 0.012, 0.114, 0.011],
+      "labels": {
+        "families": "Card Games: Beating",
+        "subdomain": "Family",
+        "heaviness": "Light",
+        "clusters": "Card Game + Score-and-Reset Game",
+        "rules": "Card games",
+        "learned": "Card games"
+      }
+    },
+    {
+      "id": "188834",
+      "name": "Secret Hitler",
+      "weight": 1.7,
+      "time": 45,
+      "max": 10,
+      "pile": "Social deduction",
+      "probs": [0.102, 0.874, 0.004, 0.007, 0.003, 0.006, 0.003],
+      "labels": {
+        "families": "Mechanism: Traitor Game",
+        "subdomain": "Party",
+        "heaviness": "Medium",
+        "clusters": "Hidden Roles + Bluffing",
+        "rules": "Social deduction",
+        "learned": "Social deduction"
+      }
+    },
+    {
+      "id": "298638",
+      "name": "Sheriff of Nottingham",
+      "weight": 1.7,
+      "time": 60,
+      "max": 6,
+      "probs": [0.167, 0.584, 0.015, 0.15, 0.03, 0.035, 0.018],
+      "labels": {
+        "families": "Game: Sheriff of Nottingham",
+        "subdomain": "Party",
+        "heaviness": "Medium",
+        "clusters": "Card Game + Score-and-Reset Game",
+        "rules": "Party",
+        "learned": "Social deduction"
+      }
+    },
+    {
+      "id": "92415",
+      "name": "Skull",
+      "weight": 1.1,
+      "time": 45,
+      "max": 6,
+      "probs": [0.387, 0.328, 0.018, 0.196, 0.023, 0.032, 0.016],
+      "labels": {
+        "families": "Holidays: Day of the Dead",
+        "subdomain": "Party",
+        "heaviness": "Light",
+        "clusters": "Card Game + Score-and-Reset Game",
+        "rules": "Party",
+        "learned": "Party"
+      }
+    },
+    {
+      "id": "373106",
+      "name": "Sky Team",
+      "weight": 2,
+      "time": 20,
+      "max": 2,
+      "probs": [0.018, 0.021, 0.049, 0.046, 0.017, 0.515, 0.334],
+      "labels": {
+        "families": "Series: Two-player games (Kosmos)",
+        "subdomain": "Family",
+        "heaviness": "Medium",
+        "clusters": "Communication Limits + Deduction",
+        "rules": "Family",
+        "learned": "Family"
+      }
+    },
+    {
+      "id": "364073",
+      "name": "Splendor Duel",
+      "weight": 2,
+      "time": 30,
+      "max": 2,
+      "probs": [0.024, 0.014, 0.076, 0.351, 0.239, 0.276, 0.02],
+      "labels": {
+        "families": "Game: Splendor",
+        "subdomain": "Family",
+        "heaviness": "Medium",
+        "clusters": "Card Game + Score-and-Reset Game",
+        "rules": "Card games",
+        "learned": "Card games"
+      }
+    },
+    {
+      "id": "372559",
+      "name": "Spots",
+      "weight": 1.3,
+      "time": 30,
+      "max": 4,
+      "probs": [0.015, 0.005, 0.012, 0.015, 0.015, 0.933, 0.006],
+      "labels": {
+        "families": "No family: Spots",
+        "subdomain": "Family",
+        "heaviness": "Light",
+        "clusters": "Solo / Solitaire Game + Environmental",
+        "rules": "Family",
+        "learned": "Family"
+      }
+    },
+    {
+      "id": "223770",
+      "name": "Startups",
+      "weight": 1.6,
+      "time": 20,
+      "max": 7,
+      "probs": [0.025, 0.019, 0.018, 0.769, 0.026, 0.137, 0.005],
+      "labels": {
+        "families": "Card Games: Draw and Discard",
+        "subdomain": "Family",
+        "heaviness": "Medium",
+        "clusters": "Roll / Spin and Move + Nautical",
+        "rules": "Card games",
+        "learned": "Card games"
+      }
+    },
+    {
+      "id": "167791",
+      "name": "Terraforming Mars",
+      "weight": 3.3,
+      "time": 120,
+      "max": 5,
+      "probs": [0, 0.001, 0.001, 0.001, 0.986, 0.008, 0.003],
+      "labels": {
+        "families": "Game: Terraforming Mars",
+        "subdomain": "Strategy",
+        "heaviness": "Heavy",
+        "clusters": "Solo / Solitaire Game + Environmental",
+        "rules": "Strategy",
+        "learned": "Strategy"
+      }
+    },
+    {
+      "id": "324856",
+      "name": "The Crew: Mission Deep Sea",
+      "weight": 2.1,
+      "time": 20,
+      "max": 5,
+      "pile": "Card games",
+      "probs": [0.056, 0.04, 0.043, 0.499, 0.022, 0.203, 0.138],
+      "labels": {
+        "families": "Game: The Crew",
+        "subdomain": "Family",
+        "heaviness": "Medium",
+        "clusters": "Communication Limits + Deduction",
+        "rules": "Card games",
+        "learned": "Card games"
+      }
+    },
+    {
+      "id": "411567",
+      "name": "The Gang",
+      "weight": 1.6,
+      "time": 20,
+      "max": 6,
+      "pile": "Card games",
+      "probs": [0.143, 0.076, 0.024, 0.592, 0.009, 0.141, 0.016],
+      "labels": {
+        "families": "Traditional Card Games: Poker",
+        "subdomain": "Family",
+        "heaviness": "Medium",
+        "clusters": "Communication Limits + Deduction",
+        "rules": "Card games",
+        "learned": "Card games"
+      }
+    },
+    {
+      "id": "429293",
+      "name": "The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game",
+      "weight": 1.9,
+      "time": 20,
+      "max": 4,
+      "probs": [0.047, 0.019, 0.033, 0.609, 0.009, 0.212, 0.072],
+      "labels": {
+        "families": "Series: The Lord of the Rings – Trick-Taking Game",
+        "subdomain": "Family",
+        "heaviness": "Medium",
+        "clusters": "Communication Limits + Deduction",
+        "rules": "Card games",
+        "learned": "Card games"
+      }
+    },
+    {
+      "id": "244992",
+      "name": "The Mind",
+      "weight": 1.1,
+      "time": 20,
+      "max": 4,
+      "probs": [0.254, 0.036, 0.022, 0.512, 0.01, 0.148, 0.017],
+      "labels": {
+        "families": "Series: Nature Line (Nürnberger-Spielkarten-Verlag)",
+        "subdomain": "Party",
+        "heaviness": "Light",
+        "clusters": "Card Game + Score-and-Reset Game",
+        "rules": "Party",
+        "learned": "Card games"
+      }
+    },
+    {
+      "id": "257283",
+      "name": "Tiny Epic Mechs",
+      "weight": 2.6,
+      "time": 60,
+      "max": 4,
+      "probs": [0.013, 0.012, 0.04, 0.011, 0.507, 0.19, 0.228],
+      "labels": {
+        "families": "Series: Tiny Epic (Gamelyn Games/Tycoon Games)",
+        "subdomain": "Strategy",
+        "heaviness": "Medium-heavy",
+        "clusters": "Solo / Solitaire Game + Environmental",
+        "rules": "Strategy",
+        "learned": "Strategy"
+      }
+    },
+    {
+      "id": "16992",
+      "name": "Tsuro",
+      "weight": 1.2,
+      "time": 20,
+      "max": 8,
+      "pile": "Abstract",
+      "probs": [0.058, 0.057, 0.384, 0.194, 0.013, 0.286, 0.007],
+      "labels": {
+        "families": "No family: Tsuro",
+        "subdomain": "Abstract",
+        "heaviness": "Light",
+        "clusters": "Abstract Strategy + Pattern Movement",
+        "rules": "Abstract",
+        "learned": "Abstract"
+      }
+    },
+    {
+      "id": "399088",
+      "name": "UNO: Show 'Em No Mercy",
+      "weight": 1.4,
+      "time": 30,
+      "max": 6,
+      "probs": [0.514, 0.128, 0.031, 0.213, 0.035, 0.061, 0.019],
+      "labels": {
+        "families": "Game: UNO",
+        "subdomain": "Party",
+        "heaviness": "Light",
+        "clusters": "Card Game + Score-and-Reset Game",
+        "rules": "Party",
+        "learned": "Party"
+      }
+    },
+    {
+      "id": "262543",
+      "name": "Wavelength",
+      "weight": 1.1,
+      "time": 45,
+      "max": 12,
+      "pile": "Party",
+      "probs": [0.81, 0.077, 0.023, 0.017, 0.011, 0.051, 0.011],
+      "labels": {
+        "families": "No family: Wavelength",
+        "subdomain": "Party",
+        "heaviness": "Light",
+        "clusters": "Party Game + Action / Dexterity",
+        "rules": "Party",
+        "learned": "Party"
+      }
+    },
+    {
+      "id": "401880",
+      "name": "Werewolves",
+      "weight": 0,
+      "time": 90,
+      "max": 50,
+      "probs": [0.111, 0.706, 0.012, 0.081, 0.013, 0.023, 0.054],
+      "labels": {
+        "families": "Mechanism: Traitor Game",
+        "subdomain": "No subdomain",
+        "heaviness": "Light",
+        "clusters": "Hidden Roles + Bluffing",
+        "rules": "Social deduction",
+        "learned": "Social deduction"
+      }
+    },
+    {
+      "id": "266192",
+      "name": "Wingspan",
+      "weight": 2.5,
+      "time": 70,
+      "max": 5,
+      "pile": "Strategy",
+      "probs": [0.008, 0.007, 0.008, 0.375, 0.211, 0.333, 0.057],
+      "labels": {
+        "families": "Game: Wingspan",
+        "subdomain": "Family",
+        "heaviness": "Medium-heavy",
+        "clusters": "Solo / Solitaire Game + Environmental",
+        "rules": "Strategy",
+        "learned": "Card games"
+      }
+    }
+  ]
+}
